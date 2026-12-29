@@ -1,8 +1,8 @@
 {
-  "experiment_id": "20261229T233411Z-benchmark-compression",
-  "timestamp_utc": "2026-12-29T23:34:11+00:00",
+  "experiment_id": "20261229T234647Z-benchmark-compression",
+  "timestamp_utc": "2026-12-29T23:46:47+00:00",
   "agent": "openhands",
-  "git_commit": "7efaea5bf9dcf18d9f44a7746d20dba4ec3b6e2b",
+  "git_commit": "95c9c05c147d13a5d3706435e086d76fa1fc4bd9",
   "dirty_tree": false,
   "dirty_paths": [],
   "hypothesis": "A21H codes compress no better than binary32 codes under Gorilla/zlib.",
@@ -20,7 +20,7 @@
   "parameters": {},
   "command": "python3 -m core.cli benchmark --suite compression",
   "metrics": {
-    "rows": 36,
+    "rows": 48,
     "summary": {
       "domain_telemetry/p24": {
         "bits_per_value": 23.506666666666668,
@@ -29,6 +29,18 @@
       "domain_telemetry/a21h14": {
         "bits_per_value": 23.933333333333334,
         "max_abs": 0.0
+      },
+      "domain_telemetry/zfp-accuracy": {
+        "bits_per_value": 27.2,
+        "max_abs": 4.892501831054688e-07
+      },
+      "domain_telemetry/zfp-rate16": {
+        "bits_per_value": 16.213333333333335,
+        "max_abs": 0.00909975
+      },
+      "domain_telemetry/zfp-rate8": {
+        "bits_per_value": 8.213333333333333,
+        "max_abs": 1.314276
       },
       "domain_telemetry/bfp8": {
         "bits_per_value": 9.5,
@@ -42,6 +54,18 @@
         "bits_per_value": 25.555555555555557,
         "max_abs": 0.0
       },
+      "domain_simulation/zfp-accuracy": {
+        "bits_per_value": 29.11111111111111,
+        "max_abs": 3.7892532348632814e-07
+      },
+      "domain_simulation/zfp-rate16": {
+        "bits_per_value": 16.22222222222222,
+        "max_abs": 0.01953125
+      },
+      "domain_simulation/zfp-rate8": {
+        "bits_per_value": 8.222222222222221,
+        "max_abs": 8.0
+      },
       "domain_simulation/bfp8": {
         "bits_per_value": 9.5,
         "max_abs": 0.124877
@@ -54,6 +78,18 @@
         "bits_per_value": 19.293333333333333,
         "max_abs": 0.0
       },
+      "domain_activations/zfp-accuracy": {
+        "bits_per_value": 23.253333333333334,
+        "max_abs": 4.4273348999033705e-07
+      },
+      "domain_activations/zfp-rate16": {
+        "bits_per_value": 16.213333333333335,
+        "max_abs": 0.00048828125
+      },
+      "domain_activations/zfp-rate8": {
+        "bits_per_value": 8.213333333333333,
+        "max_abs": 0.118918936
+      },
       "domain_activations/bfp8": {
         "bits_per_value": 9.5,
         "max_abs": 0.001940103999999998
@@ -65,6 +101,18 @@
       "market_cents/a21h14": {
         "bits_per_value": 31.24,
         "max_abs": 0.0
+      },
+      "market_cents/zfp-accuracy": {
+        "bits_per_value": 33.12,
+        "max_abs": 4.4682037353515627e-07
+      },
+      "market_cents/zfp-rate16": {
+        "bits_per_value": 16.32,
+        "max_abs": 0.06590632
+      },
+      "market_cents/zfp-rate8": {
+        "bits_per_value": 8.32,
+        "max_abs": 18.05045676
       },
       "market_cents/bfp8": {
         "bits_per_value": 9.5,

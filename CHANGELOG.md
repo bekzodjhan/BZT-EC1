@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.4.0 - 2026-12-29
+
+The state-of-the-art baseline release: the biggest hole in the evidence is closed.
+
+### Added
+
+- **ZFP 1.0.1 as a real baseline** (`compression/zfp.py`, optional `zfpy` dependency,
+  `pip install -e ".[bench]"`). Measured in fixed-accuracy mode at the same `2^-20` absolute bound
+  and in fixed-rate 8/16 modes, on six series, with the *measured* post-round-trip error.
+- Result: at equal error bound, **A21H + zlib needs fewer bits than ZFP on 4 of 6 series**
+  (`domain_simulation` 20.57 vs 29.11), and more on 2. At equal rate, fp16 is ~2x more accurate
+  than ZFP on this data.
+- 4 new tests (158 total); `results/compression.csv` grew to 48 rows.
+
+### Notes
+
+- SZ3, SPERR and MGARD are not installable in this environment (`pip install sz3` -> "No matching
+  distribution"), so they remain gaps, recorded as such.
+- The earlier "A21H compresses worse" claim is kept (it is true at equal raw bits) and joined by
+  the equal-error-bound result, which points the other way on most series.
+
 ## 0.3.0 - 2026-12-29
 
 The verification and ablation release. Two of the four open questions are now answered with

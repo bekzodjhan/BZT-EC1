@@ -22,8 +22,9 @@ command in this repository proves it; `[ ]` means it is not done and the reason 
 - [x] reproducible: seeded generators, checksums, environment manifest, exact command
 - [x] raw results stored (`results/*.csv`), report regenerated from them
 - [x] one immutable record per suite (`experiments/records/*.json`), `bzt-ec1 experiment verify`
-- [ ] fair comparison against the strongest baselines: **partial** — fp16/bf16/fp8/fp4/int8/int4
-      and Gorilla/zlib/BFP are done; ZFP/SZ3/SPERR/MGARD and GPTQ/AWQ are not
+- [ ] fair comparison against the strongest baselines: **mostly done** — fp16/bf16/fp8/fp4/int8/int4,
+      Gorilla/zlib/BFP/field-split and **ZFP 1.0.1** are measured; SZ3/SPERR/MGARD and GPTQ/AWQ
+      are not
 - [ ] cross-machine and cross-compiler numbers
 
 ## Tests and CI

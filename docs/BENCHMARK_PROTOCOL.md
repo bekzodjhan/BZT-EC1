@@ -90,7 +90,7 @@ bzt-ec1 experiment verify     # records complete, from a clean tree
 | environment manifest per run | done |
 | seeded generator + checksum per dataset | done |
 | same inputs for every format | done |
-| baseline versions pinned | done (they live in this repo) |
+| baseline versions pinned | done: the in-repo baselines plus `zfpy 1.0.1` (optional, `pip install -e ".[bench]"`) |
 | >= 3 real-domain datasets | **not done** — three domain-*shaped* generators only |
 | cross-machine / cross-compiler | **not done** |
 | GPU / SIMD comparison | **not done** |

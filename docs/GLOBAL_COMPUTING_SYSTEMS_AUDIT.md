@@ -43,14 +43,22 @@ Both sides are in the tables.
 | Gorilla (XOR + windows) | slowly changing values share high bits | `results/compression.csv`: 33.0 bits/value on noisy telemetry (**worse than 32 raw**), <8 bits on slowly changing integers (`tests/test_compression.py`) |
 | zlib (DEFLATE) | generic byte redundancy | 25.7 bits/value on binary32 telemetry, 28.6 on A21H |
 | block floating point | shared exponent per block | 9.5 bits/value, max abs error 3.1e-2 |
-| ZFP / SZ3 / SPERR / MGARD | error-bounded lossy array compression | **not installed, not measured** — this is the main gap for the BZT-P/2L question |
+| **ZFP 1.0.1** | error-bounded lossy array compression, block transform | **measured** (`zfpy`): at `2^-20` absolute it needs 23.25-33.12 bits/value; A21H + zlib needs fewer on 4 of 6 series (`results/compression.csv`) |
+| SZ3 / SPERR / MGARD | other error-bounded compressors | **not installed** (`pip install sz3` -> no distribution); gap, not a number |
 | FPZIP / FPC | floating-point-specific predictors | not measured |
 
-**Finding that matters for the format design.** A21H codes compress *worse* than binary32 codes
-under zlib (28.56 vs 25.69 bits/value), because the 2-bit class field breaks byte alignment and
-the exponent field moves. If a pipeline stores compressed codes, the format's accuracy advantage
-is partly paid back in compression. This is the kind of trade-off the brief asks to surface, and
-it is in `results/compression.csv`.
+**Findings that matter for the format design.**
+
+1. At *equal raw bits*, A21H codes compress worse than binary32 under zlib (28.56 vs 25.69
+   bits/value), because the 2-bit class field breaks byte alignment.
+2. At *equal error bound* (`2^-20`), A21H + zlib needs **fewer bits than ZFP 1.0.1 on 4 of 6
+   series** (e.g. 20.57 vs 29.11 on the simulation field), and more on 2 (`domain_telemetry`,
+   `synthetic_heavy_tail`). Field-splitting recovers another 16 % on telemetry.
+3. Binary32 + zlib still wins on the two price series (29.38 and 25.60 bits/value).
+
+So the format's compression story is "competitive with the state of the art at the error bound it
+promises", not "better" and not "worse". Both the wins and the losses are in
+`results/compression.csv`.
 
 ## 4. AI / ML precision
 

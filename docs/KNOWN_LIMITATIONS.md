@@ -38,8 +38,9 @@ todo — the todos live in `docs/ROADMAP.md`.
     your pipeline stores compressed codes, the accuracy gain is partly paid back.
 11. **Gorilla XOR does not help on noisy float series** (33.0 bits/value vs 32 raw). It is a
     baseline that lost, kept in the results on purpose.
-12. **No comparison against ZFP/SZ3/SPERR/MGARD** has been made. Any claim that BZT compression
-    is competitive is unsupported.
+12. **ZFP 1.0.1 is measured; SZ3, SPERR and MGARD are not** (not installable here). Any claim
+    about those three is unsupported. ZFP was measured on six 400-600 element 1-D arrays only —
+    not on 3-D fields, not at scale.
 
 ## AI
 
