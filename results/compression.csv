@@ -7,6 +7,9 @@ domain_telemetry,a21h14,raw,False,600,32.0,0.0
 domain_telemetry,a21h14,gorilla,False,600,33.06,0.0
 domain_telemetry,a21h14,zlib,False,600,28.56,0.0
 domain_telemetry,a21h14,split,False,600,23.933333333333334,0.0
+domain_telemetry,zfp-accuracy,zfp,True,600,27.2,4.892501831054688e-07
+domain_telemetry,zfp-rate16,zfp,True,600,16.213333333333335,0.00909975
+domain_telemetry,zfp-rate8,zfp,True,600,8.213333333333333,1.314276
 domain_telemetry,bfp8,raw,True,600,9.5,0.031243
 domain_simulation,p24,raw,False,576,32.0,0.0
 domain_simulation,p24,gorilla,False,576,31.84201388888889,0.0
@@ -16,6 +19,9 @@ domain_simulation,a21h14,raw,False,576,32.0,0.0
 domain_simulation,a21h14,gorilla,False,576,32.93055555555556,0.0
 domain_simulation,a21h14,zlib,False,576,20.569444444444443,0.0
 domain_simulation,a21h14,split,False,576,25.555555555555557,0.0
+domain_simulation,zfp-accuracy,zfp,True,576,29.11111111111111,3.7892532348632814e-07
+domain_simulation,zfp-rate16,zfp,True,576,16.22222222222222,0.01953125
+domain_simulation,zfp-rate8,zfp,True,576,8.222222222222221,8.0
 domain_simulation,bfp8,raw,True,576,9.5,0.124877
 domain_activations,p24,raw,False,600,32.0,0.0
 domain_activations,p24,gorilla,False,600,24.553333333333335,0.0
@@ -25,6 +31,9 @@ domain_activations,a21h14,raw,False,600,32.0,0.0
 domain_activations,a21h14,gorilla,False,600,25.273333333333333,0.0
 domain_activations,a21h14,zlib,False,600,17.76,0.0
 domain_activations,a21h14,split,False,600,19.293333333333333,0.0
+domain_activations,zfp-accuracy,zfp,True,600,23.253333333333334,4.4273348999033705e-07
+domain_activations,zfp-rate16,zfp,True,600,16.213333333333335,0.00048828125
+domain_activations,zfp-rate8,zfp,True,600,8.213333333333333,0.118918936
 domain_activations,bfp8,raw,True,600,9.5,0.001940103999999998
 market_cents,p24,raw,False,400,32.0,0.0
 market_cents,p24,gorilla,False,400,33.0275,0.0
@@ -34,4 +43,7 @@ market_cents,a21h14,raw,False,400,32.0,0.0
 market_cents,a21h14,gorilla,False,400,33.05,0.0
 market_cents,a21h14,zlib,False,400,32.22,0.0
 market_cents,a21h14,split,False,400,31.24,0.0
+market_cents,zfp-accuracy,zfp,True,400,33.12,4.4682037353515627e-07
+market_cents,zfp-rate16,zfp,True,400,16.32,0.06590632
+market_cents,zfp-rate8,zfp,True,400,8.32,18.05045676
 market_cents,bfp8,raw,True,400,9.5,0.12468145

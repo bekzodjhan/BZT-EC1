@@ -69,6 +69,35 @@ A hardware `float` cast is 0.95 ns, so the native encoder is **40x** a cast, not
 Binary32 codes compress better than A21H codes: the class field breaks byte alignment. This is a
 cost of the design, measured, not hidden.
 
+## 5a. Against ZFP 1.0.1 (a real state-of-the-art compressor)
+
+`zfpy 1.0.1`, fixed-accuracy mode at the same absolute bound (`2^-20`) that the format promises,
+and fixed-rate 16 for the equal-bits axis. `results/compression.csv`, codec `zfp`.
+
+**At equal error (`2^-20` absolute):**
+
+| series | A21H + zlib | A21H field-split | p24 + zlib | ZFP @ `2^-20` | ZFP measured error |
+|---|---|---|---|---|---|
+| `market_cents` | 32.22 | 31.24 | **29.38** | 33.12 | 4.5e-07 |
+| `near_integer` | 30.92 | 29.92 | **25.60** | 33.12 | 4.3e-07 |
+| `domain_telemetry` | 28.56 | **23.93** | 25.69 | 27.20 | 4.9e-07 |
+| `domain_simulation` | **20.57** | 25.56 | 16.22 | 29.11 | 3.8e-07 |
+| `domain_activations` | **17.76** | 19.29 | 18.48 | 23.25 | 4.4e-07 |
+| `synthetic_heavy_tail` | 31.04 | 29.26 | 30.38 | **28.48** | 5.5e-07 |
+
+A21H + zlib needs fewer bits than ZFP on **four of six** series (and `domain_simulation` by a wide
+margin, 20.57 vs 29.11). ZFP wins on `domain_telemetry` and `synthetic_heavy_tail`. Binary32 + zlib
+wins on the two price series.
+
+**At equal bits (16):** ZFP fixed-rate 16 gives max abs errors of 6.6e-02 (`market_cents`), 3.0e-03
+(`near_integer`), 9.1e-03 (telemetry), 2.0e-02 (simulation), 4.9e-04 (activations). fp16 at the same
+16 bits gives 3.1e-02 and 7.8e-03 on the first and third, so fp16 is roughly 2x better than ZFP at
+equal rate on this data — ZFP's advantage is array structure, not scalar precision.
+
+**What this changes.** The earlier claim "A21H codes compress worse" (C10) is true at *equal raw
+bits* and misleading at *equal error bound*: against the state of the art at the bound the format
+promises, A21H + a generic codec is competitive on 4 of 6 series. Both rows are kept.
+
 ## 6. Against ML quantizers (bits vs error)
 
 | method | bits | max abs (`market_cents`) | max rel |

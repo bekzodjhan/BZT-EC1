@@ -13,6 +13,7 @@ authors = [{ name = "Xudoyberdiyev Bekzodjon Xamroqul o'g'li" }]
 dependencies = []
 
 [project.optional-dependencies]
+bench = ["zfpy>=1.0.1", "numpy"]
 test = ["pytest>=7"]
 dev = ["pytest>=7", "numpy>=1.26"]
 

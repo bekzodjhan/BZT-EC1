@@ -16,7 +16,7 @@ from pathlib import Path
 
 import modules  # noqa: F401
 from benchmarks import datasets
-from compression import bfp, gorilla, split
+from compression import bfp, gorilla, split, zfp
 from core import get
 
 SERIES = ("domain_telemetry", "domain_simulation", "domain_activations", "market_cents")
@@ -61,6 +61,22 @@ def run(out: Path, n: int = 400) -> list[dict]:
                     "values": len(codes), "bits_per_value": bits / len(codes),
                     "max_abs_error": 0.0,
                 })
+        # real state-of-the-art baseline: ZFP at equal error and at equal rate
+        if zfp.available():
+            for mode in zfp.MODES:
+                r = zfp.roundtrip(values, mode=mode)
+                rows.append({
+                    "series": series, "format": f"zfp-{mode}", "codec": "zfp", "lossy": True,
+                    "values": len(values), "bits_per_value": r.bits_per_value,
+                    "max_abs_error": r.max_abs_error,
+                })
+        else:
+            rows.append({
+                "series": series, "format": "zfp-accuracy", "codec": "zfp", "lossy": True,
+                "values": len(values), "bits_per_value": float("nan"),
+                "max_abs_error": float("nan"),
+            })
+
         # lossy reference: block floating point at 8 mantissa bits, then zlib
         quantized, bits_per_value = bfp.quantize_block(values, block=16, mantissa_bits=8)
         max_err = max(abs(q - v) for q, v in zip(quantized, values))

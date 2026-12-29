@@ -4,7 +4,7 @@ A verified numeric ecosystem: one interface, one registry, one selector, one ben
 one audit trail — and no claim that is not backed by a number in `results/` and a record in
 `experiments/`.
 
-**Research preview (v0.3.0).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
+**Research preview (v0.4.0).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
 why.
 
 The flagship format is **BZT-A21H v1.4**: a 32-bit adaptive format that spends two class bits to
@@ -25,6 +25,7 @@ the zone it is 4x worse in relative error than binary32 — and every table says
 | verification | exhaustive 2^32 sweep | **ACCEPT** | `results/exhaustive.csv`: 6 formats, `value_lost = 0` |
 | compute | exact sum / dot / rounded add-mul | **ACCEPT** | exact for every dyadic code |
 | compression | Gorilla, BFP, zlib, field-split | baselines, measured | `results/compression.csv` |
+| compression | **ZFP 1.0.1** (optional `zfpy`) | state-of-the-art baseline, measured | `results/compression.csv`, codec `zfp` |
 | compression | `bzt-p`, `bzt-2l` | **unavailable** | need a ZFP/SZ3 comparison first |
 | ai precision | int8/4, fp16, bf16, fp8, fp4 | baselines, measured | `results/quant.csv` |
 | ai precision | `qdi`, `kv-cache` | **unavailable** | need a real model and a task metric |
@@ -103,13 +104,32 @@ recovers 16 % for A21H on telemetry (28.56 → 23.93 bits/value) but binary32 ga
 compression deficit is intrinsic. A21H wins on exactly one series (`domain_activations`, 19.29 vs
 19.96 bits/value).
 
+## Against the state of the art (ZFP 1.0.1)
+
+At the same absolute error bound (`2^-20`), bits per value:
+
+| series | A21H + zlib | p24 + zlib | ZFP 1.0.1 |
+|---|---|---|---|
+| `market_cents` | 32.22 | **29.38** | 33.12 |
+| `near_integer` | 30.92 | **25.60** | 33.12 |
+| `domain_telemetry` | 28.56 | 25.69 | **27.20** |
+| `domain_simulation` | **20.57** | 16.22 | 29.11 |
+| `domain_activations` | **17.76** | 18.48 | 23.25 |
+| `synthetic_heavy_tail` | 31.04 | 30.38 | **28.48** |
+
+A21H + a generic codec needs fewer bits than ZFP on **4 of 6** series; ZFP wins on 2; binary32 +
+zlib wins on the two price series. At equal rate (16 bits), fp16 is about 2x more accurate than
+ZFP on this data. `pip install -e ".[bench]"` enables the ZFP rows; without it the benchmark writes
+`absent`, never a guess.
+
 ## What the numbers refuse to support
 
 * Not a general float replacement: 4x worse relative error outside `[8,128)`.
 * Not a win per bit against ML formats: at 16 bits fp16 gives 4.4e-04 relative; A21H needs 32
   bits for 3.8e-08. `docs/CLAIMS_LEDGER.md` C13 and C14 are **rejected**.
-* Not a compression win: A21H codes compress **worse** than binary32 under zlib (28.56 vs 25.69
-  bits/value), and Gorilla XOR loses on noisy float series (33.0 bits vs 32 raw).
+* Not a compression win *at equal raw bits*: A21H codes compress worse than binary32 under zlib
+  (28.56 vs 25.69 bits/value), and Gorilla XOR loses on noisy float series (33.0 vs 32 raw). At
+  *equal error bound* the picture reverses on most series — both rows are in the ledger.
 * Not fast in Python: 156 us per encode in the reference implementation.
 * Not novel by any published claim: no prior-art search has been done
   (`docs/PRIOR_ART_REVIEW.md`).

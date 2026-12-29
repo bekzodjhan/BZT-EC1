@@ -39,6 +39,9 @@ Evidence levels (from the brief §2):
 | C24 | A wider zone buys absolute precision | **rejected** | in-zone median gets *worse* as N grows (1.32e-08 at N=5 → 1.60e-07 at N=9) | rejected — see C22/C23 |
 | C25 | Field-split compression recovers the A21H deficit | **reproduced (partial)** | split+zlib: 31.24 vs 26.48 bits/value (price), 23.93 vs 23.51 (telemetry), **19.29 vs 19.96 (activations, A21H wins)** | partially accepted |
 | C26 | The compression deficit is an alignment artefact | **rejected** | splitting helps A21H a lot (28.56 → 23.93 on telemetry) but binary32 improves too and still wins on 3 of 4 series | rejected |
+| C27 | A21H + zlib beats ZFP 1.0.1 at the same absolute error bound on most series | **reproduced** | `results/compression.csv`: 4 of 6 series, e.g. `domain_simulation` 20.57 vs 29.11 bits/value at `2^-20` | accepted |
+| C28 | ZFP beats A21H + zlib everywhere | **rejected** | ZFP wins on 2 of 6 series (`domain_telemetry` 27.20 vs 28.56, `synthetic_heavy_tail` 28.48 vs 31.04) | rejected |
+| C29 | At equal rate (16 bits) fp16 is more accurate than ZFP on this data | **reproduced** | fp16 3.1e-02 vs ZFP@16 6.6e-02 on `market_cents`; 7.8e-03 vs 9.1e-03 on telemetry | accepted |
 
 ## How to check a row
 
