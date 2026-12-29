@@ -1,0 +1,657 @@
+{
+  "experiment_id": "20261229T234646Z-benchmark-quant",
+  "timestamp_utc": "2026-12-29T23:46:46+00:00",
+  "agent": "openhands",
+  "git_commit": "95c9c05c147d13a5d3706435e086d76fa1fc4bd9",
+  "dirty_tree": false,
+  "dirty_paths": [],
+  "hypothesis": "A 32-bit adaptive format beats 8/16-bit quantizers on error, but not per bit.",
+  "method": "bzt-ec1 benchmark --suite quant",
+  "dataset_id": "",
+  "dataset_checksum": "",
+  "environment": {
+    "cpu": "AMD EPYC 9B14",
+    "cores": 4,
+    "os": "Linux 6.8.0-1055-gke",
+    "arch": "x86_64",
+    "python": "3.13.15",
+    "executable": "/usr/local/bin/python3"
+  },
+  "parameters": {},
+  "command": "python3 -m core.cli benchmark --suite quant",
+  "metrics": {
+    "rows": 156,
+    "summary": {
+      "synthetic_uniform_pm1/p24": {
+        "bits_per_value": 32.0,
+        "max_abs": 2.9634857177734374e-08
+      },
+      "synthetic_uniform_pm1/a21h14": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.189788818359375e-07
+      },
+      "synthetic_uniform_pm1/q1616": {
+        "bits_per_value": 32.0,
+        "max_abs": 7.6216796875e-06
+      },
+      "synthetic_uniform_pm1/posit32": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.8622875213623047e-09
+      },
+      "synthetic_uniform_pm1/int8": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.003915700000000014
+      },
+      "synthetic_uniform_pm1/int4": {
+        "bits_per_value": 4.0,
+        "max_abs": 0.07080414285714284
+      },
+      "synthetic_uniform_pm1/int8_block32": {
+        "bits_per_value": 8.25,
+        "max_abs": 0.003890178740157442
+      },
+      "synthetic_uniform_pm1/int4_block32": {
+        "bits_per_value": 4.25,
+        "max_abs": 0.07057154285714286
+      },
+      "synthetic_uniform_pm1/fp16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.00024295
+      },
+      "synthetic_uniform_pm1/bf16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.00194545
+      },
+      "synthetic_uniform_pm1/fp8_e4m3": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.031035
+      },
+      "synthetic_uniform_pm1/fp4_e2m1": {
+        "bits_per_value": 4.0,
+        "max_abs": 0.2493331
+      },
+      "synthetic_uniform_pm128/p24": {
+        "bits_per_value": 32.0,
+        "max_abs": 3.8115234375e-06
+      },
+      "synthetic_uniform_pm128/a21h14": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.189117431640625e-07
+      },
+      "synthetic_uniform_pm128/q1616": {
+        "bits_per_value": 32.0,
+        "max_abs": 7.625e-06
+      },
+      "synthetic_uniform_pm128/posit32": {
+        "bits_per_value": 32.0,
+        "max_abs": 4.76318359375e-07
+      },
+      "synthetic_uniform_pm128/int8": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.5005583228346436
+      },
+      "synthetic_uniform_pm128/int4": {
+        "bits_per_value": 4.0,
+        "max_abs": 9.05505157142857
+      },
+      "synthetic_uniform_pm128/int8_block32": {
+        "bits_per_value": 8.25,
+        "max_abs": 0.49168581102362485
+      },
+      "synthetic_uniform_pm128/int4_block32": {
+        "bits_per_value": 4.25,
+        "max_abs": 9.05505157142857
+      },
+      "synthetic_uniform_pm128/fp16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.030953
+      },
+      "synthetic_uniform_pm128/bf16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.248537
+      },
+      "synthetic_uniform_pm128/fp8_e4m3": {
+        "bits_per_value": 8.0,
+        "max_abs": 3.994708
+      },
+      "synthetic_uniform_pm128/fp4_e2m1": {
+        "bits_per_value": 4.0,
+        "max_abs": 121.207309
+      },
+      "synthetic_normal/p24": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.0632934577259341e-07
+      },
+      "synthetic_normal/a21h14": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.1782543940519454e-07
+      },
+      "synthetic_normal/q1616": {
+        "bits_per_value": 32.0,
+        "max_abs": 7.619296874983306e-06
+      },
+      "synthetic_normal/posit32": {
+        "bits_per_value": 32.0,
+        "max_abs": 6.946731634372898e-09
+      },
+      "synthetic_normal/int8": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.0110187767165353
+      },
+      "synthetic_normal/int4": {
+        "bits_per_value": 4.0,
+        "max_abs": 0.20017355257142855
+      },
+      "synthetic_normal/int8_block32": {
+        "bits_per_value": 8.25,
+        "max_abs": 0.010739365409448816
+      },
+      "synthetic_normal/int4_block32": {
+        "bits_per_value": 4.25,
+        "max_abs": 0.1940167365714286
+      },
+      "synthetic_normal/fp16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.0009272700000000356
+      },
+      "synthetic_normal/bf16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.007804670000000069
+      },
+      "synthetic_normal/fp8_e4m3": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.12083127399999993
+      },
+      "synthetic_normal/fp4_e2m1": {
+        "bits_per_value": 4.0,
+        "max_abs": 0.49217967000000007
+      },
+      "synthetic_log_normal/p24": {
+        "bits_per_value": 32.0,
+        "max_abs": 3.776840813429772e-07
+      },
+      "synthetic_log_normal/a21h14": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.1699523927433103e-07
+      },
+      "synthetic_log_normal/q1616": {
+        "bits_per_value": 32.0,
+        "max_abs": 7.615156249973776e-06
+      },
+      "synthetic_log_normal/posit32": {
+        "bits_per_value": 32.0,
+        "max_abs": 2.8449401057173554e-08
+      },
+      "synthetic_log_normal/int8": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.05610447748818917
+      },
+      "synthetic_log_normal/int4": {
+        "bits_per_value": 4.0,
+        "max_abs": 1.02948128
+      },
+      "synthetic_log_normal/int8_block32": {
+        "bits_per_value": 8.25,
+        "max_abs": 0.05501363372440947
+      },
+      "synthetic_log_normal/int4_block32": {
+        "bits_per_value": 4.25,
+        "max_abs": 0.9618045891428573
+      },
+      "synthetic_log_normal/fp16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.0031439290000001563
+      },
+      "synthetic_log_normal/bf16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.03112353899999931
+      },
+      "synthetic_log_normal/fp8_e4m3": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.47341857099999984
+      },
+      "synthetic_log_normal/fp4_e2m1": {
+        "bits_per_value": 4.0,
+        "max_abs": 8.43026814
+      },
+      "synthetic_heavy_tail/p24": {
+        "bits_per_value": 32.0,
+        "max_abs": 3.1886210933862458e-06
+      },
+      "synthetic_heavy_tail/a21h14": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.190795897443308e-07
+      },
+      "synthetic_heavy_tail/q1616": {
+        "bits_per_value": 32.0,
+        "max_abs": 7.549773437531826e-06
+      },
+      "synthetic_heavy_tail/posit32": {
+        "bits_per_value": 32.0,
+        "max_abs": 3.275981441674957e-07
+      },
+      "synthetic_heavy_tail/int8": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.4596896235669291
+      },
+      "synthetic_heavy_tail/int4": {
+        "bits_per_value": 4.0,
+        "max_abs": 7.713805418
+      },
+      "synthetic_heavy_tail/int8_block32": {
+        "bits_per_value": 8.25,
+        "max_abs": 0.42880009586614176
+      },
+      "synthetic_heavy_tail/int4_block32": {
+        "bits_per_value": 4.25,
+        "max_abs": 7.631895758285714
+      },
+      "synthetic_heavy_tail/fp16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.005027438999999134
+      },
+      "synthetic_heavy_tail/bf16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.18886247300000036
+      },
+      "synthetic_heavy_tail/fp8_e4m3": {
+        "bits_per_value": 8.0,
+        "max_abs": 3.1888624730000004
+      },
+      "synthetic_heavy_tail/fp4_e2m1": {
+        "bits_per_value": 4.0,
+        "max_abs": 110.811137527
+      },
+      "near_integer/p24": {
+        "bits_per_value": 32.0,
+        "max_abs": 3.80859375e-06
+      },
+      "near_integer/a21h14": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.4787292480344244e-08
+      },
+      "near_integer/q1616": {
+        "bits_per_value": 32.0,
+        "max_abs": 7.6171875e-06
+      },
+      "near_integer/posit32": {
+        "bits_per_value": 32.0,
+        "max_abs": 4.7402197265620713e-07
+      },
+      "near_integer/int8": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.0027862283464566736
+      },
+      "near_integer/int4": {
+        "bits_per_value": 4.0,
+        "max_abs": 9.002684466
+      },
+      "near_integer/int8_block32": {
+        "bits_per_value": 8.25,
+        "max_abs": 0.4809336121511904
+      },
+      "near_integer/int4_block32": {
+        "bits_per_value": 4.25,
+        "max_abs": 9.002684466
+      },
+      "near_integer/fp16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.00299943
+      },
+      "near_integer/bf16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.00299943
+      },
+      "near_integer/fp8_e4m3": {
+        "bits_per_value": 8.0,
+        "max_abs": 3.9999722267359
+      },
+      "near_integer/fp4_e2m1": {
+        "bits_per_value": 4.0,
+        "max_abs": 121.001749
+      },
+      "market_cents/p24": {
+        "bits_per_value": 32.0,
+        "max_abs": 3.801484375e-06
+      },
+      "market_cents/a21h14": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.1895263671875e-07
+      },
+      "market_cents/q1616": {
+        "bits_per_value": 32.0,
+        "max_abs": 7.621171875e-06
+      },
+      "market_cents/posit32": {
+        "bits_per_value": 32.0,
+        "max_abs": 4.7324951171875e-07
+      },
+      "market_cents/int8": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.5013691166141728
+      },
+      "market_cents/int4": {
+        "bits_per_value": 4.0,
+        "max_abs": 9.12334303000001
+      },
+      "market_cents/int8_block32": {
+        "bits_per_value": 8.25,
+        "max_abs": 0.4993945752755916
+      },
+      "market_cents/int4_block32": {
+        "bits_per_value": 4.25,
+        "max_abs": 9.053733470000008
+      },
+      "market_cents/fp16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.0310685
+      },
+      "market_cents/bf16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.24943542
+      },
+      "market_cents/fp8_e4m3": {
+        "bits_per_value": 8.0,
+        "max_abs": 3.98174956
+      },
+      "market_cents/fp4_e2m1": {
+        "bits_per_value": 4.0,
+        "max_abs": 121.81531868
+      },
+      "loguniform/p24": {
+        "bits_per_value": 32.0,
+        "max_abs": 4.0814208984375e-07
+      },
+      "loguniform/a21h14": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.175384521484375e-07
+      },
+      "loguniform/q1616": {
+        "bits_per_value": 32.0,
+        "max_abs": 7.566204e-06
+      },
+      "loguniform/posit32": {
+        "bits_per_value": 32.0,
+        "max_abs": 2.8774261474609376e-08
+      },
+      "loguniform/int8": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.038223944881889765
+      },
+      "loguniform/int4": {
+        "bits_per_value": 4.0,
+        "max_abs": 0.6948021714285714
+      },
+      "loguniform/int8_block32": {
+        "bits_per_value": 8.25,
+        "max_abs": 0.037051645669291665
+      },
+      "loguniform/int4_block32": {
+        "bits_per_value": 4.25,
+        "max_abs": 0.6731562
+      },
+      "loguniform/fp16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.003882
+      },
+      "loguniform/bf16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.025189
+      },
+      "loguniform/fp8_e4m3": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.444645
+      },
+      "loguniform/fp4_e2m1": {
+        "bits_per_value": 4.0,
+        "max_abs": 3.775189
+      },
+      "domain_telemetry/p24": {
+        "bits_per_value": 32.0,
+        "max_abs": 9.53369140625e-07
+      },
+      "domain_telemetry/a21h14": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.190643310546875e-07
+      },
+      "domain_telemetry/q1616": {
+        "bits_per_value": 32.0,
+        "max_abs": 7.6240234375e-06
+      },
+      "domain_telemetry/posit32": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.190643310546875e-07
+      },
+      "domain_telemetry/int8": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.11882009448818702
+      },
+      "domain_telemetry/int4": {
+        "bits_per_value": 4.0,
+        "max_abs": 2.135734999999999
+      },
+      "domain_telemetry/int8_block32": {
+        "bits_per_value": 8.25,
+        "max_abs": 0.11738670078740271
+      },
+      "domain_telemetry/int4_block32": {
+        "bits_per_value": 4.25,
+        "max_abs": 1.6648425714285728
+      },
+      "domain_telemetry/fp16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.007785
+      },
+      "domain_telemetry/bf16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.062407
+      },
+      "domain_telemetry/fp8_e4m3": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.990508
+      },
+      "domain_telemetry/fp4_e2m1": {
+        "bits_per_value": 4.0,
+        "max_abs": 24.190729
+      },
+      "domain_simulation/p24": {
+        "bits_per_value": 32.0,
+        "max_abs": 3.767578125e-06
+      },
+      "domain_simulation/a21h14": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.189117431640625e-07
+      },
+      "domain_simulation/q1616": {
+        "bits_per_value": 32.0,
+        "max_abs": 7.568359375e-06
+      },
+      "domain_simulation/posit32": {
+        "bits_per_value": 32.0,
+        "max_abs": 4.7076416015625e-07
+      },
+      "domain_simulation/int8": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.3924541102362214
+      },
+      "domain_simulation/int4": {
+        "bits_per_value": 4.0,
+        "max_abs": 6.947610714285717
+      },
+      "domain_simulation/int8_block32": {
+        "bits_per_value": 8.25,
+        "max_abs": 0.3924545354330731
+      },
+      "domain_simulation/int4_block32": {
+        "bits_per_value": 4.25,
+        "max_abs": 6.947611285714289
+      },
+      "domain_simulation/fp16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.028949
+      },
+      "domain_simulation/bf16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.246938
+      },
+      "domain_simulation/fp8_e4m3": {
+        "bits_per_value": 8.0,
+        "max_abs": 4.0
+      },
+      "domain_simulation/fp4_e2m1": {
+        "bits_per_value": 4.0,
+        "max_abs": 94.000002
+      },
+      "domain_activations/p24": {
+        "bits_per_value": 32.0,
+        "max_abs": 5.7708557044122514e-08
+      },
+      "domain_activations/a21h14": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.1765075680348054e-07
+      },
+      "domain_activations/q1616": {
+        "bits_per_value": 32.0,
+        "max_abs": 7.621570312504877e-06
+      },
+      "domain_activations/posit32": {
+        "bits_per_value": 32.0,
+        "max_abs": 2.834121604067375e-09
+      },
+      "domain_activations/int8": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.0075318353149606415
+      },
+      "domain_activations/int4": {
+        "bits_per_value": 4.0,
+        "max_abs": 0.13632990928571426
+      },
+      "domain_activations/int8_block32": {
+        "bits_per_value": 8.25,
+        "max_abs": 0.007241523007874017
+      },
+      "domain_activations/int4_block32": {
+        "bits_per_value": 4.25,
+        "max_abs": 0.1305173117142857
+      },
+      "domain_activations/fp16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.00045864950000007454
+      },
+      "domain_activations/bf16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.0024710379999999255
+      },
+      "domain_activations/fp8_e4m3": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.056189051000000045
+      },
+      "domain_activations/fp4_e2m1": {
+        "bits_per_value": 4.0,
+        "max_abs": 0.24934118000000005
+      },
+      "boundary/p24": {
+        "bits_per_value": 32.0,
+        "max_abs": 3.1971430753493437e+30
+      },
+      "boundary/a21h14": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.3338347877175178e+31
+      },
+      "boundary/q1616": {
+        "bits_per_value": 32.0,
+        "max_abs": 7.080078125e-06
+      },
+      "boundary/posit32": {
+        "bits_per_value": 32.0,
+        "max_abs": 9.98670772004215e+38
+      },
+      "boundary/int8": {
+        "bits_per_value": 8.0,
+        "max_abs": 2.362204724409442e+36
+      },
+      "boundary/int4": {
+        "bits_per_value": 4.0,
+        "max_abs": 5.456806092424318e+37
+      },
+      "boundary/int8_block32": {
+        "bits_per_value": 8.25,
+        "max_abs": 2.362204724409442e+36
+      },
+      "boundary/int4_block32": {
+        "bits_per_value": 4.25,
+        "max_abs": 5.456806092424318e+37
+      },
+      "boundary/fp16": {
+        "bits_per_value": 16.0,
+        "max_abs": 1e+39
+      },
+      "boundary/bf16": {
+        "bits_per_value": 16.0,
+        "max_abs": 6.610468610748465e+38
+      },
+      "boundary/fp8_e4m3": {
+        "bits_per_value": 8.0,
+        "max_abs": 1e+39
+      },
+      "boundary/fp4_e2m1": {
+        "bits_per_value": 4.0,
+        "max_abs": 1e+39
+      },
+      "adversarial/p24": {
+        "bits_per_value": 32.0,
+        "max_abs": 3.6954879760742188e-06
+      },
+      "adversarial/a21h14": {
+        "bits_per_value": 32.0,
+        "max_abs": 1.1920928955078125e-07
+      },
+      "adversarial/q1616": {
+        "bits_per_value": 32.0,
+        "max_abs": 7.510185241699219e-06
+      },
+      "adversarial/posit32": {
+        "bits_per_value": 32.0,
+        "max_abs": 3.5762786865234375e-07
+      },
+      "adversarial/int8": {
+        "bits_per_value": 8.0,
+        "max_abs": 0.4933066283624006
+      },
+      "adversarial/int4": {
+        "bits_per_value": 4.0,
+        "max_abs": 8.964128971099854
+      },
+      "adversarial/int8_block32": {
+        "bits_per_value": 8.25,
+        "max_abs": 0.4837414026260376
+      },
+      "adversarial/int4_block32": {
+        "bits_per_value": 4.25,
+        "max_abs": 8.935919727597913
+      },
+      "adversarial/fp16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.031057000160217285
+      },
+      "adversarial/bf16": {
+        "bits_per_value": 16.0,
+        "max_abs": 0.24970591068267822
+      },
+      "adversarial/fp8_e4m3": {
+        "bits_per_value": 8.0,
+        "max_abs": 3.9450751543045044
+      },
+      "adversarial/fp4_e2m1": {
+        "bits_per_value": 4.0,
+        "max_abs": 120.75876986980438
+      }
+    }
+  },
+  "result_status": "reproduced",
+  "limitations": "single machine, Python reference implementation unless a native row is present; see docs/BENCHMARK_PROTOCOL.md",
+  "decision": "see docs/RESULTS_SUMMARY.md",
+  "artifacts": [
+    "results/quant.csv"
+  ]
+}
