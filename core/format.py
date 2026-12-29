@@ -128,6 +128,16 @@ class Format(ABC):
     def roundtrip(self, value):
         return self.decode(self.encode(value))
 
+    def ulp(self, value) -> Fraction | None:
+        """Width of the value's own quantization interval, or None when the format cannot say.
+
+        `code + 1` is *not* a valid ULP for a format whose code order differs from its value
+        order (A21H orders by class, then payload), so a format that knows its grid reports it
+        here. `core.metrics.ulp_error` falls back to the neighbour-code estimate only when this
+        returns None.
+        """
+        return None
+
     def capabilities(self) -> dict:
         caps = self.info.specials
         return {

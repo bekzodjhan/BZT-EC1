@@ -1,127 +1,122 @@
 # BZT-EC1
 
-A small, verified numeric ecosystem: one interface, one registry, one test suite, one benchmark
-protocol — and no claim that is not backed by a number in `results/`.
+A verified numeric ecosystem: one interface, one registry, one selector, one benchmark protocol,
+one audit trail — and no claim that is not backed by a number in `results/` and a record in
+`experiments/`.
 
-The working name is **BZT-EC1** (the owner has not confirmed the final name). The flagship
-format is **BZT-A21H v1.4**, an adaptive 32-bit format that spends two class bits to keep the
-integer part of a value exact inside `[1,128)`, which makes it 32× more accurate than IEEE
-binary32 there and up to 257× closer to an integer. It is **worse** than binary32 outside that
-zone, and this repository says so in every table.
+**Research preview (v0.2.0).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
+why.
 
-## Status — v0.1.0
+The flagship format is **BZT-A21H v1.4**: a 32-bit adaptive format that spends two class bits to
+keep the integer part of a value exact inside `[1,128)`. Inside that zone its absolute error is
+32x lower than IEEE binary32 and 257x lower near an integer, it never violates a `2^-20` absolute
+bound where binary32 violates 197 of 400 values, and its native encoder runs in 38.6 ns. Outside
+the zone it is 4x worse in relative error than binary32 — and every table says so.
 
-| module | item | status | evidence |
+## Status
+
+| engine | item | status | evidence |
 |---|---|---|---|
-| numeric | `a21h14` (BZT-A21H v1.4) | **ACCEPT** | `tests/`, `results/accuracy.csv` |
-| numeric | `a21h14_n9` (E=10, M=19) | EXPERIMENTAL | registered, tested, not benchmarked |
-| numeric | `p24` (IEEE binary32) | baseline / oracle | exact encode and decode from `Fraction` |
-| numeric | `q1616` (fixed point) | baseline | overflow raises, no wraparound |
-| numeric | `posit32` (es = 2) | baseline | validated against published posit vectors |
-| compute | exact sum, dot, correctly rounded add/mul | **ACCEPT** | `tests/test_compute_exact.py` |
-| compression | `bzt-p`, `bzt-2l` | **unavailable** | needs a fair ZFP/SZ3 comparison first |
-| ai | `qdi`, `kv-cache` | **unavailable** | needs a real model, task metric and INT8/FP16 baselines |
-
-Unavailable modules are *declared*: `bzt-ec1 list-modules` shows them with the reason, and
-`get("bzt-p")` raises `ModuleUnavailable` instead of failing somewhere later.
+| representation | `a21h14` (BZT-A21H v1.4) | **ACCEPT** | `results/accuracy.csv`, 142 tests |
+| representation | `a21h14_n9` | EXPERIMENTAL | registered and tested, not benchmarked |
+| representation | `p24`, `q1616`, `posit32` | baselines | exact implementations |
+| representation | native C path (`csrc/`) | **ACCEPT** | 40,000-case bit-parity test, 38.6 ns encode |
+| compute | exact sum / dot / rounded add-mul | **ACCEPT** | exact for every dyadic code |
+| compression | Gorilla, BFP, zlib | baselines, measured | `results/compression.csv` |
+| compression | `bzt-p`, `bzt-2l` | **unavailable** | need a ZFP/SZ3 comparison first |
+| ai precision | int8/4, fp16, bf16, fp8, fp4 | baselines, measured | `results/quant.csv` |
+| ai precision | `qdi`, `kv-cache` | **unavailable** | need a real model and a task metric |
+| decision | `selector` with safe fallback | **ACCEPT** | `bzt-ec1 select`, `tests/test_selector.py` |
+| verification | immutable experiment records | **ACCEPT** | `experiments/records/`, `bzt-ec1 experiment verify` |
 
 ## Quick start
 
 ```bash
 git clone https://github.com/bekzodjhan/BZT-EC1.git && cd BZT-EC1
-python3 -m pip install -e ".[test]"     # or just: python3 -m pytest tests -q
+python3 -m pip install -e ".[test]"
+make -C csrc libbzt.so                   # optional: native path (38.6 ns encode)
 
 bzt-ec1 list-modules
-bzt-ec1 self-test
-bzt-ec1 inspect-format a21h14
+bzt-ec1 self-test                        # formats + native parity
+bzt-ec1 select --dataset market_cents --max-abs 1e-6
 bzt-ec1 encode a21h14 1.0000001          # -> 0x0049AD7F
-bzt-ec1 decode a21h14 0x49ad7f           # -> 1.000000099999852 (exact fraction)
-bzt-ec1 test --all
-bzt-ec1 benchmark --suite all            # writes results/*.csv
-bzt-ec1 reproduce-report                 # rebuilds results/REPORT.md from a fresh run
-python3 examples/price_ledger.py         # 10,000-trade ledger in three formats
+bzt-ec1 test --all                       # 142 tests
+bzt-ec1 benchmark --suite all            # writes results/*.csv + experiment records
+bzt-ec1 experiment verify
+bzt-ec1 reproduce-report
+python3 examples/price_ledger.py
 ```
 
-As a library:
+The selector explains itself:
 
-```python
-import modules                      # registers every format
-from core import get
-from modules.compute import ExactSum
-
-a21h = get("a21h14")
-code = a21h.encode("1.0000001")     # 4828543
-value = a21h.decode(code)           # Fraction(1099511737727, 1099511627776) — exact
-
-acc = ExactSum()                    # exact dot product, no rounding at all
-acc.add_product_codes(a21h, code, a21h.encode("2"))
-print(float(acc.value))
+```
+$ bzt-ec1 select --dataset market_cents --max-abs 1e-6
+format      : a21h14
+reason      : a21h14 is the fastest candidate that meets every requirement: max relative error
+              3.773e-08, max absolute error 1.175e-07, 970 ns/value measured on 200 values.
+              posit32 was rejected by the ranking (slower: 12611 ns/value) ...
+trade-offs  : vs p24: 8.12x encode speed; vs q1616: relative error 84.40x ...
+measured    :  format         max rel     max abs  median abs   ns/value  path
+               a21h14       3.773e-08   1.175e-07   5.990e-08        970  native
+               p24          5.225e-08   3.801e-06   1.043e-06       7878  python
 ```
 
-## The one result that matters
+When no candidate can meet a requirement it falls back to binary32 and lists the violations — it
+never silently returns a format that breaks a promise.
 
-Same 32 bits, same inputs, exact rational reference (`results/accuracy.csv`):
+## The result that matters
 
-| dataset | p24 (binary32) | **a21h14** | q1616 | posit32 |
+Same 32 bits, same inputs, exact rational reference:
+
+| dataset | p24 | **a21h14** | q1616 | posit32 |
 |---|---|---|---|---|
-| uniform in `[-1,1]`, max abs | 2.96e-08 | 1.19e-07 (**4× worse**) | 7.62e-06 | 1.86e-09 |
-| uniform in `[-128,128]`, max abs | 3.81e-06 | **1.19e-07 (32× better)** | 7.62e-06 | 4.76e-07 |
-| near-integer, median abs | 9.92e-07 | **2.74e-09 (362× better)** | 4.00e-06 | 1.27e-07 |
-| market cents, median abs | 9.72e-07 | **6.13e-08 (16× better)** | 3.76e-06 | 1.14e-07 |
-| Python encode (ns/value) | 7.5e+03 | 1.56e+05 | **1.68e+03** | 1.27e+04 |
+| `[-128,128]`, max abs | 3.81e-06 | **1.19e-07 (32x)** | 7.63e-06 | 4.76e-07 |
+| near-integer, median abs | 9.92e-07 | **2.74e-09 (362x)** | 4.00e-06 | 1.27e-07 |
+| `[-1,1]`, max **rel** | 5.48e-08 | 2.00e-07 (**3.7x worse**) | 7.5e-03 | 8.13e-09 |
+| `2^-20` violations on `[-128,128]` | 197/400 | **0/400** | 354/400 | 0/400 |
+| native encode | 0.95 ns (hardware cast) | 38.6 ns | - | - |
 
-A21H is a **zone format**: absolute quantization inside `[1,128)`, binary32-like relative
-precision outside. Use it for prices and ledgers in that range, not as a general float.
+10,000-trade ledger (`examples/price_ledger.py`): A21H notional error **6.996e-05** vs binary32
+6.172e-04 vs Q16.16 4.193e-04.
 
-End-to-end, `examples/price_ledger.py` sums 10,000 trades and compares the notional against the
-exact rational total: **A21H 6.996e-05, binary32 6.172e-04, Q16.16 4.193e-04** — A21H is 8.8×
-closer, because every price sits inside the zone.
+## What the numbers refuse to support
 
-## What is verified
-
-* **All 100 tests pass** (`bzt-ec1 test --all`): unit, property, exhaustive-sample, fuzz,
-  cross-implementation parity, regression, numerical edge cases, CLI.
-* **Exact arithmetic by construction**: every finite value is `p·2^-k`, so sums and dot
-  products are computed with integer bins and rounded once (`modules/compute/exact.py`).
-* **The full 2^32 sweep is not here** — it lives in BZT-CE32 (`csrc/exhaustive`, stride 1):
-  `value_lost = 0`, counters summing to exactly 2^32. This repository samples 200,000 codes
-  per format and asserts the invariants that sweep established.
-* **A real defect from the source project is fixed and pinned**: exact accumulation used to
-  read IEEE binary32 fields and silently returned a wrong rational for A21H codes
-  (`0x004B0001 × 1.0 → 6.89e-39`). See `docs/KNOWN_ISSUES.md` (F-A16) and
-  `tests/test_regression_fa16.py`.
-
-## What this is not
-
-* Not a general replacement for float32: relative error is 4× worse outside `[8,128)`.
-* Not fast: the Python reference encodes in 156 µs; the C implementation of the same
-  algorithm in BZT-CE32 v1.4 does it in 44 ns. No optimized kernel ships here yet.
-* Not a neural-network format: measured 7–27× worse than binary32 on matmul/MLP.
-* Not a compressor and not a quantizer: those modules are declared, not implemented.
+* Not a general float replacement: 4x worse relative error outside `[8,128)`.
+* Not a win per bit against ML formats: at 16 bits fp16 gives 4.4e-04 relative; A21H needs 32
+  bits for 3.8e-08. `docs/CLAIMS_LEDGER.md` C13 and C14 are **rejected**.
+* Not a compression win: A21H codes compress **worse** than binary32 under zlib (28.56 vs 25.69
+  bits/value), and Gorilla XOR loses on noisy float series (33.0 bits vs 32 raw).
+* Not fast in Python: 156 us per encode in the reference implementation.
+* Not novel by any published claim: no prior-art search has been done
+  (`docs/PRIOR_ART_REVIEW.md`).
 
 ## Documentation
 
 | file | content |
 |---|---|
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | components, data flow, API, dependencies |
-| [`docs/FORMAT_SPEC.md`](docs/FORMAT_SPEC.md) | bit layout of all five formats, specials, examples |
-| [`docs/ALGORITHMS.md`](docs/ALGORITHMS.md) | encode/decode pseudocode, exact accumulator, complexity |
-| [`docs/PROOFS.md`](docs/PROOFS.md) | what is proven, what is empirical, what is conjecture |
-| [`docs/EXPERIMENT_PROTOCOL.md`](docs/EXPERIMENT_PROTOCOL.md) | benchmark protocol, datasets, hardware, baselines |
-| [`docs/RESULTS.md`](docs/RESULTS.md) | measured results and interpretation |
-| [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) | every open defect, its impact and reproduction |
+| [`docs/MASTER_ARCHITECTURE.md`](docs/MASTER_ARCHITECTURE.md) | six engines, contracts, layout mapping |
+| [`docs/FORMAT_SPEC.md`](docs/FORMAT_SPEC.md) | bit layouts, specials, worked examples |
+| [`docs/ALGORITHMS.md`](docs/ALGORITHMS.md) | encode/decode, exact accumulator, complexity |
+| [`docs/PROOFS.md`](docs/PROOFS.md) | proved / measured / conjecture, kept apart |
+| [`docs/CLAIMS_LEDGER.md`](docs/CLAIMS_LEDGER.md) | every claim, its evidence level, its status |
+| [`docs/RESULTS_SUMMARY.md`](docs/RESULTS_SUMMARY.md) | results, Pareto, and the losses |
+| [`docs/BENCHMARK_PROTOCOL.md`](docs/BENCHMARK_PROTOCOL.md) | controls, metrics, gaps |
+| [`docs/GLOBAL_COMPUTING_SYSTEMS_AUDIT.md`](docs/GLOBAL_COMPUTING_SYSTEMS_AUDIT.md) | formats, compute, compression, AI — with local evidence |
+| [`docs/BZT_RESEARCH_OPPORTUNITIES.md`](docs/BZT_RESEARCH_OPPORTUNITIES.md) | 8 hypotheses with rejection criteria |
+| [`docs/PRIOR_ART_REVIEW.md`](docs/PRIOR_ART_REVIEW.md) | the search that has not happened |
+| [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) | 28 limits, stated as limits |
+| [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) | defect registry with reproductions |
+| [`docs/SECURITY_AND_ROBUSTNESS.md`](docs/SECURITY_AND_ROBUSTNESS.md) | fuzzing, totality, the silent-corruption case |
+| [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) | Definition of Done, item by item |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | architecture decisions and why |
-| [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md) | session-by-session log with commands |
-| [`docs/RELATED_WORK.md`](docs/RELATED_WORK.md) | prior art and the honest novelty claim |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | P0–P8 phases and exit criteria |
-| [`docs/AUDIT.md`](docs/AUDIT.md) | the P0 audit of the three source repositories |
+| [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md) | session log with commands and findings |
+| [`docs/AUDIT.md`](docs/AUDIT.md) | P0 audit of the three source repositories |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | P0–P9 phases and exit criteria |
 
 ## Provenance
 
 The numeric engine is ported from
-[BZT-CE32-bit21-bit24](https://github.com/bekzodjhan/BZT-CE32-bit21-bit24) v1.4.0
-(commit `4c8f8d4`), where it is covered by a full 2^32 sweep and a C/Python parity test.
-`modules/numeric/engine/` keeps that code and its comments; `modules/numeric/*.py` wrap it in
-the BZT-EC1 interface.
+[BZT-CE32-bit21-bit24](https://github.com/bekzodjhan/BZT-CE32-bit21-bit24) v1.4.0 (commit
+`4c8f8d4`), where it is covered by a full 2^32 sweep. The C path in `csrc/` is the same port.
 
-MIT licence — see [`LICENSE`](LICENSE).
+MIT licence — see [`LICENSE`](LICENSE). The licence is not an endorsement.

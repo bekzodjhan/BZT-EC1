@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.2.0 - 2026-12-29
+
+Second session: the ecosystem layer. Nothing from 0.1.0 was removed or renamed; every addition is
+covered by tests and leaves an experiment record.
+
+### Added
+
+- `selector/`: workload-driven format choice. Capability filter, exact measurement, requirement
+  filter, ranking by measured speed, and a **safe fallback** to binary32 with the violated
+  constraints listed. `bzt-ec1 select --dataset ... --max-abs ...`.
+- `experiments/`: immutable JSON record per run (id, UTC, commit, dirty paths, hypothesis,
+  method, dataset + checksum, environment, parameters, command, metrics, status, limitations,
+  decision, artifacts). `bzt-ec1 experiment list|show|verify`.
+- `ai_precision/`: int8, int4, int8/int4 per 32-value block, fp16, bfloat16, fp8 e4m3, fp4 e2m1,
+  with the correct NaN/overflow layout per family (`nan_mode`). Fitted per dataset, because they
+  must be.
+- `compression/`: Gorilla XOR (lossless, exact bit count, round-trip verified), block floating
+  point (lossy, error reported), and zlib over packed codes.
+- `formats/`: public package with a ctypes bridge to the C path (`csrc/libbzt.so`).
+- `csrc/`: the C implementation ported from BZT-CE32 v1.4.0 (`bzt.c`, `bzt_fast.c`,
+  `selftest_fast.c`, `bench_v14.c`, `Makefile`). `tests/test_native_parity.py` compares 40,000
+  cases bit for bit; `bzt-ec1 self-test` reports the parity.
+- `benchmarks/`: quant, compression and Pareto suites; accuracy now reports RMSE, ULP error, L2
+  norm error, `2^-20` bound violations and encode latency p50/p95/p99; datasets grew to 13 sets
+  (5 synthetic distributions, 3 price-like, 3 domain-shaped, 2 adversarial) with SHA-256
+  checksums.
+- 42 new tests (142 total): selector, quantizers, compression, experiment records, extended
+  metrics, native parity.
+- Ten new documents, including `CLAIMS_LEDGER.md`, `GLOBAL_COMPUTING_SYSTEMS_AUDIT.md`,
+  `BZT_RESEARCH_OPPORTUNITIES.md`, `PRIOR_ART_REVIEW.md`, `KNOWN_LIMITATIONS.md`,
+  `BENCHMARK_PROTOCOL.md`, `RESULTS_SUMMARY.md`, `SECURITY_AND_ROBUSTNESS.md`,
+  `RELEASE_CHECKLIST.md`, `MASTER_ARCHITECTURE.md`.
+
+### Fixed
+
+- `Format.ulp()` added: ULP computed from `code + 1` is wrong for any format whose code order
+  differs from its value order. A21H's ULP was 2^11 too large at exact integers. Measured after
+  the fix: at `100.0` one A21H ULP is `1.16e-10` against binary32's `7.63e-06`.
+- Minifloat overflow layout: fp8 e4m3 and fp4 e2m1 do not reserve the whole top exponent for NaN.
+  The old code saturated at half the correct value (fp4 at 3 instead of 6, fp8 at 224 instead of
+  448).
+- Experiment recorder parsed `git status --porcelain` paths one character too far, so every record
+  looked dirty.
+- `IntQuant` block mode reported per-tensor error (the index was not passed through).
+
+### Measured, and published as losses
+
+- A21H codes compress **worse** than binary32 codes under zlib: 28.56 vs 25.69 bits/value on
+  telemetry, 32.22 vs 29.38 on price data.
+- Gorilla XOR does **not** help on noisy float series: 33.0 bits/value against 32 raw.
+- At equal bits, fp16/bf16/int8 beat A21H on error; A21H wins only at equal *storage*.
+
 ## 0.1.0 - 2026-12-29
 
 First working ecosystem. Nothing is claimed beyond what `results/` and `tests/` contain.

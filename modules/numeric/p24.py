@@ -100,6 +100,16 @@ class P24(Format):
             return sign * Fraction(frac, 1 << SUB_SCALE)
         return sign * Fraction((1 << 23) | frac, 1) * Fraction(2) ** (efield - BIAS - 23)
 
+    def ulp(self, value):
+        x = to_fraction(value)
+        a = abs(x)
+        if a == 0:
+            return Fraction(1, 1 << 149)
+        if a < Fraction(1, 1 << 126):
+            return Fraction(1, 1 << 149)
+        e = _floor_log2(a)
+        return Fraction(2) ** (e - 23)
+
     def capabilities(self) -> dict:
         d = super().capabilities()
         d.update({"exact_decode": True, "dyadic": True, "arithmetic": True})

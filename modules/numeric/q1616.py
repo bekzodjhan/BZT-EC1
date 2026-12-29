@@ -47,6 +47,9 @@ class Q1616(Format):
         q = code - (1 << 32) if code & 0x80000000 else code
         return Fraction(q, SCALE)
 
+    def ulp(self, value):
+        return Fraction(1, SCALE)
+
     def capabilities(self) -> dict:
         d = super().capabilities()
         d.update({"dyadic": True, "arithmetic": True, "overflow": "raises"})

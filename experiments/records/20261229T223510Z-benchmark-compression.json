@@ -1,0 +1,81 @@
+{
+  "experiment_id": "20261229T223510Z-benchmark-compression",
+  "timestamp_utc": "2026-12-29T22:35:10+00:00",
+  "agent": "openhands",
+  "git_commit": "6d81ee6b3559875b8754905b91b89eab6b73e949",
+  "dirty_tree": false,
+  "dirty_paths": [],
+  "hypothesis": "A21H codes compress no better than binary32 codes under Gorilla/zlib.",
+  "method": "bzt-ec1 benchmark --suite compression",
+  "dataset_id": "",
+  "dataset_checksum": "",
+  "environment": {
+    "cpu": "AMD EPYC 9B14",
+    "cores": 4,
+    "os": "Linux 6.8.0-1055-gke",
+    "arch": "x86_64",
+    "python": "3.13.15",
+    "executable": "/usr/local/bin/python3"
+  },
+  "parameters": {},
+  "command": "python3 -m core.cli benchmark --suite compression",
+  "metrics": {
+    "rows": 28,
+    "summary": {
+      "domain_telemetry/p24": {
+        "bits_per_value": 25.69333333333333,
+        "max_abs": 0.0
+      },
+      "domain_telemetry/a21h14": {
+        "bits_per_value": 28.56,
+        "max_abs": 0.0
+      },
+      "domain_telemetry/bfp8": {
+        "bits_per_value": 9.5,
+        "max_abs": 0.031243
+      },
+      "domain_simulation/p24": {
+        "bits_per_value": 16.22222222222222,
+        "max_abs": 0.0
+      },
+      "domain_simulation/a21h14": {
+        "bits_per_value": 20.569444444444443,
+        "max_abs": 0.0
+      },
+      "domain_simulation/bfp8": {
+        "bits_per_value": 9.5,
+        "max_abs": 0.124877
+      },
+      "domain_activations/p24": {
+        "bits_per_value": 18.48,
+        "max_abs": 0.0
+      },
+      "domain_activations/a21h14": {
+        "bits_per_value": 17.76,
+        "max_abs": 0.0
+      },
+      "domain_activations/bfp8": {
+        "bits_per_value": 9.5,
+        "max_abs": 0.001940103999999998
+      },
+      "market_cents/p24": {
+        "bits_per_value": 29.38,
+        "max_abs": 0.0
+      },
+      "market_cents/a21h14": {
+        "bits_per_value": 32.22,
+        "max_abs": 0.0
+      },
+      "market_cents/bfp8": {
+        "bits_per_value": 9.5,
+        "max_abs": 0.12468145
+      }
+    }
+  },
+  "result_status": "reproduced",
+  "limitations": "single machine, Python reference implementation unless a native row is present; see docs/BENCHMARK_PROTOCOL.md",
+  "decision": "see docs/RESULTS_SUMMARY.md",
+  "artifacts": [
+    "results/compression.csv"
+  ]
+}

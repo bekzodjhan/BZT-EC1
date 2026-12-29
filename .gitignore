@@ -6,3 +6,7 @@ dist/
 *.egg-info/
 .venv/
 results/*.tmp
+csrc/libbzt.so
+csrc/selftest
+csrc/bench_v14
+csrc/build/

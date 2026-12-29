@@ -1,42 +1,36 @@
 # Roadmap
 
-Phases and exit criteria from the project brief, with the current status. A phase is done only
-when its exit criterion is met *and* the evidence is in this repository.
+Phases from the brief (§17), with the status of each and the evidence that closes it. A phase is
+done only when its exit criterion is met *and* the evidence is in this repository.
 
 | phase | goal | status | evidence / gap |
 |---|---|---|---|
-| **P0** audit | inventory the three repositories, pin commits, list defects and risks | **done** | `docs/AUDIT.md`, `docs/RESEARCH_LOG.md` |
-| **P1** selection | ACCEPT / CONDITIONAL / EXPERIMENTAL / ARCHIVE / REJECT per component | **done** | `docs/AUDIT.md` scorecard |
-| **P2** architecture | core API, registry, config, compatibility policy | **done** | `docs/ARCHITECTURE.md`, `core/` |
-| **P3** integration | adapters, reference path, CLI, one command for everything | **done** | `bzt-ec1 list-modules / self-test / test / benchmark` |
-| **P4** correctness | unit, property, exhaustive-sample, fuzz, parity, regression | **done** | 100 tests, `tests/` |
-| **P5** fair benchmark | baselines, datasets, protocol, raw results | **first pass** | `docs/EXPERIMENT_PROTOCOL.md`, `results/`; missing cross-machine and real data |
-| **P6** fix and optimise | root-cause fixes only, regression-free | **open** | C kernel port, `docs/KNOWN_ISSUES.md` F-EC1-02 |
-| **P7** science | prior art, proofs, independent replication, ablations | **open** | `docs/PROOFS.md` M2, `docs/RELATED_WORK.md` |
-| **P8** release | version, changelog, install docs, compatibility | **0.1.0 done** | `CHANGELOG.md`, `README.md` |
+| **P0** read-only audit | three repositories, commits, tests, benchmarks, docs | **done** | `docs/AUDIT.md`, `docs/RESEARCH_LOG.md` |
+| **P1** claims & risk register | claims, bugs, scientific/security risk, dependencies | **done** | `docs/CLAIMS_LEDGER.md` (20 rows), `docs/KNOWN_ISSUES.md` |
+| **P2** global systems / prior art | formats, papers, standards, code, patents | **partial** | `docs/GLOBAL_COMPUTING_SYSTEMS_AUDIT.md` done from local evidence; `docs/PRIOR_ART_REVIEW.md` states the search is **not** done |
+| **P3** reproduction | re-run the important results on a clean tree | **done** | `./scripts/reproduce.sh`, `bzt-ec1 experiment verify` |
+| **P4** module triage | correctness, benefit, speed, memory, energy, maturity, novelty | **done** | `docs/AUDIT.md` scorecard (energy not scored: not measured) |
+| **P5** architecture | core API, metadata, error contract, selector | **done** | `docs/MASTER_ARCHITECTURE.md`, `selector/` |
+| **P6** minimal integration | only modules that pass the bar, behind a flag | **done** | ACCEPT set = A21H + compute + native path; the rest is baseline or unavailable |
+| **P7** full validation | unit/property/fuzz/exhaustive/parity/benchmark/robustness | **partial** | 142 tests, 40,000-case parity, 200,000-code sampling; exhaustive sweep and cross-platform still open |
+| **P8** scientific paper | method, proofs, experiments, limits, reproducibility package | **not started** | `docs/RESULTS_SUMMARY.md` + `docs/CLAIMS_LEDGER.md` are the raw material |
+| **P9** external review / release | independent review, then release candidate | **blocked** | no external reviewer; no tag or release created (needs explicit permission) |
 
-## Next, in order
+## Next five steps, in order
 
-1. **Port the C kernel** (P6). The reference encoder is 156 µs; the C implementation of the same
-   algorithm is 44 ns. Acceptance: bit-identical output on 1e6 random values plus every code
-   boundary, and `bzt-ec1 test --all` runs it.
-2. **Port the exhaustive sweep** (P6). Acceptance: all 2^32 codes per format, `value_lost = 0`,
-   wired into `bzt-ec1 test --all --exhaustive` (opt-in, ~25 min).
-3. **Answer the geometry question** (P7). Zone width `N` in `{5,6,7,8}`, 1-bit vs 2-bit class
-   field, `a21h14_n9` on the same tables. Acceptance: one table, one recommendation, the losers'
-   numbers published.
-4. **Decide F-EC1-01** (P7). Drop `n = 0` ring codes in the next format version, or extend the
-   zone to `(0,1)` and accept worse relative error there. Acceptance: a specification change with
-   a migration note.
-5. **Real baselines for the ML question** (P7). fp16, bfloat16, tf32, a real model and a task
-   metric. Acceptance: a table where A21 is compared to the formats ML actually uses.
-6. **Compression module** (P6/P7). Only after a fair comparison against ZFP, SZ3, SPERR and
-   MGARD on the same data with the same error bound. Until then the catalogue entry stays
-   `unavailable`.
+1. **Exhaustive sweep in-repo** (P7). Port `csrc/exhaustive.c`, run all 2^32 codes for the five
+   formats, wire it behind `bzt-ec1 test --all --exhaustive`. Closes F-EC1-04.
+2. **Zone-width ablation** (P8). `N ∈ {5,6,7,8}` on the same 13 datasets. Closes O1 and gives the
+   paper its central table.
+3. **1-bit class variant** (P8). Test whether the second class bit pays for itself (O2).
+4. **Stream-split codec** (P7/P8). Split class/exponent/payload, then zlib: the one direction that
+   could turn A21H's compression loss into a win (O5).
+5. **Real baselines** (P8). Install ZFP/SZ3/SPERR/MGARD and one transformer with INT8/FP16
+   quantization; without them no compression or ML claim can be made.
 
 ## Not planned
 
 * A general float32 replacement: the measurements do not support it.
-* Neural-network storage: measured negative, and closing that question needs the right
-  baselines first.
-* Hardware design: no consumer, and decode is not yet cheap enough to justify it.
+* Neural-network storage: measured negative at equal bits.
+* Hardware design: no consumer, and the decode cost is not the bottleneck yet.
+* Energy claims: no meter, therefore no claim.

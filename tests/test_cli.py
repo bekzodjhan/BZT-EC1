@@ -11,7 +11,7 @@ def test_list_modules_shows_available_and_unavailable(capsys):
     assert main(["list-modules"]) == 0
     out = capsys.readouterr().out
     assert "a21h14" in out and "accept" in out
-    assert "bzt-p" in out and "NO —" in out
+    assert "bzt-p" in out and "NO -" in out
 
 
 def test_list_modules_json(capsys):
