@@ -92,3 +92,48 @@ iterates all 32 hull levels).
 | F-A10 | posit32 baseline saturated every underflow to `maxpos` | fixed in BZT-CE32 v1.4; the ported engine carries the fix |
 | F-A20 | the encoder's nearest-code property is sampled, not proved | open, see `docs/PROOFS.md` M2 |
 | F-A13 / F-A15 | the exhaustive driver and CI gaps in BZT-CE32 | not applicable here; tracked there |
+
+## F-EC1-07 — ULP computed from `code + 1` was wrong for A21H (fixed)
+
+**Severity** medium (measurement error, not a data error) · **Status** **fixed**
+
+A21H orders codes by class then payload, so `code + 1` is a different class, not the next value.
+The old `ulp_at()` walked neighbours and reported an ULP up to 2^11 too large at exact integers
+(`1/32768` instead of `2^-33`). Every `max_ulp` number produced before v0.2.0 is invalid.
+
+**Fix** `Format.ulp(value)` hook: p24 and q1616 report their grid, A21H computes the finer of its
+two ring grids (and the true first offset at exact integers). `ulp_at()` remains only as a
+documented fallback for code-ordered formats.
+
+**Pinned by** `tests/test_metrics_extended.py::test_ulp_at_is_only_valid_when_code_order_equals_value_order`
+
+## F-EC1-08 — minifloat overflow layout was wrong for fp8/fp4 (fixed)
+
+**Severity** medium (baseline correctness) · **Status** **fixed**
+
+fp8 e4m3 (fn) reserves only the top *mantissa* of the top exponent for NaN, and fp4 e2m1 has no
+NaN at all. The first implementation reserved the whole top exponent, so it saturated at 224
+instead of 448 and at 3 instead of 6, which made both baselines look better than they are.
+
+**Fix** explicit `nan_mode ∈ {ieee, e4m3, e2m1}`; `tests/test_quant.py` checks the fp16 path
+against `struct` and the fp4 saturation point.
+
+## F-EC1-09 — A21H codes compress worse than binary32 codes (open, by design)
+
+**Severity** medium · **Status** open, published as a loss
+
+zlib over packed A21H codes needs 28.56 bits/value on telemetry against 25.69 for binary32
+(+11 %), and 32.22 against 29.38 on price data (+10 %). The class field breaks byte alignment and
+the exponent field moves with the ring level.
+
+**Not a bug** it is the cost of the representation. **Opportunity** O5 in
+`docs/BZT_RESEARCH_OPPORTUNITIES.md` (stream-split codec) is the way to recover it.
+
+**Pinned by** `results/compression.csv`, `docs/CLAIMS_LEDGER.md` C10
+
+## F-EC1-02 (update) — the encoder is slow in Python; the native path exists
+
+**Status** open, narrowed. The Python reference is still 156 us/value, but `csrc/libbzt.so`
+encodes in 38.6 ns (measured in C) and 642 ns through ctypes, and `tests/test_native_parity.py`
+proves the two agree. What remains open is a *fast Python* path (vectorised), which nobody needs
+while the C path exists.

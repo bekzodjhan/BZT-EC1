@@ -1,0 +1,74 @@
+# Known limitations
+
+What this system must not be used for, and what it does not know. Each line is a limit, not a
+todo — the todos live in `docs/ROADMAP.md`.
+
+## Numeric
+
+1. **A21H is not a general float.** Outside `[1,128)` its relative error is 4x worse than
+   binary32 (`results/accuracy.csv`, `synthetic_uniform_pm1`). Do not use it as a drop-in
+   replacement for `float`.
+2. **The 21-bit significand is a real loss.** At `1e30`, one ULP is 4x binary32's. The format is
+   for prices and ledgers, not for physics.
+3. **Values in `(0,1)` get binary32-class relative precision**, not the zone's absolute
+   precision: `encode(0.999999)` returns a BODY code (F-EC1-01). This is a deliberate choice, but
+   it means the zone advantage starts at 1.
+4. **The finest offset `2^-33` from an integer is not representable** (F-EC1-06): `r = 0` is
+   reserved for the exact integer. The smallest offset is `2^-33(1+2^-16)`.
+5. **`n = 0` ring codes are unreachable by `encode`** (0.4 % of the code space, F-EC1-01).
+
+## Compute
+
+6. **Exact accumulation is exact only for dyadic formats.** `posit32` is not dyadic; it has no
+   `dyadic()` and `ExactSum` refuses its codes with `UnsupportedValue`.
+7. **`ExactSum` memory grows with the number of distinct exponents** (bounded by ~50 here, but a
+   pathological stream of 2^-k values would grow it).
+8. **`add_codes`/`mul_codes` round once, but they are not IEEE-exception-compliant**: there are no
+   flags, no traps, no directed rounding modes.
+
+## Compression
+
+9. **No BZT codec ships.** `bzt-p` and `bzt-2l` are declared unavailable; the codecs here
+   (Gorilla, BFP, zlib) are baselines, not contributions.
+10. **A21H codes compress worse than binary32 codes** under zlib (28.56 vs 25.69 bits/value). If
+    your pipeline stores compressed codes, the accuracy gain is partly paid back.
+11. **Gorilla XOR does not help on noisy float series** (33.0 bits/value vs 32 raw). It is a
+    baseline that lost, kept in the results on purpose.
+12. **No comparison against ZFP/SZ3/SPERR/MGARD** has been made. Any claim that BZT compression
+    is competitive is unsupported.
+
+## AI
+
+13. **No model was run.** `ai_precision` contains quantizers, not a training or inference
+    pipeline. There is no perplexity, no task score, no latency on a real model.
+14. **The ML conclusion is negative and narrow**: at equal bits, fp16/bf16/int8 beat A21H on
+    error per bit (`results/quant.csv`). Do not cite this repository for "BZT for AI".
+15. **GPTQ/AWQ/SmoothQuant/bitsandbytes/torchao are not implemented**, so the comparison is
+    against *simple* quantizers only.
+
+## Measurement
+
+16. **One machine.** All timings come from one CPU (AMD EPYC 9B14, 4 cores) and one CPython
+    (3.13.15). No cross-machine, cross-compiler or CI-variance data.
+17. **No energy measurement.** No joules/op is claimed anywhere.
+18. **No GPU, no SIMD.** The native path is scalar C.
+19. **No real-world dataset.** The three `domain_*` sets are generated shapes, not measured data.
+20. **Python timings include interpreter overhead**; the ctypes native row includes a ~600 ns
+    call overhead, so 642 ns is *not* the encoder's cost (38.6 ns is, measured in C).
+21. **Latency percentiles (p50/p95/p99) are per-value timings of single encodes**, so they are
+    quantised by the timer and should be read as a shape, not as a precise distribution.
+
+## Correctness scope
+
+22. **The exhaustive 2^32 sweep is not in this repository** (F-EC1-04); 200,000 codes per format
+    are sampled, and the sweep is cited from BZT-CE32.
+23. **`encode` being nearest is measured, not proved** (`docs/PROOFS.md` M2).
+24. **The hull error bound is implemented and measured, not derived** (`docs/PROOFS.md` M3).
+25. **No formal verification** (no Coq/Lean/F* model of the encoder).
+26. **No independent external review** of any claim in this repository.
+
+## Safety
+
+27. **Do not use a lossy codec or a quantizer in a safety-critical decision** without domain
+    validation; the error bound is a number, not a guarantee about your downstream task.
+28. **Do not treat the MIT licence as an endorsement** by MIT or anyone else.

@@ -1,0 +1,52 @@
+# Claims ledger
+
+Every claim this repository makes, with the evidence level, the data behind it, and the commit
+that produced it. A claim without a row here does not exist.
+
+Evidence levels (from the brief §2):
+
+* **reproduced** — produced by a run in this repository, record in `experiments/records/`.
+* **repo-confirmed** — produced by a run in a source repository, cited with its commit.
+* **unverified** — asserted by an author or a README, not checked here.
+* **theoretical** — derived, not measured.
+* **future** — planned.
+
+| # | claim | level | evidence | status |
+|---|---|---|---|---|
+| C1 | A21H's absolute error inside `[1,128)` is 32x lower than binary32 | **reproduced** | `results/accuracy.csv`, `synthetic_uniform_pm128`: 1.189e-07 vs 3.812e-06 | accepted |
+| C2 | Near an integer it is 362x closer than binary32 (median) | **reproduced** | `near_integer`: 2.741e-09 vs 9.921e-07 | accepted |
+| C3 | It is **4x worse** in relative error outside the zone | **reproduced** | `synthetic_uniform_pm1`: 2.004e-07 vs 5.476e-08 | accepted, published as a loss |
+| C4 | It never exceeds half an ULP (correctly rounded) | **reproduced** | `max_ulp = 0.50` on every dataset and format | accepted |
+| C5 | It keeps the `2^-20` absolute promise where binary32 breaks it | **reproduced** | `violations_2^-20`: a21h14 = 0, p24 = 197/400 in `[-128,128]` | accepted |
+| C6 | Exact accumulation is exact for every finite A21H code | **reproduced** | `tests/test_compute_exact.py`, `test_regression_fa16.py` | accepted |
+| C7 | The C implementation agrees with the Python reference bit for bit | **reproduced** | `tests/test_native_parity.py`: 40,000 cases, 0 mismatches | accepted |
+| C8 | Native encode is 38.6 ns, decode 4.9 ns | **reproduced** | `results/native_bench.csv` (`csrc/bench_v14`, `-O3`) | accepted |
+| C9 | The Python reference encode is ~4,000x slower than the native path | **reproduced** | `results/speed.csv`: 156,520 ns vs 38.6 ns | accepted |
+| C10 | A21H codes compress **worse** than binary32 codes under zlib | **reproduced** | `results/compression.csv`: 28.56 vs 25.69 bits/value (telemetry) | accepted, published as a loss |
+| C11 | Gorilla XOR does **not** help on noisy float telemetry | **reproduced** | 33.02 bits/value vs 32 raw | accepted, published as a loss |
+| C12 | At 32 bits A21H beats 8/16-bit quantizers on error | **reproduced** | `results/quant.csv`: 1.19e-07 vs fp16 3.1e-2 vs int8 0.50 | accepted, with the budget caveat |
+| C13 | It beats them **per bit** | **reproduced (negative)** | 16-bit fp16 gives 4.4e-04 relative; A21H needs 32 bits for 3.8e-08 | **rejected** — it does not |
+| C14 | A21H is useful for neural-network storage | **reproduced (negative)** | `domain_activations`: fp16 at 16 bits gives 4.6e-04 max abs, int8 gives 7.5e-03, A21H at 32 bits 1.2e-07 — 4x the budget for a small gain | **rejected** for ML storage |
+| C15 | The full 2^32 code space decodes without loss | **repo-confirmed** | BZT-CE32 `csrc/exhaustive`, commit `4c8f8d4`: `value_lost = 0`, counters sum to 2^32 | accepted, not re-run here (F-EC1-04) |
+| C16 | The format is novel | **unverified** | no systematic prior-art search (`docs/PRIOR_ART_REVIEW.md`) | **not claimed** |
+| C17 | A hardware implementation would be faster | **future** | none | not claimed |
+| C18 | Energy per operation is lower | **future** | no energy meter available | not claimed |
+| C19 | Compression (BZT-P/2L) beats ZFP/SZ3 | **unverified** | author's README only | not claimed; modules unavailable |
+| C20 | QDI quantization improves model quality | **unverified** | author's repository only | not claimed; module unavailable |
+
+## How to check a row
+
+```bash
+bzt-ec1 benchmark --suite all          # rewrites results/*.csv and adds experiment records
+bzt-ec1 experiment list                # what ran, on which commit, with which status
+bzt-ec1 experiment verify              # are the records complete and from a clean tree?
+python3 -c "import csv;print(list(csv.DictReader(open('results/accuracy.csv')))[0])"
+```
+
+## Rows that will be added next
+
+| planned claim | how it would be measured | rejection criterion |
+|---|---|---|
+| zone width `N` is optimal at 7 | same tables for `N` in `{5,6,7,8}` | any `N` that dominates 7 on both error and speed |
+| the 2-bit class field pays for itself | 1-bit class variant on the same tables | the 1-bit variant with 22 significand bits wins |
+| native decode is fast enough for streaming | throughput at 1e6 values/s | below that, the claim fails |

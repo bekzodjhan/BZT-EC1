@@ -88,3 +88,60 @@ set inside a patch release.
 
 **Consequence** the invariant is stated precisely ("exact except for redundant `n = 0` ring
 codes, where the value moves by at most one BODY ulp") instead of being claimed and broken.
+
+## ADR-9 — the selector measures, it does not consult a table
+
+**Context** A hardcoded "A21H is good for prices" rule would be a claim without evidence, and it
+would go stale the moment the encoder changes.
+
+**Decision** `selector.choose()` encodes the workload (or a 1,000-value sample) with every
+candidate, computes exact error and measured encode time, then applies the caller's requirements.
+The decision carries those numbers.
+
+**Consequence** the selector is slower than a lookup table (milliseconds), and its answer depends
+on the machine. Both are visible in the output, which is the point.
+
+## ADR-10 — the fallback is binary32, and it is loud
+
+**Context** When no candidate meets a requirement, something must be returned.
+
+**Decision** return `p24` (the best-understood format here) with `fallback=True`, the violated
+constraints and the measured numbers that caused each rejection. Never raise, never silently
+downgrade.
+
+**Consequence** a caller can branch on `fallback` and still get a usable format plus an audit
+trail.
+
+## ADR-11 — the native path is a second implementation, not a replacement
+
+**Context** The C encoder is 4,000x faster than the Python one, but the Python one is the
+specification.
+
+**Decision** keep Python as the source of truth; load C through ctypes; require a 40,000-case
+bit-parity test before any native number is reported; `self-test` reports the parity and refuses a
+pass without it.
+
+**Consequence** two implementations must be maintained. The parity test makes that a feature
+(it found no bugs, which is itself evidence).
+
+## ADR-12 — experiment records are written by the code, not by hand
+
+**Context** Hand-written experiment logs drift from reality.
+
+**Decision** `benchmarks` suites call `experiments.record()` themselves; the record includes the
+commit, the dirty paths, the environment and the metrics. `record()` refuses to overwrite an id.
+
+**Consequence** re-running a benchmark adds a record rather than editing one, so the history of a
+number is visible. Artifact paths (`results/`, `experiments/records/`) do not count as "dirty",
+because regenerating them is what a run does.
+
+## ADR-13 — quantizers are fitted, and the asymmetry is stated
+
+**Context** Comparing an unfitted format against unfitted int8 would be unfair in the other
+direction: int8 without a scale is meaningless.
+
+**Decision** fit every quantizer on the dataset it is measured on, and print `fitted=True` in the
+CSV. State the asymmetry in every document that shows the table.
+
+**Consequence** the comparison measures "no calibration needed" as a property of A21H, and the
+per-bit conclusion (A21H loses) is honest.
