@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: install (pytest only -- the core must work without numpy)
+        run: python -m pip install pytest
+      - name: import without numpy
+        run: python -c "import core, modules; print(sorted(core.names()))"
+      - name: tests
+        run: python -m pytest tests -q
+      - name: self-test
+        run: python -m core.cli self-test
+      - name: cli round trip
+        run: |
+          python -m core.cli encode a21h14 1.0000001
+          python -m core.cli decode a21h14 0x49ad7f
+
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pytest
+      - name: reproduce the report
+        run: python -m core.cli reproduce-report
+      - name: upload results
+        uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results/

@@ -1,0 +1,21 @@
+"""Numeric formats: the adaptive family plus three baselines.
+
+Importing this module registers every format in the core registry, so `get("a21h14")` works
+from anywhere after `import modules.numeric`.
+"""
+from core import register
+
+from .a21h import A21H, A21H_N9, A21H14, A21H14N9
+from .p24 import P24_FORMAT
+from .posit32 import POSIT32
+from .q1616 import Q1616_FORMAT
+
+for _fmt in (A21H, A21H_N9, P24_FORMAT, Q1616_FORMAT, POSIT32):
+    register(_fmt)
+
+ACCEPTED = ("a21h14",)
+BASELINES = ("p24", "q1616", "posit32")
+EXPERIMENTAL = ("a21h14_n9",)
+
+__all__ = ["A21H", "A21H_N9", "A21H14", "A21H14N9", "P24_FORMAT", "Q1616_FORMAT", "POSIT32",
+           "ACCEPTED", "BASELINES", "EXPERIMENTAL"]
