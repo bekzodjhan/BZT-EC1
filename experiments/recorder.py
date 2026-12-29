@@ -44,7 +44,14 @@ def git_state() -> tuple[str, bool, list[str]]:
     The dirty paths are recorded anyway, so nothing is hidden.
     """
     commit = _git("rev-parse", "HEAD") or "unknown"
-    changed = [line[3:] for line in _git("status", "--porcelain").splitlines() if line.strip()]
+    changed = []
+    for line in _git("status", "--porcelain").splitlines():
+        if not line.strip():
+            continue
+        path = line[2:].lstrip()            # "XY path", also handles "?? path" and renames
+        if " -> " in path:
+            path = path.split(" -> ", 1)[1]
+        changed.append(path.strip('"'))
     dirty_paths = [p for p in changed if not p.startswith(ARTIFACT_PREFIXES)]
     return commit, bool(dirty_paths), dirty_paths
 
