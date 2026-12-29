@@ -33,8 +33,31 @@ error and median absolute error, and no `N` wins on both error and encode time.
 **Rejection criterion** if some `N` dominates 7 on both max absolute error and encode time across
 the price-like datasets, the hypothesis is rejected and `N` changes.
 
-**Status** open. `a21h14_n9` exists and is tested; it is not in the benchmark tables yet
-(`benchmarks/*.py` lists four formats, `DECISIONS.md` ADR-7).
+**Status** **measured — hypothesis rejected, decision rule found.**
+
+`benchmarks/zone_width.py` (`results/zone_width.csv`) runs `N = 5..9` with `F = 29 - N` on all 13
+datasets. The numbers:
+
+| N | F | median in-zone abs | worst out-of-zone rel | `2^-20` violations | in-zone share |
+|---|---|---|---|---|---|
+| 5 | 24 | **1.32e-08** | 1.31e-07 | 1186 | 0.38 |
+| 6 | 23 | 2.91e-08 | 1.31e-07 | 780 | 0.47 |
+| **7** | 22 | 5.90e-08 | 1.31e-07 | **4** | 0.64 |
+| 8 | 21 | 1.18e-07 | 1.31e-07 | 4 | 0.64 |
+| 9 | 20 | 1.60e-07 | 1.31e-07 | 4 | 0.64 |
+
+The hypothesis ("`N = 7` within 1.2x of the best `N` on both axes") is **rejected**: `N = 5` is
+4.5x more precise *inside* its zone and identical outside it, and `N = 9` is 2.7x less precise
+inside. What the table does support is a different, defensible rule:
+
+> **Choose the smallest `N` whose zone covers the workload's magnitudes, because in-zone precision
+> falls as `N` grows and out-of-zone precision does not depend on `N` at all.**
+
+For a price ledger bounded by 128, that rule gives `N = 7`, and it is the only width in the table
+that both keeps the promise (4 violations, all on values above 128) and is Pareto-optimal on
+in-zone precision. `N = 8` and `N = 9` are dominated: same promise, worse precision.
+`N = 5`/`N = 6` are dominated in the other direction: better precision, broken promise.
+`a21h14_n9` (E = 10) is a *different* trade — range, not zone — and stays experimental.
 
 ---
 
@@ -108,8 +131,20 @@ class 10, measured in BZT-CE32); the payload stream is the bulk.
 **Rejection criterion** fewer bits/value than `p24 + zlib` on `market_cents` and
 `domain_telemetry`, lossless, verified by round-trip.
 
-**Status** open, and the most promising direction found so far: it turns the format's structure
-from a compression liability into an asset.
+**Status** **measured — hypothesis rejected.** `compression/split.py` splits both formats into
+their fields and zlib-compresses each stream (`results/compression.csv`, codec `split`):
+
+| series | p24 + zlib | a21h14 + zlib | p24 split | a21h14 split |
+|---|---|---|---|---|
+| `market_cents` | 29.38 | 32.22 | **26.48** | 31.24 |
+| `domain_telemetry` | 25.69 | 28.56 | **23.51** | 23.93 |
+| `near_integer` | 25.60 | 30.92 | **24.34** | 29.92 |
+| `domain_activations` | 18.48 | 17.76 | 19.96 | **19.29** |
+
+Splitting is worth 16 % to A21H on telemetry (28.56 → 23.93) and 3 % on price data, so the
+alignment effect is real — but binary32 gains as much or more, so the deficit is **intrinsic**,
+not an artefact. A21H wins only on `domain_activations`. The idea is kept in the repository as a
+measured negative result rather than dropped.
 
 ---
 

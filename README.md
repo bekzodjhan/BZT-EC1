@@ -4,7 +4,7 @@ A verified numeric ecosystem: one interface, one registry, one selector, one ben
 one audit trail — and no claim that is not backed by a number in `results/` and a record in
 `experiments/`.
 
-**Research preview (v0.2.0).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
+**Research preview (v0.3.0).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
 why.
 
 The flagship format is **BZT-A21H v1.4**: a 32-bit adaptive format that spends two class bits to
@@ -21,8 +21,10 @@ the zone it is 4x worse in relative error than binary32 — and every table says
 | representation | `a21h14_n9` | EXPERIMENTAL | registered and tested, not benchmarked |
 | representation | `p24`, `q1616`, `posit32` | baselines | exact implementations |
 | representation | native C path (`csrc/`) | **ACCEPT** | 40,000-case bit-parity test, 38.6 ns encode |
+| representation | zone-width variants `a21h_n5..n9` | EXPERIMENTAL | ablation only (`results/zone_width.csv`) |
+| verification | exhaustive 2^32 sweep | **ACCEPT** | `results/exhaustive.csv`: 6 formats, `value_lost = 0` |
 | compute | exact sum / dot / rounded add-mul | **ACCEPT** | exact for every dyadic code |
-| compression | Gorilla, BFP, zlib | baselines, measured | `results/compression.csv` |
+| compression | Gorilla, BFP, zlib, field-split | baselines, measured | `results/compression.csv` |
 | compression | `bzt-p`, `bzt-2l` | **unavailable** | need a ZFP/SZ3 comparison first |
 | ai precision | int8/4, fp16, bf16, fp8, fp4 | baselines, measured | `results/quant.csv` |
 | ai precision | `qdi`, `kv-cache` | **unavailable** | need a real model and a task metric |
@@ -42,6 +44,7 @@ bzt-ec1 select --dataset market_cents --max-abs 1e-6
 bzt-ec1 encode a21h14 1.0000001          # -> 0x0049AD7F
 bzt-ec1 test --all                       # 142 tests
 bzt-ec1 benchmark --suite all            # writes results/*.csv + experiment records
+bzt-ec1 exhaustive --shards 4 --stride 1009   # all 2^32 codes x 6 formats (~4 min)
 bzt-ec1 experiment verify
 bzt-ec1 reproduce-report
 python3 examples/price_ledger.py
@@ -79,6 +82,27 @@ Same 32 bits, same inputs, exact rational reference:
 10,000-trade ledger (`examples/price_ledger.py`): A21H notional error **6.996e-05** vs binary32
 6.172e-04 vs Q16.16 4.193e-04.
 
+## Two results from the ablation
+
+**Zone width (`N`)** — a wider zone does *not* buy absolute precision, it costs it, because
+`F = 29 - N`:
+
+| N | F | median in-zone abs | `2^-20` violations | in-zone share |
+|---|---|---|---|---|
+| 5 | 24 | **1.32e-08** | 1186 | 0.38 |
+| 6 | 23 | 2.91e-08 | 780 | 0.47 |
+| **7** | 22 | 5.90e-08 | **4** | 0.64 |
+| 8 | 21 | 1.18e-07 | 4 | 0.64 |
+| 9 | 20 | 1.60e-07 | 4 | 0.64 |
+
+`N = 7` is the smallest width that keeps the promise up to 128, and among those it is the most
+precise. The design rule is "the smallest zone that covers the workload", not "wider is better".
+
+**Field-split compression (O5)** — splitting class/exponent/payload and zlib-ing each stream
+recovers 16 % for A21H on telemetry (28.56 → 23.93 bits/value) but binary32 gains too, so the
+compression deficit is intrinsic. A21H wins on exactly one series (`domain_activations`, 19.29 vs
+19.96 bits/value).
+
 ## What the numbers refuse to support
 
 * Not a general float replacement: 4x worse relative error outside `[8,128)`.
@@ -108,6 +132,7 @@ Same 32 bits, same inputs, exact rational reference:
 | [`docs/KNOWN_ISSUES.md`](docs/KNOWN_ISSUES.md) | defect registry with reproductions |
 | [`docs/SECURITY_AND_ROBUSTNESS.md`](docs/SECURITY_AND_ROBUSTNESS.md) | fuzzing, totality, the silent-corruption case |
 | [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) | Definition of Done, item by item |
+| [`datasets/MANIFEST.md`](datasets/MANIFEST.md) | every dataset, its generator and why it exists |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | architecture decisions and why |
 | [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md) | session log with commands and findings |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | P0 audit of the three source repositories |

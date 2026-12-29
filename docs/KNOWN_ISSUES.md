@@ -126,10 +126,22 @@ zlib over packed A21H codes needs 28.56 bits/value on telemetry against 25.69 fo
 (+11 %), and 32.22 against 29.38 on price data (+10 %). The class field breaks byte alignment and
 the exponent field moves with the ring level.
 
-**Not a bug** it is the cost of the representation. **Opportunity** O5 in
-`docs/BZT_RESEARCH_OPPORTUNITIES.md` (stream-split codec) is the way to recover it.
+**Not a bug** it is the cost of the representation. **O5 was tried and rejected**: field-split +
+zlib (`compression/split.py`) recovers 16 % on telemetry (28.56 → 23.93 bits/value) but binary32
+improves at the same time and still wins on three of four series. The deficit is intrinsic, not an
+alignment artefact.
 
 **Pinned by** `results/compression.csv`, `docs/CLAIMS_LEDGER.md` C10
+
+## F-EC1-04 — exhaustive sweep (closed)
+
+**Status** **closed in v0.3.0.** `csrc/exhaustive.c` is ported, `bzt-ec1 exhaustive` shards it, and
+`results/exhaustive.csv` shows `codes = 4294967296` with `value_lost = 0` for six formats
+(`a21h14`, `a21h14_n9`, `a21h`, `a21h_n9`, `a21`, `a21_fix`). The record is
+`experiments/records/*-exhaustive-sweep.json`.
+
+Also quantified by the sweep: `ring_zero = 16,777,216` unreachable codes for `a21h14` (2^24, i.e.
+0.39 % of the space, both signs and both ring classes) — the precise size of F-EC1-01.
 
 ## F-EC1-02 (update) — the encoder is slow in Python; the native path exists
 

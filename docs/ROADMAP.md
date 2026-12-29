@@ -12,7 +12,7 @@ done only when its exit criterion is met *and* the evidence is in this repositor
 | **P4** module triage | correctness, benefit, speed, memory, energy, maturity, novelty | **done** | `docs/AUDIT.md` scorecard (energy not scored: not measured) |
 | **P5** architecture | core API, metadata, error contract, selector | **done** | `docs/MASTER_ARCHITECTURE.md`, `selector/` |
 | **P6** minimal integration | only modules that pass the bar, behind a flag | **done** | ACCEPT set = A21H + compute + native path; the rest is baseline or unavailable |
-| **P7** full validation | unit/property/fuzz/exhaustive/parity/benchmark/robustness | **partial** | 142 tests, 40,000-case parity, 200,000-code sampling; exhaustive sweep and cross-platform still open |
+| **P7** full validation | unit/property/fuzz/exhaustive/parity/benchmark/robustness | **done (single machine)** | 154 tests, 40,000-case parity, **full 2^32 sweep in-repo** (`results/exhaustive.csv`); cross-platform still open |
 | **P8** scientific paper | method, proofs, experiments, limits, reproducibility package | **not started** | `docs/RESULTS_SUMMARY.md` + `docs/CLAIMS_LEDGER.md` are the raw material |
 | **P9** external review / release | independent review, then release candidate | **blocked** | no external reviewer; no tag or release created (needs explicit permission) |
 

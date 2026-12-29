@@ -16,11 +16,11 @@ from pathlib import Path
 
 import modules  # noqa: F401
 from benchmarks import datasets
-from compression import bfp, gorilla
+from compression import bfp, gorilla, split
 from core import get
 
 SERIES = ("domain_telemetry", "domain_simulation", "domain_activations", "market_cents")
-CODECS = ("raw", "gorilla", "zlib")
+CODECS = ("raw", "gorilla", "zlib", "split")
 
 
 def _codes(fmt, values) -> list[int]:
@@ -52,6 +52,8 @@ def run(out: Path, n: int = 400) -> list[dict]:
                     bits = len(payload) * 8
                 elif codec == "gorilla":
                     bits = gorilla.encode(codes).bits
+                elif codec == "split":
+                    bits = split.encode(codes, layout=name).bits
                 else:
                     bits = len(zlib.compress(payload, 9)) * 8
                 rows.append({

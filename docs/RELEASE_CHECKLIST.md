@@ -28,10 +28,14 @@ command in this repository proves it; `[ ]` means it is not done and the reason 
 
 ## Tests and CI
 
-- [x] unit, property, exhaustive-sample, fuzz, regression, parity tests (142 tests)
+- [x] unit, property, exhaustive-sample, fuzz, regression, parity tests (154 tests)
+- [x] **full 2^32 exhaustive sweep in-repo** for six formats (`bzt-ec1 exhaustive`,
+      `results/exhaustive.csv`, `value_lost = 0`)
 - [x] Python/C parity over 40,000 cases, skipped with a stated reason when the library is absent
 - [x] CI runs the tests on Python 3.11 and 3.13 without numpy, plus a benchmark smoke job
 - [x] no silent `xfail`: no test is expected to fail
+- [x] CI runs the exhaustive sweep? — no: too slow for every push. It is a manual gate,
+      recorded in `results/exhaustive.csv` with a commit hash
 - [ ] coverage report in CI
 - [ ] static analysis (mypy/ruff) in CI
 - [ ] sanitizer build of the C path
@@ -69,7 +73,7 @@ Not met, and deliberately not claimed:
 
 1. no cross-machine benchmark;
 2. no state-of-the-art baseline for compression or ML quantization;
-3. no exhaustive sweep inside this repository;
+3. ~~no exhaustive sweep inside this repository~~ — **closed in v0.3.0**;
 4. no energy measurement;
 5. no external review.
 

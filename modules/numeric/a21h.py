@@ -85,30 +85,35 @@ class _A21H(Format):
         return self.engine.is_canonical(code)
 
     def ulp(self, value):
-        """Exact local step: the finer of the two ring grids inside the zone, BODY outside."""
+        """Exact local step: the finer of the two ring grids inside the zone, BODY outside.
+
+        Generalised over the payload split (`F` ring fraction bits, `hull_s` hull bits), so the
+        zone-width ablation (N = 5..9) reports a correct ULP for every variant.
+        """
+        eng = self.engine
         x = to_fraction(value)
         a = abs(x)
+        m2 = eng.F - 1 - eng.hull_s
         if a == 0:
-            return Fraction(1, 1 << 147)
-        uniform = Fraction(1, 1 << 22)
-        if 1 <= a < self.engine.zone:
+            return Fraction(2) ** -(1 - eng.bias - eng.M)
+        uniform = Fraction(2) ** -eng.F
+        if 1 <= a < eng.zone:
             n = a.numerator // a.denominator
             u = a - n
             d = min(u, 1 - u)
             if d == 0:
-                # the smallest representable offset from an exact integer: hull level 31,
-                # m = 1 (m = 0 is the reserved u = 0 code)
-                return Fraction(2) ** -33 * (1 + Fraction(1, 1 << 16))
+                # first representable offset from an exact integer: top hull level, m = 1
+                g_max = (1 << eng.hull_s) - 1
+                return Fraction(2) ** -(g_max + 2) * (1 + Fraction(1, 1 << m2))
             g = -_floor_log2(d) - 2
             if g < 0:
                 return uniform
-            g = min(g, (1 << self.engine.hull_s) - 1)
-            hull = Fraction(2) ** -(g + 2 + 16)
-            return min(uniform, hull)
+            g = min(g, (1 << eng.hull_s) - 1)
+            return min(uniform, Fraction(2) ** -(g + 2 + m2))
         e = _floor_log2(a)
-        if e < 1 - 127:
-            return Fraction(1, 1 << 147)
-        return Fraction(2) ** (e - 21)
+        if e < 1 - eng.bias:
+            return Fraction(2) ** -(1 - eng.bias - eng.M)
+        return Fraction(2) ** (e - eng.M)
 
     def capabilities(self) -> dict:
         d = super().capabilities()
@@ -143,6 +148,39 @@ class A21H14N9(_A21H):
 
 A21H = A21H14()
 A21H_N9 = A21H14N9()
+
+def make_zone_variant(n: int) -> _A21H:
+    """A21H with a different zone width, everything else fixed (E=8, M=21, 32 bits).
+
+    Payload is 29 bits, so `N + F = 29`: a wider zone costs ring fraction bits. This is the
+    parameter that decides O1 in `docs/BZT_RESEARCH_OPPORTUNITIES.md`.
+    """
+    from modules.numeric.engine.a21 import AdaptiveFormat
+
+    if not 2 <= n <= 12:
+        raise ValueError("zone width must be between 2 and 12")
+    f = 29 - n
+    hull = AdaptiveFormat(f"a21h_n{n}", E=8, M=21, N=n, F=f, grid="hull_flt")
+    fix = AdaptiveFormat(f"a21h_fix_n{n}", E=8, M=21, N=n, F=f, grid="fix")
+    eng = engine.V14Format(f"a21h_n{n}", hull=hull, uniform=fix)
+
+    class _Variant(_A21H):
+        pass
+
+    _Variant.engine = eng
+    _Variant.info = FormatInfo(
+        name=f"a21h_n{n}", version="1.4.0-zone-ablation", bits=32, kind="adaptive",
+        layout=(("sign", 31, 31), ("class", 30, 29), ("exponent", 28, 21), ("payload", 20, 0)),
+        domain=f"+-3.4e38, absolute-error zone [1,{1 << n})",
+        specials=("+0", "-0", "+inf", "-inf", "nan", "subnormal"),
+        status="experimental",
+        notes=f"zone width N={n}, ring fraction F={f}; ablation variant, not a release format.",
+    )
+    return _Variant()
+
+
+ZONE_VARIANTS = {n: make_zone_variant(n) for n in (5, 6, 7, 8, 9)}
+
 
 
 def sort_key(code: int) -> tuple[int, int]:

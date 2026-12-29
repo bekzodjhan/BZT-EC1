@@ -55,6 +55,11 @@ JSON-serialisable.
 | `p24` | IEEE binary32, exact encode/decode, the oracle | baseline |
 | `q1616` | fixed point, overflow raises | baseline |
 | `posit32` | posit es = 2 | baseline |
+| `a21h_n5..n9` | zone-width ablation of the same engine (`F = 29 - N`) | EXPERIMENTAL |
+
+Two verifications of the code space exist: the exhaustive C sweep over all 2^32 codes for six
+formats (`bzt-ec1 exhaustive`, `results/exhaustive.csv`, `value_lost = 0`) and the 200,000-code
+sampling in the Python tests.
 
 Two implementations of `a21h14` exist: the Python reference (source of truth) and the C library
 in `csrc/` (38.6 ns encode, 4.9 ns decode). `tests/test_native_parity.py` compares 40,000
@@ -72,6 +77,7 @@ F-A16 defect, and `tests/test_regression_fa16.py` pins it.
 | component | what it is | status |
 |---|---|---|
 | `gorilla` | Gorilla XOR codec, lossless, exact bit count | baseline (measured) |
+| `split` | field-split streams (class/exponent/payload) + zlib, for both formats | baseline (measured) |
 | `bfp` | block floating point, shared exponent, lossy | baseline (measured) |
 | zlib | generic byte compressor over packed codes | baseline (measured) |
 | `bzt-p`, `bzt-2l` | the author's codecs | **unavailable** — need a fair ZFP/SZ3 comparison |

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -254,6 +255,41 @@ def _summary(suite: str, rows: list[dict]) -> dict:
     return out
 
 
+def cmd_exhaustive(args) -> int:
+    from benchmarks import exhaustive
+
+    if not exhaustive.available():
+        try:
+            exhaustive.build()
+        except (OSError, subprocess.CalledProcessError) as exc:
+            print(f"cannot build csrc/exhaustive: {exc}", file=sys.stderr)
+            return 3
+    formats = exhaustive.FORMATS if args.formats == "all" else tuple(args.formats.split(","))
+    rows = exhaustive.run(Path(args.out) if args.out else ROOT / "results", formats,
+                          args.shards, args.stride)
+    print(f"{'format':<12}{'codes':>12}{'canonical':>12}{'noncanon':>10}{'ring_zero':>12}"
+          f"{'value_lost':>11}  ok")
+    for r in rows:
+        print(f"{r['format']:<12}{r['codes']:>12}{r['canonical']:>12}{r['noncanonical']:>10}"
+              f"{r['ring_zero']:>12}{r['value_lost']:>11}  {'PASS' if r['ok'] else 'FAIL'}")
+    from experiments import record
+    record("exhaustive-sweep",
+           hypothesis="Every one of the 2^32 codes decodes without loss and the encoder never "
+                      "loses a value.",
+           method=f"csrc/exhaustive over {len(rows)} formats, {args.shards} shards, "
+                  f"stride {args.stride}",
+           metrics={r["format"]: {k: r[k] for k in ("codes", "canonical", "noncanonical",
+                                                    "value_lost", "ring_zero", "ok")}
+                    for r in rows},
+           result_status="reproduced" if all(r["ok"] for r in rows) else "not_reproduced",
+           command=f"bzt-ec1 exhaustive --formats {args.formats} --shards {args.shards} "
+                   f"--stride {args.stride}",
+           artifacts=["results/exhaustive.csv"],
+           limitations="canonicality is checked on every stride-th code; stride 1 checks all",
+           decision="closes F-EC1-04")
+    return 0 if all(r["ok"] for r in rows) else 1
+
+
 def cmd_reproduce_report(args) -> int:
     from benchmarks import report
 
@@ -337,6 +373,13 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--suite", choices=SUITES, default="all")
     s.add_argument("--out")
     s.set_defaults(func=cmd_benchmark)
+
+    s = sub.add_parser("exhaustive", help="decode all 2^32 codes with the C program")
+    s.add_argument("--formats", default="all", help="'all' or a comma-separated list")
+    s.add_argument("--shards", type=int, default=4)
+    s.add_argument("--stride", type=int, default=1009)
+    s.add_argument("--out")
+    s.set_defaults(func=cmd_exhaustive)
 
     s = sub.add_parser("reproduce-report", help="rebuild results/REPORT.md from fresh runs")
     s.add_argument("--out")

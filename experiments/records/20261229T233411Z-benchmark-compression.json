@@ -1,8 +1,8 @@
 {
-  "experiment_id": "20261229T223510Z-benchmark-compression",
-  "timestamp_utc": "2026-12-29T22:35:10+00:00",
+  "experiment_id": "20261229T233411Z-benchmark-compression",
+  "timestamp_utc": "2026-12-29T23:34:11+00:00",
   "agent": "openhands",
-  "git_commit": "6d81ee6b3559875b8754905b91b89eab6b73e949",
+  "git_commit": "7efaea5bf9dcf18d9f44a7746d20dba4ec3b6e2b",
   "dirty_tree": false,
   "dirty_paths": [],
   "hypothesis": "A21H codes compress no better than binary32 codes under Gorilla/zlib.",
@@ -20,14 +20,14 @@
   "parameters": {},
   "command": "python3 -m core.cli benchmark --suite compression",
   "metrics": {
-    "rows": 28,
+    "rows": 36,
     "summary": {
       "domain_telemetry/p24": {
-        "bits_per_value": 25.69333333333333,
+        "bits_per_value": 23.506666666666668,
         "max_abs": 0.0
       },
       "domain_telemetry/a21h14": {
-        "bits_per_value": 28.56,
+        "bits_per_value": 23.933333333333334,
         "max_abs": 0.0
       },
       "domain_telemetry/bfp8": {
@@ -35,11 +35,11 @@
         "max_abs": 0.031243
       },
       "domain_simulation/p24": {
-        "bits_per_value": 16.22222222222222,
+        "bits_per_value": 18.805555555555557,
         "max_abs": 0.0
       },
       "domain_simulation/a21h14": {
-        "bits_per_value": 20.569444444444443,
+        "bits_per_value": 25.555555555555557,
         "max_abs": 0.0
       },
       "domain_simulation/bfp8": {
@@ -47,11 +47,11 @@
         "max_abs": 0.124877
       },
       "domain_activations/p24": {
-        "bits_per_value": 18.48,
+        "bits_per_value": 19.96,
         "max_abs": 0.0
       },
       "domain_activations/a21h14": {
-        "bits_per_value": 17.76,
+        "bits_per_value": 19.293333333333333,
         "max_abs": 0.0
       },
       "domain_activations/bfp8": {
@@ -59,11 +59,11 @@
         "max_abs": 0.001940103999999998
       },
       "market_cents/p24": {
-        "bits_per_value": 29.38,
+        "bits_per_value": 26.48,
         "max_abs": 0.0
       },
       "market_cents/a21h14": {
-        "bits_per_value": 32.22,
+        "bits_per_value": 31.24,
         "max_abs": 0.0
       },
       "market_cents/bfp8": {

@@ -33,6 +33,12 @@ Evidence levels (from the brief §2):
 | C18 | Energy per operation is lower | **future** | no energy meter available | not claimed |
 | C19 | Compression (BZT-P/2L) beats ZFP/SZ3 | **unverified** | author's README only | not claimed; modules unavailable |
 | C20 | QDI quantization improves model quality | **unverified** | author's repository only | not claimed; module unavailable |
+| C21 | All 2^32 codes decode with no value loss, in this repository | **reproduced** | `results/exhaustive.csv`: 6 formats, `codes = 4294967296`, `value_lost = 0` | accepted — closes F-EC1-04 |
+| C22 | `N = 7` is the smallest zone width that keeps a `2^-20` promise up to 128 | **reproduced** | `results/zone_width.csv`: violations 1186 (N=5), 780 (N=6), 4 (N=7..9) | accepted |
+| C23 | `N = 7` also has the best in-zone precision among the widths that keep the promise | **reproduced** | median in-zone abs 5.90e-08 (N=7) vs 1.18e-07 (N=8) vs 1.60e-07 (N=9) | accepted |
+| C24 | A wider zone buys absolute precision | **rejected** | in-zone median gets *worse* as N grows (1.32e-08 at N=5 → 1.60e-07 at N=9) | rejected — see C22/C23 |
+| C25 | Field-split compression recovers the A21H deficit | **reproduced (partial)** | split+zlib: 31.24 vs 26.48 bits/value (price), 23.93 vs 23.51 (telemetry), **19.29 vs 19.96 (activations, A21H wins)** | partially accepted |
+| C26 | The compression deficit is an alignment artefact | **rejected** | splitting helps A21H a lot (28.56 → 23.93 on telemetry) but binary32 improves too and still wins on 3 of 4 series | rejected |
 
 ## How to check a row
 
@@ -49,4 +55,5 @@ python3 -c "import csv;print(list(csv.DictReader(open('results/accuracy.csv')))[
 |---|---|---|
 | zone width `N` is optimal at 7 | same tables for `N` in `{5,6,7,8}` | any `N` that dominates 7 on both error and speed |
 | the 2-bit class field pays for itself | 1-bit class variant on the same tables | the 1-bit variant with 22 significand bits wins |
+| field-split + zlib beats binary32 on price data | `results/compression.csv`, `split` rows | already measured: it does not (31.24 vs 26.48) |
 | native decode is fast enough for streaming | throughput at 1e6 values/s | below that, the claim fails |

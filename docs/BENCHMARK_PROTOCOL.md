@@ -66,8 +66,21 @@ and is listed as a gap at the end.
 ```bash
 make -C csrc libbzt.so        # optional: enables the native rows and parity tests
 ./scripts/reproduce.sh        # tests, self-test, all suites, report
+bzt-ec1 exhaustive --shards 4 --stride 1009   # all 2^32 codes, six formats, ~4 min
 bzt-ec1 experiment verify     # records complete, from a clean tree
 ```
+
+## 6a. Suites
+
+| suite | file | what it answers |
+|---|---|---|
+| `accuracy` | `results/accuracy.csv` | error of four formats on 13 datasets, exact reference |
+| `speed` | `results/speed.csv` | encode/decode/dot cost, Python and native |
+| `quant` | `results/quant.csv` | 32-bit formats against 8/16/4-bit quantizers |
+| `compression` | `results/compression.csv` | raw, Gorilla, zlib, field-split, BFP |
+| `zone_width` | `results/zone_width.csv` | ablation over `N = 5..9` |
+| `exhaustive` | `results/exhaustive.csv` | all 2^32 codes, six formats |
+| `pareto` | `results/pareto.csv` | error/speed front per dataset |
 
 ## 7. Gaps against the brief
 
