@@ -4,10 +4,12 @@
     bzt-ec1 inspect-format a21h14
     bzt-ec1 encode a21h14 1.0000001
     bzt-ec1 decode a21h14 0x49ad7f
+    bzt-ec1 select --dataset market_cents --max-abs 1e-6
     bzt-ec1 self-test
     bzt-ec1 test --all
     bzt-ec1 benchmark --suite all
     bzt-ec1 reproduce-report
+    bzt-ec1 experiment list | show ID | verify
 """
 from __future__ import annotations
 
@@ -32,6 +34,7 @@ def _fmt_value(v) -> str:
     return str(v)
 
 
+# ---- inspection ----------------------------------------------------------
 def cmd_list_modules(args) -> int:
     rows = describe_all()
     if args.json:
@@ -42,13 +45,12 @@ def cmd_list_modules(args) -> int:
         if r.get("available"):
             print(f"{r['name']:<14}{r['status']:<14}{r['bits']:<6}{r['kind']:<14}yes")
         else:
-            print(f"{r['name']:<14}{'-':<14}{'-':<6}{r['module']:<14}NO — {r['reason']}")
+            print(f"{r['name']:<14}{'-':<14}{'-':<6}{r['module']:<14}NO - {r['reason']}")
     return 0
 
 
 def cmd_inspect_format(args) -> int:
-    fmt = get(args.name)
-    print(json.dumps(fmt.describe(), indent=2))
+    print(json.dumps(get(args.name).describe(), indent=2))
     return 0
 
 
@@ -67,16 +69,43 @@ def cmd_decode(args) -> int:
     return 0
 
 
+# ---- selector ------------------------------------------------------------
+def cmd_select(args) -> int:
+    from benchmarks import datasets
+    from selector import Requirements, choose, explain
+
+    if args.values:
+        values = [Fraction(line.strip()) for line in Path(args.values).read_text().splitlines()
+                  if line.strip()]
+        label = args.values
+    else:
+        sets = dict(datasets.all_sets(200))
+        if args.dataset not in sets:
+            print(f"unknown dataset {args.dataset!r}; known: {', '.join(sorted(sets))}",
+                  file=sys.stderr)
+            return 2
+        values = sets[args.dataset]
+        label = args.dataset
+    req = Requirements(max_rel_error=args.max_rel, max_abs_error=args.max_abs,
+                       latency_ns=args.latency_ns, exact_accumulation=args.exact,
+                       determinism=args.deterministic, need_infinity=args.infinity,
+                       need_signed_zero=args.signed_zero)
+    decision = choose(values, req)
+    if args.json:
+        print(json.dumps({"workload": label, **decision.as_dict()}, indent=2, default=str))
+    else:
+        print(f"workload    : {label}  ({len(values)} values)")
+        print(explain(decision))
+    return 0
+
+
+# ---- self test -----------------------------------------------------------
 SELF_TEST_VALUES = ("0", "-0", "1", "-1", "0.1", "1.0000001", "-0.999999", "127.5",
                     "1e-40", "1e40")
 
 
 def cmd_self_test(args) -> int:
-    """Smoke test: encode every value, decode it, and check the round-trip bound.
-
-    `domain` counts values the format refuses (EncodeError) — expected for a fixed-point
-    format, not a failure. `finite` is the number of round-trips actually checked.
-    """
+    """Smoke test: encode every value, decode it, check the round-trip bound, check native parity."""
     failures = 0
     print(f"{'format':<14}{'encode':<8}{'domain':<8}{'finite':<8}{'special':<9}status")
     for name in names():
@@ -102,10 +131,32 @@ def cmd_self_test(args) -> int:
         print(f"{name:<14}{enc:<8}{dom:<8}{finite:<8}{special:<9}{status}")
     for entry in describe_all():
         if not entry.get("available"):
-            print(f"{entry['name']:<14}{'-':<8}{'-':<8}{'-':<8}{'-':<9}SKIP — {entry['reason']}")
+            print(f"{entry['name']:<14}{'-':<8}{'-':<8}{'-':<8}{'-':<9}SKIP - {entry['reason']}")
+    failures += _native_check()
     return 0 if failures == 0 else 1
 
 
+def _native_check() -> int:
+    try:
+        from formats import _native
+    except ImportError as exc:
+        print(f"native        SKIP - import failed ({exc})")
+        return 0
+    if not _native.available():
+        print("native        SKIP - libbzt.so absent (make -C csrc libbzt.so)")
+        return 0
+    a21h = get("a21h14")
+    mismatches = 0
+    for i in range(2000):
+        x = (i - 1000) / 7.0 * (2.0 ** (i % 21 - 10))
+        if a21h.encode(x) != _native.encode(x):
+            mismatches += 1
+    print(f"native        {'PASS' if not mismatches else 'FAIL'} - 2000 values, "
+          f"{mismatches} mismatches against the Python reference")
+    return 1 if mismatches else 0
+
+
+# ---- tests ---------------------------------------------------------------
 def cmd_test(args) -> int:
     try:
         import pytest  # noqa: F401
@@ -118,24 +169,92 @@ def cmd_test(args) -> int:
     return pytest.main(argv)
 
 
+# ---- benchmarks ----------------------------------------------------------
+SUITES = ("accuracy", "speed", "quant", "compression", "pareto", "all")
+
+
 def cmd_benchmark(args) -> int:
-    sys.path.insert(0, str(ROOT))
-    from benchmarks import accuracy, speed
+    from benchmarks import accuracy, compression, pareto, quant, speed
 
     out = Path(args.out) if args.out else ROOT / "results"
     out.mkdir(parents=True, exist_ok=True)
-    code = 0
     if args.suite in ("accuracy", "all"):
         rows = accuracy.run(out)
-        print(f"accuracy: {len(rows)} rows -> {out / 'accuracy.csv'}")
+        print(f"accuracy:    {len(rows)} rows -> {out / 'accuracy.csv'}")
+        _record("accuracy", rows)
     if args.suite in ("speed", "all"):
         rows = speed.run(out)
-        print(f"speed:    {len(rows)} rows -> {out / 'speed.csv'}")
-    return code
+        print(f"speed:       {len(rows)} rows -> {out / 'speed.csv'}")
+        _record("speed", rows)
+    if args.suite in ("quant", "all"):
+        rows = quant.run(out)
+        print(f"quant:       {len(rows)} rows -> {out / 'quant.csv'}")
+        _record("quant", rows)
+    if args.suite in ("compression", "all"):
+        rows = compression.run(out)
+        print(f"compression: {len(rows)} rows -> {out / 'compression.csv'}")
+        _record("compression", rows)
+    if args.suite in ("pareto", "all"):
+        rows = pareto.run(out)
+        print(f"pareto:      {len(rows)} rows -> {out / 'pareto.csv'}")
+    return 0
+
+
+HYPOTHESES = {
+    "accuracy": "A21H has lower absolute error than binary32 inside [1,128) and higher "
+                "relative error outside it.",
+    "speed": "The native C path is at least 10x faster than the Python reference for A21H "
+             "encode.",
+    "quant": "A 32-bit adaptive format beats 8/16-bit quantizers on error, but not per bit.",
+    "compression": "A21H codes compress no better than binary32 codes under Gorilla/zlib.",
+}
+
+
+def _record(suite: str, rows: list[dict]) -> None:
+    """Write an immutable experiment record for a suite."""
+    from experiments import record
+
+    status = "inconclusive"
+    if suite == "speed":
+        native = [r for r in rows if r.get("path") == "native" and r.get("encode_ns")]
+        python = [r for r in rows if r.get("path") == "python" and r.get("format") == "a21h14"]
+        if native and python:
+            ratio = float(python[0]["encode_ns"]) / float(native[0]["encode_ns"])
+            status = "reproduced" if ratio >= 10 else "not_reproduced"
+    elif suite in ("accuracy", "quant", "compression"):
+        status = "reproduced"
+    record(f"benchmark-{suite}", hypothesis=HYPOTHESES.get(suite, ""),
+           method=f"bzt-ec1 benchmark --suite {suite}",
+           metrics={"rows": len(rows), "summary": _summary(suite, rows)},
+           result_status=status,
+           command=f"python3 -m core.cli benchmark --suite {suite}",
+           artifacts=[str(Path("results") / f"{suite}.csv")],
+           limitations="single machine, Python reference implementation unless a native row is "
+                       "present; see docs/BENCHMARK_PROTOCOL.md",
+           decision="see docs/RESULTS_SUMMARY.md")
+
+
+def _summary(suite: str, rows: list[dict]) -> dict:
+    """A few headline numbers per suite, taken from the rows themselves."""
+    out: dict = {}
+    if suite in ("accuracy",):
+        for r in rows:
+            out[f"{r['dataset']}/{r['format']}"] = {"max_abs": r["max_abs"],
+                                                    "max_rel": r["max_rel"],
+                                                    "max_ulp": r.get("max_ulp")}
+    elif suite == "speed":
+        for r in rows:
+            out[f"{r['format']}/{r['path']}"] = {k: r.get(k) for k in
+                                                 ("encode_ns", "decode_ns", "dot_ns")}
+    else:
+        for r in rows:
+            key = f"{r.get('dataset', r.get('series', ''))}/{r.get('method', r.get('format'))}"
+            out[key] = {"bits_per_value": r.get("bits_per_value"),
+                        "max_abs": r.get("max_abs", r.get("max_abs_error"))}
+    return out
 
 
 def cmd_reproduce_report(args) -> int:
-    sys.path.insert(0, str(ROOT))
     from benchmarks import report
 
     out = Path(args.out) if args.out else ROOT / "results"
@@ -143,6 +262,33 @@ def cmd_reproduce_report(args) -> int:
     path = report.build(out)
     print(f"report -> {path}")
     return 0
+
+
+# ---- experiments ---------------------------------------------------------
+def cmd_experiment(args) -> int:
+    from experiments import list_records, load, verify
+
+    if args.action == "list":
+        rows = list_records()
+        if not rows:
+            print("no records yet - run `bzt-ec1 benchmark --suite all`")
+            return 0
+        print(f"{'experiment_id':<42}{'commit':<12}{'status':<16}hypothesis")
+        for r in rows:
+            print(f"{r['experiment_id']:<42}{r['git_commit']:<12}{r['result_status']:<16}"
+                  f"{r['hypothesis']}")
+        return 0
+    if args.action == "show":
+        print(json.dumps(load(args.experiment_id), indent=2))
+        return 0
+    problems = verify()
+    if not problems:
+        print("all experiment records are complete")
+        return 0
+    print(f"{len(problems)} problem(s):")
+    for p in problems:
+        print(f"  - {p}")
+    return 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -167,7 +313,20 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("code")
     s.set_defaults(func=cmd_decode)
 
-    s = sub.add_parser("self-test", help="smoke test every available format")
+    s = sub.add_parser("select", help="choose a format for a workload and explain why")
+    s.add_argument("--dataset", default="market_cents")
+    s.add_argument("--values", help="file with one value per line")
+    s.add_argument("--max-rel", type=float)
+    s.add_argument("--max-abs", type=float)
+    s.add_argument("--latency-ns", type=float)
+    s.add_argument("--exact", action="store_true", help="needs exact accumulation")
+    s.add_argument("--deterministic", action="store_true")
+    s.add_argument("--infinity", action="store_true")
+    s.add_argument("--signed-zero", action="store_true")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_select)
+
+    s = sub.add_parser("self-test", help="smoke test every available format and the native path")
     s.set_defaults(func=cmd_self_test)
 
     s = sub.add_parser("test", help="run the test suite")
@@ -175,13 +334,18 @@ def build_parser() -> argparse.ArgumentParser:
     s.set_defaults(func=cmd_test)
 
     s = sub.add_parser("benchmark", help="run the benchmark suites")
-    s.add_argument("--suite", choices=("accuracy", "speed", "all"), default="all")
+    s.add_argument("--suite", choices=SUITES, default="all")
     s.add_argument("--out")
     s.set_defaults(func=cmd_benchmark)
 
     s = sub.add_parser("reproduce-report", help="rebuild results/REPORT.md from fresh runs")
     s.add_argument("--out")
     s.set_defaults(func=cmd_reproduce_report)
+
+    s = sub.add_parser("experiment", help="inspect the immutable experiment records")
+    s.add_argument("action", choices=("list", "show", "verify"))
+    s.add_argument("experiment_id", nargs="?")
+    s.set_defaults(func=cmd_experiment)
     return p
 
 

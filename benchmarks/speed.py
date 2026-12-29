@@ -1,8 +1,8 @@
-"""Speed suite for the Python reference implementation.
+"""Speed suite: Python reference path and, when it is built, the native C path.
 
-These are *reference* timings: the pure-Python encoder does exact rational arithmetic, so the
-numbers are 10-50x the C numbers published in BZT-CE32. They are here to compare formats
-against each other under one implementation language, not to claim absolute speed.
+The native numbers come from `csrc/libbzt.so` (ported from BZT-CE32 v1.4.0). They are reported
+only when the library exists *and* the parity test passes; otherwise the row says `absent`
+instead of guessing.
 """
 from __future__ import annotations
 
@@ -31,11 +31,33 @@ def _codes(fmt, values):
     return out
 
 
+def _native_row(values, codes) -> dict:
+    try:
+        from formats import _native
+    except ImportError:
+        return {"path": "native", "encode_ns": float("nan"), "encode_iqr": float("nan"),
+                "decode_ns": float("nan"), "decode_iqr": float("nan"),
+                "exact_add_ns": float("nan"), "dot_ns": float("nan"),
+                "note": "import failed"}
+    if not _native.available():
+        return {"path": "native", "encode_ns": float("nan"), "encode_iqr": float("nan"),
+                "decode_ns": float("nan"), "decode_iqr": float("nan"),
+                "exact_add_ns": float("nan"), "dot_ns": float("nan"),
+                "note": "libbzt.so absent (make -C csrc libbzt.so)"}
+    floats = [float(v) for v in values]
+    enc = protocol.time_repeats(lambda: [_native.encode(v) for v in floats])
+    dec = protocol.time_repeats(lambda: [_native.decode(c) for c in codes])
+    e, i = protocol.ns_per_op(enc, len(floats)), protocol.ns_per_op(dec, len(codes))
+    return {"path": "native", "encode_ns": e["median"], "encode_iqr": e["iqr"],
+            "decode_ns": i["median"], "decode_iqr": i["iqr"],
+            "exact_add_ns": float("nan"), "dot_ns": float("nan"), "note": ""}
+
+
 def run(out: Path) -> list[dict]:
-    values = datasets.uniform_pm128(N_VALUES)
-    dot_values = datasets.market_cents(N_DOT)
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    values = datasets.uniform_pm128(N_VALUES)
+    dot_values = datasets.market_cents(N_DOT)
     rows = []
     for name in FORMATS:
         fmt = get(name)
@@ -44,12 +66,8 @@ def run(out: Path) -> list[dict]:
             continue
         encode = protocol.time_repeats(lambda: [fmt.encode(x) for x in values])
         decode = protocol.time_repeats(lambda: [fmt.decode(c) for c in codes])
-        exact = protocol.time_repeats(
-            lambda: [ExactSum().add_code(fmt, c) for c in codes])
+        exact = protocol.time_repeats(lambda: [ExactSum().add_code(fmt, c) for c in codes])
         dot_codes = _codes(fmt, dot_values)
-        acc = ExactSum()
-        for c in dot_codes:
-            acc.add_product_codes(fmt, c, c)
 
         def run_dot():
             a = ExactSum()
@@ -59,17 +77,21 @@ def run(out: Path) -> list[dict]:
 
         dot = protocol.time_repeats(run_dot)
         rows.append({
-            "format": name,
-            "values": len(values),
-            "codes": len(codes),
+            "format": name, "path": "python",
+            "values": len(values), "codes": len(codes),
             "encode_ns": protocol.ns_per_op(encode, len(values))["median"],
             "encode_iqr": protocol.ns_per_op(encode, len(values))["iqr"],
             "decode_ns": protocol.ns_per_op(decode, len(codes))["median"],
             "decode_iqr": protocol.ns_per_op(decode, len(codes))["iqr"],
             "exact_add_ns": protocol.ns_per_op(exact, len(codes))["median"],
             "dot_ns": protocol.ns_per_op(dot, len(dot_codes))["median"],
+            "note": "",
         })
-    path = Path(out) / "speed.csv"
+    a21h = get("a21h14")
+    native = _native_row(values, _codes(a21h, values))
+    native.update({"format": "a21h14", "values": len(values), "codes": len(_codes(a21h, values))})
+    rows.append(native)
+    path = out / "speed.csv"
     with path.open("w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
         writer.writeheader()

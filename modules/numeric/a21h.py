@@ -29,6 +29,16 @@ SIGN = 1 << 31
 CLASS_SHIFT = 29
 
 
+def _floor_log2(a: Fraction) -> int:
+    n, d = a.numerator, a.denominator
+    e = n.bit_length() - d.bit_length()
+    while Fraction(2) ** e > a:
+        e -= 1
+    while Fraction(2) ** (e + 1) <= a:
+        e += 1
+    return e
+
+
 def _special(value: float):
     if math.isnan(value):
         return SPECIAL_NAN
@@ -73,6 +83,32 @@ class _A21H(Format):
 
     def is_canonical(self, code: int) -> bool:
         return self.engine.is_canonical(code)
+
+    def ulp(self, value):
+        """Exact local step: the finer of the two ring grids inside the zone, BODY outside."""
+        x = to_fraction(value)
+        a = abs(x)
+        if a == 0:
+            return Fraction(1, 1 << 147)
+        uniform = Fraction(1, 1 << 22)
+        if 1 <= a < self.engine.zone:
+            n = a.numerator // a.denominator
+            u = a - n
+            d = min(u, 1 - u)
+            if d == 0:
+                # the smallest representable offset from an exact integer: hull level 31,
+                # m = 1 (m = 0 is the reserved u = 0 code)
+                return Fraction(2) ** -33 * (1 + Fraction(1, 1 << 16))
+            g = -_floor_log2(d) - 2
+            if g < 0:
+                return uniform
+            g = min(g, (1 << self.engine.hull_s) - 1)
+            hull = Fraction(2) ** -(g + 2 + 16)
+            return min(uniform, hull)
+        e = _floor_log2(a)
+        if e < 1 - 127:
+            return Fraction(1, 1 << 147)
+        return Fraction(2) ** (e - 21)
 
     def capabilities(self) -> dict:
         d = super().capabilities()
