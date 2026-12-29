@@ -15,7 +15,11 @@ todo — the todos live in `docs/ROADMAP.md`.
    it means the zone advantage starts at 1.
 4. **The finest offset `2^-33` from an integer is not representable** (F-EC1-06): `r = 0` is
    reserved for the exact integer. The smallest offset is `2^-33(1+2^-16)`.
-5. **`n = 0` ring codes are unreachable by `encode`** (0.4 % of the code space, F-EC1-01).
+5. **`n = 0` ring codes are unreachable by `encode`** — measured exactly by the exhaustive sweep:
+   16,777,216 codes, 0.39 % of the space (F-EC1-01).
+5a. **The zone width is a compile-time format parameter.** `N = 7` covers magnitudes below 128; a
+   workload with larger values needs a different `N` and therefore a different format version
+   (`docs/FORMAT_SPEC.md`, "Choosing the zone width").
 
 ## Compute
 

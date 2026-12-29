@@ -106,7 +106,60 @@ Reading the front: if you need relative precision, A21H is not on the frontier. 
 
 8.8x closer to the exact total than binary32, because every price is inside the zone.
 
-## 9. What the numbers do not support
+## 9. Exhaustive verification (all 2^32 codes)
+
+`results/exhaustive.csv`, produced by `csrc/exhaustive` over four shards:
+
+| format | codes | canonical (stride 1009) | non-canonical | unreachable ring codes | value lost |
+|---|---|---|---|---|---|
+| `a21h14` | 4,294,967,296 | 2,868,006 | 203,938 | 16,777,216 | **0** |
+| `a21h14_n9` | 4,294,967,296 | 2,906,636 | 200,644 | 4,194,304 | **0** |
+| `a21h` | 4,294,967,296 | 2,868,006 | 203,938 | 16,777,214 | **0** |
+| `a21h_n9` | 4,294,967,296 | 2,906,636 | 200,644 | 4,194,302 | **0** |
+| `a21` | 4,294,967,296 | 2,016,092 | 0 | 8,388,608 | **0** |
+| `a21_fix` | 4,294,967,296 | 2,086,760 | 0 | 8,388,608 | **0** |
+
+Every code decodes; no value is lost when a duplicate code is re-encoded. The 16.8 M unreachable
+ring codes are the measured size of F-EC1-01 (0.39 % of the space).
+
+## 10. Zone-width ablation (does `N = 7` earn its place?)
+
+`results/zone_width.csv`, `N = 5..9`, `F = 29 - N`, all 13 datasets:
+
+| N | F | median in-zone abs | worst out-of-zone rel | `2^-20` violations | in-zone share |
+|---|---|---|---|---|---|
+| 5 | 24 | **1.32e-08** | 1.31e-07 | 1186 | 0.38 |
+| 6 | 23 | 2.91e-08 | 1.31e-07 | 780 | 0.47 |
+| **7** | 22 | 5.90e-08 | 1.31e-07 | **4** | 0.64 |
+| 8 | 21 | 1.18e-07 | 1.31e-07 | 4 | 0.64 |
+| 9 | 20 | 1.60e-07 | 1.31e-07 | 4 | 0.64 |
+
+Two findings, one of them against the design's own intuition:
+
+1. A wider zone does **not** buy absolute precision — it costs it. Inside the zone the step is
+   `2^-F`, and `F = 29 - N`, so `N = 5` is 4.5x more precise in-zone than `N = 7`.
+2. But `N = 5` and `N = 6` break the `2^-20` promise 1186 and 780 times on these datasets, because
+   values above 32 and 64 fall outside their zones. `N = 7` is the **smallest** width that keeps
+   the promise for magnitudes below 128, and among the widths that keep it, it is the most precise
+   in-zone. `N = 8` and `N = 9` are dominated: same promise, 2-2.7x worse precision.
+
+The design rule that follows is not "wide zone is better" but **"the smallest zone that covers the
+workload's magnitudes"**, which is what `docs/FORMAT_SPEC.md` should say and now does.
+
+## 11. Field-split compression (O5, rejected)
+
+| series | p24 + zlib | a21h14 + zlib | p24 split | a21h14 split | winner |
+|---|---|---|---|---|---|
+| `market_cents` | 29.38 | 32.22 | **26.48** | 31.24 | p24 by 18 % |
+| `domain_telemetry` | 25.69 | 28.56 | **23.51** | 23.93 | p24 by 1.8 % |
+| `near_integer` | 25.60 | 30.92 | **24.34** | 29.92 | p24 by 23 % |
+| `domain_activations` | 18.48 | 17.76 | 19.96 | **19.29** | **a21h14 by 3.4 %** |
+
+Splitting the word into class/exponent/payload streams and compressing each recovers most of A21H's
+deficit on telemetry (28.56 → 23.93) but binary32 gains too, so the deficit is intrinsic to the
+representation, not an alignment artefact. One series favours A21H.
+
+## 12. What the numbers do not support
 
 * "A21H is better than binary32": false in general, true only inside the zone for absolute error.
 * "BZT is better for AI": false at equal bits (C13, C14).

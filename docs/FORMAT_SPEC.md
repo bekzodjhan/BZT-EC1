@@ -104,3 +104,28 @@ implementation is validated against the published posit8/posit16 tables.
 | NaN | yes | yes | no | NaR only |
 | absolute-error zone | `[1,128)` | no | no | no |
 | dyadic (exact accumulate) | yes | yes | yes | no |
+
+## Choosing the zone width `N`
+
+The payload is 29 bits, so `N + F = 29`: every extra zone bit is one ring fraction bit. Measured on
+13 datasets (`results/zone_width.csv`, `docs/RESULTS_SUMMARY.md` §10):
+
+| N | F | median in-zone abs | `2^-20` violations | in-zone share |
+|---|---|---|---|---|
+| 5 | 24 | 1.32e-08 | 1186 | 0.38 |
+| 6 | 23 | 2.91e-08 | 780 | 0.47 |
+| **7** | 22 | 5.90e-08 | **4** | 0.64 |
+| 8 | 21 | 1.18e-07 | 4 | 0.64 |
+| 9 | 20 | 1.60e-07 | 4 | 0.64 |
+
+A wider zone does not buy absolute precision; it costs it, because `F` shrinks. The rule is:
+
+> **Pick the smallest `N` whose zone covers the workload's magnitudes.**
+
+`N = 7` covers a ledger bounded by 128 and is the most precise width that does. `N = 8` and `N = 9`
+keep the same promise with worse precision (dominated). `N = 5`/`N = 6` are more precise inside
+their zone but break the promise above 32/64. `a21h14_n9` (E = 10) is a different trade — range,
+not zone.
+
+The zone width is a **format parameter, not a tuning knob**: changing it changes every code's
+meaning, so it requires a version bump.

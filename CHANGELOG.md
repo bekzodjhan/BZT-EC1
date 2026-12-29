@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.3.0 - 2026-12-29
+
+The verification and ablation release. Two of the four open questions are now answered with
+numbers, and one of the answers contradicts the design's own intuition.
+
+### Added
+
+- **Exhaustive 2^32 sweep in this repository.** `csrc/exhaustive.c` ported, `bzt-ec1 exhaustive`
+  shards it, `results/exhaustive.csv` covers six formats: `codes = 4294967296`,
+  `value_lost = 0` everywhere. Closes F-EC1-04, and measures the unreachable ring codes exactly
+  (16,777,216 for `a21h14`, 0.39 % of the space).
+- **Zone-width ablation** `a21h_n5..n9` (`F = 29 - N`), `benchmarks/zone_width.py`,
+  `results/zone_width.csv`. Verdict: `N = 7` is the smallest width that keeps a `2^-20` promise up
+  to 128, and the most precise among those that do; wider zones *lose* in-zone precision.
+- **Field-split codec** `compression/split.py` (class/exponent/payload streams, zlib each), applied
+  to both A21H and binary32. Verdict: it recovers 16 % for A21H on telemetry but binary32 improves
+  too — the compression deficit is intrinsic. A21H wins on one of four series.
+- 12 new tests (154 total): zone-width invariants, `a21h_n7` bit-identity with `a21h14`, split-codec
+  round-trip and layout coverage.
+- `results/REPORT.md` now carries the split rows; `docs/BENCHMARK_PROTOCOL.md` lists all seven
+  suites.
+
+### Fixed
+
+- `ulp()` generalised over `(N, F, M, hull_s)` so the ablation variants report a correct ULP; the
+  previous version hard-coded `F = 22`.
+
+### Changed
+
+- `docs/RESULTS_SUMMARY.md` gained sections 9-11 (exhaustive, zone width, field split) and the
+  "what the numbers do not support" section was renumbered.
+- `docs/CLAIMS_LEDGER.md` gained C21-C26, three of them rejected.
+- `docs/BZT_RESEARCH_OPPORTUNITIES.md`: O1 and O5 now carry verdicts, not plans.
+
 ## 0.2.0 - 2026-12-29
 
 Second session: the ecosystem layer. Nothing from 0.1.0 was removed or renamed; every addition is

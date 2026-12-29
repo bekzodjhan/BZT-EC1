@@ -142,11 +142,11 @@ peak_ram_kb: 993
 
 | format | path | encode ns | IQR | decode ns | IQR | exact add ns | dot ns | note |
 |---|---|---|---|---|---|---|---|---|
-| p24 | python | 7.47e+03 | 228 | 3.66e+03 | 10.2 | 5.42e+03 | 9.32e+03 |  |
-| a21h14 | python | 1.49e+05 | 1.69e+03 | 4.28e+03 | 124 | 7.29e+03 | 1.3e+04 |  |
-| q1616 | python | 1.76e+03 | 64 | 636 | 18.1 | 2.42e+03 | 3.21e+03 |  |
-| posit32 | python | 1.28e+04 | 283 | 7.3e+03 | 58 | 9.22e+03 | 1.69e+04 |  |
-| a21h14 | native | 649 | 36.1 | 653 | 22.7 | nan | nan |  |
+| p24 | python | 7.37e+03 | 177 | 3.68e+03 | 15.7 | 5.41e+03 | 9.23e+03 |  |
+| a21h14 | python | 1.46e+05 | 1.38e+03 | 4.31e+03 | 183 | 7.42e+03 | 1.37e+04 |  |
+| q1616 | python | 1.68e+03 | 20.3 | 652 | 24.4 | 2.37e+03 | 3.08e+03 |  |
+| posit32 | python | 1.26e+04 | 126 | 7.43e+03 | 24.6 | 9.42e+03 | 1.7e+04 |  |
+| a21h14 | native | 626 | 28.7 | 639 | 12 | nan | nan |  |
 
 ## A21H against ML quantizers (quantizers are fitted per dataset; A21H is not)
 
@@ -196,66 +196,74 @@ peak_ram_kb: 993
 | domain_telemetry | p24 | raw | 32 | 0 |
 | domain_telemetry | p24 | gorilla | 33 | 0 |
 | domain_telemetry | p24 | zlib | 25.7 | 0 |
+| domain_telemetry | p24 | split | 23.5 | 0 |
 | domain_telemetry | a21h14 | raw | 32 | 0 |
 | domain_telemetry | a21h14 | gorilla | 33.1 | 0 |
 | domain_telemetry | a21h14 | zlib | 28.6 | 0 |
+| domain_telemetry | a21h14 | split | 23.9 | 0 |
 | domain_telemetry | bfp8 | raw | 9.5 | 0.0312 |
 | domain_simulation | p24 | raw | 32 | 0 |
 | domain_simulation | p24 | gorilla | 31.8 | 0 |
 | domain_simulation | p24 | zlib | 16.2 | 0 |
+| domain_simulation | p24 | split | 18.8 | 0 |
 | domain_simulation | a21h14 | raw | 32 | 0 |
 | domain_simulation | a21h14 | gorilla | 32.9 | 0 |
 | domain_simulation | a21h14 | zlib | 20.6 | 0 |
+| domain_simulation | a21h14 | split | 25.6 | 0 |
 | domain_simulation | bfp8 | raw | 9.5 | 0.125 |
 | domain_activations | p24 | raw | 32 | 0 |
 | domain_activations | p24 | gorilla | 24.6 | 0 |
 | domain_activations | p24 | zlib | 18.5 | 0 |
+| domain_activations | p24 | split | 20 | 0 |
 | domain_activations | a21h14 | raw | 32 | 0 |
 | domain_activations | a21h14 | gorilla | 25.3 | 0 |
 | domain_activations | a21h14 | zlib | 17.8 | 0 |
+| domain_activations | a21h14 | split | 19.3 | 0 |
 | domain_activations | bfp8 | raw | 9.5 | 0.00194 |
 | market_cents | p24 | raw | 32 | 0 |
 | market_cents | p24 | gorilla | 33 | 0 |
 | market_cents | p24 | zlib | 29.4 | 0 |
+| market_cents | p24 | split | 26.5 | 0 |
 | market_cents | a21h14 | raw | 32 | 0 |
 | market_cents | a21h14 | gorilla | 33 | 0 |
 | market_cents | a21h14 | zlib | 32.2 | 0 |
+| market_cents | a21h14 | split | 31.2 | 0 |
 | market_cents | bfp8 | raw | 9.5 | 0.125 |
 
 ## Pareto front (max relative error vs encode time)
 
 | dataset | method | max rel | encode ns |
 |---|---|---|---|
-| synthetic_uniform_pm1 | p24 | 5.48e-08 | 7.47e+03 |
-| synthetic_uniform_pm1 | a21h14 | 2e-07 | 649 |
-| synthetic_uniform_pm1 | posit32 | 8.13e-09 | 1.28e+04 |
-| synthetic_uniform_pm128 | p24 | 5.56e-08 | 7.47e+03 |
-| synthetic_uniform_pm128 | a21h14 | 1.25e-07 | 649 |
-| synthetic_uniform_pm128 | posit32 | 6.72e-09 | 1.28e+04 |
-| synthetic_normal | p24 | 5.64e-08 | 7.47e+03 |
-| synthetic_normal | a21h14 | 2.05e-07 | 649 |
-| synthetic_normal | posit32 | 6.98e-09 | 1.28e+04 |
-| synthetic_log_normal | p24 | 5.54e-08 | 7.47e+03 |
-| synthetic_log_normal | a21h14 | 2.22e-07 | 649 |
-| synthetic_log_normal | posit32 | 3.41e-09 | 1.28e+04 |
-| synthetic_heavy_tail | p24 | 5.81e-08 | 7.47e+03 |
-| synthetic_heavy_tail | a21h14 | 1.14e-07 | 649 |
-| synthetic_heavy_tail | posit32 | 5.67e-09 | 1.28e+04 |
-| near_integer | a21h14 | 1.22e-08 | 649 |
-| near_integer | posit32 | 7.3e-09 | 1.28e+04 |
-| market_cents | a21h14 | 3.77e-08 | 649 |
-| market_cents | posit32 | 6.92e-09 | 1.28e+04 |
-| loguniform | p24 | 5.74e-08 | 7.47e+03 |
-| loguniform | a21h14 | 2.13e-07 | 649 |
-| domain_telemetry | a21h14 | 5.81e-09 | 649 |
-| domain_simulation | p24 | 5.5e-08 | 7.47e+03 |
-| domain_simulation | a21h14 | 1.16e-07 | 649 |
-| domain_simulation | posit32 | 3.54e-08 | 1.28e+04 |
-| domain_activations | p24 | 5.33e-08 | 7.47e+03 |
-| domain_activations | a21h14 | 2.25e-07 | 649 |
-| domain_activations | posit32 | 9.44e-09 | 1.28e+04 |
-| boundary | p24 | 0.401 | 7.47e+03 |
-| boundary | a21h14 | 1 | 649 |
-| adversarial | p24 | 5.53e-08 | 7.47e+03 |
-| adversarial | a21h14 | 9.48e-08 | 649 |
-| adversarial | posit32 | 7.39e-09 | 1.28e+04 |
+| synthetic_uniform_pm1 | p24 | 5.48e-08 | 7.37e+03 |
+| synthetic_uniform_pm1 | a21h14 | 2e-07 | 626 |
+| synthetic_uniform_pm1 | posit32 | 8.13e-09 | 1.26e+04 |
+| synthetic_uniform_pm128 | p24 | 5.56e-08 | 7.37e+03 |
+| synthetic_uniform_pm128 | a21h14 | 1.25e-07 | 626 |
+| synthetic_uniform_pm128 | posit32 | 6.72e-09 | 1.26e+04 |
+| synthetic_normal | p24 | 5.64e-08 | 7.37e+03 |
+| synthetic_normal | a21h14 | 2.05e-07 | 626 |
+| synthetic_normal | posit32 | 6.98e-09 | 1.26e+04 |
+| synthetic_log_normal | p24 | 5.54e-08 | 7.37e+03 |
+| synthetic_log_normal | a21h14 | 2.22e-07 | 626 |
+| synthetic_log_normal | posit32 | 3.41e-09 | 1.26e+04 |
+| synthetic_heavy_tail | p24 | 5.81e-08 | 7.37e+03 |
+| synthetic_heavy_tail | a21h14 | 1.14e-07 | 626 |
+| synthetic_heavy_tail | posit32 | 5.67e-09 | 1.26e+04 |
+| near_integer | a21h14 | 1.22e-08 | 626 |
+| near_integer | posit32 | 7.3e-09 | 1.26e+04 |
+| market_cents | a21h14 | 3.77e-08 | 626 |
+| market_cents | posit32 | 6.92e-09 | 1.26e+04 |
+| loguniform | p24 | 5.74e-08 | 7.37e+03 |
+| loguniform | a21h14 | 2.13e-07 | 626 |
+| domain_telemetry | a21h14 | 5.81e-09 | 626 |
+| domain_simulation | p24 | 5.5e-08 | 7.37e+03 |
+| domain_simulation | a21h14 | 1.16e-07 | 626 |
+| domain_simulation | posit32 | 3.54e-08 | 1.26e+04 |
+| domain_activations | p24 | 5.33e-08 | 7.37e+03 |
+| domain_activations | a21h14 | 2.25e-07 | 626 |
+| domain_activations | posit32 | 9.44e-09 | 1.26e+04 |
+| boundary | p24 | 0.401 | 7.37e+03 |
+| boundary | a21h14 | 1 | 626 |
+| adversarial | p24 | 5.53e-08 | 7.37e+03 |
+| adversarial | a21h14 | 9.48e-08 | 626 |
+| adversarial | posit32 | 7.39e-09 | 1.26e+04 |
