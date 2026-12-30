@@ -212,6 +212,8 @@ HYPOTHESES = {
              "encode.",
     "quant": "A 32-bit adaptive format beats 8/16-bit quantizers on error, but not per bit.",
     "compression": "A21H codes compress no better than binary32 codes under Gorilla/zlib.",
+    "fields": "On 3-D fields at an equal 2^-20 error bound, A21H plus a field-split codec needs "
+              "fewer bits than ZFP 1.0.1.",
 }
 
 
@@ -226,6 +228,12 @@ def _record(suite: str, rows: list[dict]) -> None:
         if native and python:
             ratio = float(python[0]["encode_ns"]) / float(native[0]["encode_ns"])
             status = "reproduced" if ratio >= 10 else "not_reproduced"
+    elif suite == "fields":
+        by = {(r["field"], r["method"]): r for r in rows}
+        pairs = [k[0] for k in by if k[1] == "zfp@2^-20"]
+        status = "reproduced" if pairs and all(
+            by[(f, "a21h14+split")]["bits_per_value"] < by[(f, "zfp@2^-20")]["bits_per_value"]
+            for f in pairs) else "not_reproduced"
     elif suite in ("accuracy", "quant", "compression"):
         status = "reproduced"
     record(f"benchmark-{suite}", hypothesis=HYPOTHESES.get(suite, ""),
