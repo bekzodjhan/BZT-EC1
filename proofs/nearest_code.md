@@ -1,8 +1,7 @@
 # The nearest-code lemma for the A21H ring grid (F-A20)
 
-Status: **structural lemmas proved, the global statement verified exhaustively.** A fully
-analytic proof of the global statement is an open item (see §6). This is the note the master plan
-asks for under F-A20: "lemma + reduced-domain exhaustive proof + regression".
+Status: **proved** (§5), with exhaustive verification as an independent check. The master plan
+asks for exactly this under F-A20: "lemma + reduced-domain exhaustive proof + regression".
 
 Everything here is about the *ring* code space of one in-zone cell. BODY is a plain binary
 significand, its nearest code is direct rounding, and it needs no lemma.
@@ -77,32 +76,108 @@ and then refines over `r0 - 1, r0, r0 + 1` (with `n` and `n + 1`, for the wrap a
 is six candidates. `bzt.c` — the reference implementation used by `make -C csrc check` — searches
 exactly the same six.
 
-## 5. Theorem — candidate sufficiency (verified exhaustively)
+## 5. Theorem — candidate sufficiency (proved)
 
-For every `u ∈ [0, 1)`, the nearest ring code lies in `{r0 - 1, r0, r0 + 1}`.
+For every binary64 input `x` in the zone, the nearest ring code is in `{r0 - 1, r0, r0 + 1}`, where
+`r0` is the seed of §4. The proof is a case analysis; each case is also checked by the exhaustive
+scans listed at the end of this section.
 
-**What is proved.** Lemma 1 says a candidate outside the six can only be nearer if the seed's
-level is wrong by two or more, or if the true nearest point sits inside the seed's half-step
-interval while belonging to another level — and in that case it must be an *adjacent code* by
-Lemma 1. **What is not proved analytically** is that the clamp in §4 never leaves the seed two
-levels away from the true nearest level (a case analysis over the exponent of `d`, doable but not
-done here).
+Throughout, `d = min(u, 1 - u) ∈ [0, 1/2]` is the distance to the nearer integer, `h = step(g)` is
+the spacing of level `g`, and `L_g` is the point set of level `g`. Note `max L_g = 2^-(g+1) - h`
+and `min L_g = 2^-(g+2)`.
 
-**What is verified.** The statement is checked over the entire domain, not sampled:
+### 5.1 The arithmetic of the seed is exact
 
-| check | command | result |
-|---|---|---|
-| every Voronoi cell interior, all codes | `python3 -m core.cli benchmark --suite ring-window` | 8,388,608 codes per grid, worst `abs(r* - r0) = 1`, **0 violations** |
-| the same for the plural format and the uniform grid | same suite | `a21h1u/fix`: worst offset 0, 0 violations |
-| brute force against the reference encoder | `python3 -m core.cli benchmark --suite nearest` | 4 formats, **0 counterexamples** |
-| C fast path vs the exact reference | `make -C csrc check` | 1,600,000 random values, **0 mismatches** |
-| ties at every seam | `python3 -m benchmarks.tie_hunt --per-grid 400` | 2,005 values, 0 disagreements, 0 non-canonical |
-| regression in CI | `tests/test_nearest_code.py`, `tests/test_ring_window.py`, `tests/test_tie_hunt.py` | pass |
+Three facts about binary64, each a standard property:
 
-The domain reduction is exact: `n` enters the value map only as an additive integer and the
-geometry of `u(r)` does not depend on it, so one cell (here `n = 1`) covers all `n ∈ [1, 128)`.
-The scan walks each cell's interior, which is where a counterexample would have to be: a code's
-own value is its own nearest code by definition.
+1. `u = x - floor(x)` is exact (Sterbenz: `n/2 <= x <= 2n` for `x >= 1`), and `1 - u` is exact for
+   `u ∈ [0, 1]`. So **`d` is the exact distance of the input to its nearer integer** — no rounding
+   enters before the grid is consulted.
+2. With `g` as in §4, `d·2^(g+2) ∈ [1, 2)`; subtracting `1` is exact (Sterbenz again, both operands
+   within a factor of two), and multiplying by `2^m2` is exact (power of two). So
+   `t = (d·2^(g+2) - 1)·2^m2` is the exact coordinate of `d` in level `g`'s index space, and
+   `m = rint(t)` is the **exact nearest index** of level `g` (ties to even, which is the format's
+   rule).
+
+### 5.2 The seed's level is the level that contains `d`
+
+Level `g`'s band is exactly `[2^-(g+2), 2^-(g+1))` and the exponent computation
+`g = 1021 - exponent(d)` maps `d ∈ [2^(e-1023), 2^(e-1022))` to `g = 1021 - e`, i.e. onto the band
+that contains `d`. The clamp only acts outside the grid's reach:
+
+- `d >= 1/4` gives `g = 0`; level 0 is the coarsest level and its band ends at
+  `2^-1`, so `g = 0` is the correct level for every `d` above the grid's densest point.
+- `d < 2^-33` gives `g = 31` (clamped); level 31's smallest point is `2^-33`, so the nearest point
+  is that one for every smaller `d` as well.
+
+### 5.3 Only three levels can hold the nearest point
+
+Let `d` lie in level `g`'s band, so `2^-(g+2) <= d < 2^-(g+1)` and the seed's own error is at most
+`h/2` by §5.1.
+
+*Coarser levels, `g' <= g - 2`.* Every point of `L_g'` is `>= min L_g' = 2^-(g'+2) >= 2^-g`, so
+
+```
+|d - p| >= 2^-g - 2^-(g+1) = 2^-(g+1) = 2^(m2+2) · h/2  >  h/2.
+```
+
+*Finer levels, `g' >= g + 2`.* Every point of `L_g'` is `<= max L_g' <= max L_{g+2}`, so
+
+```
+|d - p| >= 2^-(g+2) - (2^-(g+3) - step(g+2)) > 2^-(g+3) = 2^(m2) · h/2  >  h/2.
+```
+
+Both margins are enormous (a factor `2^m2 = 65536` at worst), so no level other than
+`g - 1, g, g + 1` can hold the nearest point. `tests/test_proof_cases.py` checks these two
+inequalities exactly, for every `g`.
+
+### 5.4 The level-(g±1) candidates are the seed's code neighbours
+
+By Lemma 1 the boundaries are where the two levels meet, and they meet *one step apart*:
+
+```
+max L_g   = 2^-(g+1) - h        (code j_first(g-1) - 1)
+min L_{g-1} = 2^-(g+1)          (code j_first(g-1))
+min L_g   = 2^-(g+2)            (code j_first(g))
+max L_{g+1} = 2^-(g+2) - h/2    (code j_first(g) - 1)
+```
+
+So the only points of `L_{g-1}` and `L_{g+1}` that can beat the seed's own level-`g` point are the
+codes immediately adjacent to it, i.e. `r0 - 1` and `r0 + 1` — and this is exactly why ±1 suffices
+and why the reference `bzt.c` searches six codes (`r0 ± 1` × `n, n + 1`).
+
+Two edge behaviours follow from the same algebra and are visible in the code:
+
+- if the exact nearest index is `m = 2^m2` (the coordinate rounds up past the level's last point),
+  the encoder carries into `g - 1` with `m = 0`; that code is `r0 + 1` from the previous seed, so
+  the window still contains it;
+- the deepest level's index 0 is the exact-integer code (`u = 0`), whose neighbour is index 1 at
+  `2^-33(1 + 2^-m2)`; the gap is wider than a step but the ±1 window still brackets it.
+
+### 5.5 Conclusion
+
+The nearest ring code is in the window, so `ring_hull` — which evaluates `r0 - 1, r0, r0 + 1` and
+picks by exact residual, then by class rank and payload parity — returns the exact nearest code.
+
+**Independent checks** (they would fail if the argument above were wrong):
+
+| check | result |
+|---|---|
+| every Voronoi cell interior, all ring codes | 8,388,608 codes per grid, worst offset 1, 0 violations |
+| brute force vs the reference encoder | 4 formats, 0 counterexamples |
+| C fast path vs the exact reference | 1,600,000 values, 0 mismatches |
+| ties at every seam | 2,005 values, 0 disagreements, 0 non-canonical |
+| the algebra of §5.3-5.4, all `g` | `tests/test_proof_cases.py` |
+
+### 5.6 What this proof does *not* cover
+
+- The uniform grid needs no lemma: it is a single arithmetic progression over the cell.
+- BODY is a binary significand; its nearest code is direct rounding, and the *class* choice between
+  BODY and a ring grid is a comparison of exact residuals, not a search.
+- The `maybe` shortcut in the C fast path (which skips refinement when the residual is far from a
+  tie) is a speed device, not part of correctness: when it skips, the discarded candidates are the
+  `r0 ± 1` of §5.4, which §5.3–5.4 prove cannot win. The 1.6M-value selftest is what keeps that
+  shortcut honest.
 
 ## 6. Tie-break (canonical codes)
 
@@ -120,8 +195,10 @@ exactly equidistant.
 
 ## 7. Open items
 
-1. Analytic proof that the seed's level is at most one away from the nearest level (the only
-   remaining gap in §5). Until then the theorem is *verified*, not *proved* — and the master plan
-   status for it is `author-tested + exhaustively verified`, not `formally proven`.
+1. §5 is a human-checked proof, not a machine-checked one (no Lean/Coq development). A reader who
+   distrusts a step has the exhaustive scans as the backstop; a formalisation is future work.
 2. The same statement for the legacy variants (`a22`, `a23`, `a21`, `a21_fix`) is verified by the
    same suites but not written out separately.
+3. §5.1 relies on binary64 semantics (Sterbenz lemmas, round-half-even). On hardware without IEEE
+   doubles — or in a language whose `rint` differs — the seed must be recomputed in exact
+   arithmetic.

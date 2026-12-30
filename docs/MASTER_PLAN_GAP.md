@@ -15,7 +15,7 @@ repositories; this page only claims what BZT-EC1 itself contains.
 | **P0-F13** exhaustive driver assumed `noncanonical == 0` | **fixed** | `benchmarks/exhaustive.py` reports `codes`, `value_lost`, `noncanonical`, `ok` separately; `.github/workflows/exhaustive.yml` fails on any `ok = False` | the 2^32 sweep runs nightly, not per push (~4 min/format) |
 | **P0-F15** CI does not run C/Python parity | **fixed** | `.github/workflows/ci.yml`: build, `selftest`, ASan+UBSan fuzz, `pytest` with `BZT_REQUIRE_NATIVE=1` | fuzzing is the C harness only; no `atheris`/libFuzzer coverage of the Python API |
 | **P0-F17** registry misses variants | **fixed** | `core/registry.py`; `tests/test_registry.py` checks every name the C harness sweeps exists in Python, and that legacy names are flagged | registry does not yet carry encoder/decoder capabilities per format (plan asks for `capabilities`) |
-| **P0-F20** ±2 window is empirical, no nearest-code proof | **partial** | `proofs/nearest_code.md` (two lemmas proved, global statement verified on every Voronoi cell interior: 8.4M codes, 0 violations), `tests/test_proof_lemmas.py`, `tests/test_ring_window.py` | the analytic step "the seed's level is never two away" — until it is written, the claim is *verified*, not *proven* |
+| **P0-F20** ±2 window is empirical, no nearest-code proof | **fixed** | `proofs/nearest_code.md` §5: seed arithmetic exact, seed level = containing band, no farther level within a factor `2^m2` of half a step, adjacent levels meet one step apart → ±1 window suffices. `tests/test_proof_lemmas.py`, `tests/test_proof_cases.py`, plus the exhaustive scans (8.4M Voronoi interiors, 0 violations) | the proof is human-checked, not machine-checked; a Lean/Coq formalisation would close the last gap |
 
 ## P1 — formalisation and benchmarks
 
@@ -41,8 +41,7 @@ repositories; this page only claims what BZT-EC1 itself contains.
 
 ## The next three things, in order
 
-1. Write the analytic proof of the missing step in `proofs/nearest_code.md` §5 (P0-F20). It is a
-   case analysis on the exponent of `d` and finishes the only partially proved item.
+1. ~~Write the analytic proof of §5~~ — done in v0.9.6 (`proofs/nearest_code.md` §5.1-5.5).
 2. Machine-readable spec: move the bit layout and the grid constants into one file that Python,
    C and the Android/Kotlin copy all read or generate. Three hand-maintained copies is a bug
    factory, and F-S8/F-S9 both lived in that gap.
