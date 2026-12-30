@@ -10,6 +10,21 @@ def test_every_expected_format_is_registered():
     assert set(names()) >= {"a21h14", "a21h14_n9", "p24", "q1616", "posit32"}
 
 
+def test_every_name_the_c_harness_sweeps_exists_in_python():
+    """F-A17: the two implementations must agree on the *names*, not only on the values."""
+    from benchmarks.exhaustive import FORMATS
+
+    assert not [name for name in FORMATS if name not in names()]
+
+
+def test_legacy_formats_are_flagged_as_legacy():
+    from modules.numeric import LEGACY_NAMES
+
+    assert set(LEGACY_NAMES) == {"a21", "a21_fix", "a22", "a23", "a21h"}
+    for name in LEGACY_NAMES:
+        assert get(name).info.status == "legacy"
+
+
 def test_statuses_are_declared():
     assert get("a21h14").info.status == "accept"
     assert get("a21h14_n9").info.status == "experimental"

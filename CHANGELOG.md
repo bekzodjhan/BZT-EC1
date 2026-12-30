@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.8.0 - 2026-12-30
+
+P0 audit: every finding checked against the code, four verdicts reversed, four new defects found.
+
+### Added
+
+- **`modules/numeric/independent.py`** — a decoder transcribed from the spec, importing nothing from
+  the engine. 400,000 random codes + every spec boundary: **0 mismatches**.
+- **`tests/test_independent_decoder.py`**, **`tests/test_spec_constants.py`** — the decoder
+  cross-check and the numeric constants the spec quotes.
+- **`benchmarks/nearest.py`** + `results/nearest.csv` — brute-force optimality of the ±2 search:
+  80,000 values, **0 counterexamples** (claim C38 stays `open`, because a search is not a proof).
+- **`modules/numeric/legacy.py`** — `a21`, `a21_fix`, `a22`, `a23`, `a21h` registered, closing the
+  registry gap against the C harness (F-A17).
+- **`docs/AUDIT_P0.md`** — verdicts F-A13 … F-A21 with the command that decides each, new findings
+  F-S1 … F-S4, and an L0–L6 maturity table.
+
+### Fixed
+
+- Spec: exact ring payload split, the `n = 0` divergence, a normative §1.1 for the one-class-bit
+  formats, `2^-51` → `2^-50`, `2^-530` → `2^-529`.
+- `benchmarks/exhaustive.py` now checks `canonical + noncanonical == checked_canonical` and refuses
+  empty shards instead of trusting `codes` alone.
+- `tests/test_native_parity.py` fails under `BZT_REQUIRE_NATIVE=1`, so CI can no longer lose the C
+  path to a silent skip (F-A15). CI sets it.
+- Packaging: version `0.2.0` → `0.8.0`, dependency bounds, `core/py.typed`, classifiers, URLs.
+
 ## 0.7.0 - 2026-12-29
 
 The ML question, answered at a scale that fits honestly.

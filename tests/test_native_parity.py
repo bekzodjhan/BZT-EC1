@@ -1,4 +1,10 @@
-"""C path vs Python reference: bit-for-bit, or the library is not used."""
+"""C path vs Python reference: bit-for-bit, or the library is not used.
+
+The suite skips without the shared library, which is right for a laptop and wrong for CI — a skip
+looks green, so a build step that quietly stopped producing `libbzt.so` would hide the loss of the
+C path (finding F-A15). CI therefore sets `BZT_REQUIRE_NATIVE=1`, and this module then fails.
+"""
+import os
 import random
 
 import pytest
@@ -9,7 +15,10 @@ from core import get
 _native = pytest.importorskip("formats._native")
 
 if not _native.available():
-    pytest.skip("csrc/libbzt.so is not built (make -C csrc libbzt.so)", allow_module_level=True)
+    message = "csrc/libbzt.so is not built (make -C csrc libbzt.so)"
+    if os.environ.get("BZT_REQUIRE_NATIVE"):
+        raise RuntimeError(f"BZT_REQUIRE_NATIVE is set but {message}")
+    pytest.skip(message, allow_module_level=True)
 
 A21H = get("a21h14")
 RNG = random.Random(2718)

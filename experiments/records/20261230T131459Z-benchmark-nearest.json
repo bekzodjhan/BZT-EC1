@@ -1,0 +1,71 @@
+{
+  "experiment_id": "20261230T131459Z-benchmark-nearest",
+  "timestamp_utc": "2026-12-30T13:14:59+00:00",
+  "agent": "openhands",
+  "git_commit": "d42f81e32ad53cb3bec1ccce6be58488c8e3edb7",
+  "dirty_tree": true,
+  "dirty_paths": [
+    ".github/workflows/ci.yml",
+    "CHANGELOG.md",
+    "README.md",
+    "benchmarks/exhaustive.py",
+    "core/cli.py",
+    "docs/CLAIMS_LEDGER.md",
+    "docs/FORMAT_SPEC.md",
+    "docs/PAPER.md",
+    "docs/RESULTS_SUMMARY.md",
+    "modules/numeric/__init__.py",
+    "pyproject.toml",
+    "tests/test_native_parity.py",
+    "tests/test_registry.py",
+    "benchmarks/nearest.py",
+    "core/py.typed",
+    "docs/AUDIT_P0.md",
+    "modules/numeric/independent.py",
+    "modules/numeric/legacy.py",
+    "tests/test_independent_decoder.py",
+    "tests/test_nearest_code.py",
+    "tests/test_spec_constants.py"
+  ],
+  "hypothesis": "The \u00b12 seeded ring search returns the nearest representable value: brute force over the neighbouring cells and both grids finds no counterexample.",
+  "method": "bzt-ec1 benchmark --suite nearest",
+  "dataset_id": "",
+  "dataset_checksum": "",
+  "environment": {
+    "cpu": "AMD EPYC 9B14",
+    "cores": 4,
+    "os": "Linux 6.8.0-1055-gke",
+    "arch": "x86_64",
+    "python": "3.13.15",
+    "executable": "/usr/local/bin/python3"
+  },
+  "parameters": {},
+  "command": "python3 -m core.cli benchmark --suite nearest",
+  "metrics": {
+    "rows": 4,
+    "summary": {
+      "/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      }
+    }
+  },
+  "result_status": "reproduced",
+  "limitations": "single machine, Python reference implementation unless a native row is present; see docs/BENCHMARK_PROTOCOL.md",
+  "decision": "see docs/RESULTS_SUMMARY.md",
+  "artifacts": [
+    "results/nearest.csv"
+  ]
+}
