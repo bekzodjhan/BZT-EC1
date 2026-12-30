@@ -299,3 +299,34 @@ fixes the frontier of Theorem 2.
 * **Limits.** Relative `2^-22` on `[0,1)` and `2^-23` on `[2^m, 2^128)`; smallest positive value
   `2^-147`; no near-integer refinement beyond the zone grid. Theorem 3 explains why these cannot
   all be improved at once.
+
+### Z arithmetic (v0.16.0, normative)
+
+Every operation is **exact-then-round**: the operands are decoded to exact dyadic rationals, the
+operation is performed exactly, and the single result is rounded through the encoder above
+(nearest, ties to even). There is no fused step and no double intermediate, so the following holds
+for every member and every pair of representable operands:
+
+| operation | result | bound |
+|---|---|---|
+| `add(a,b)`, `sub(a,b)` | correctly rounded `a ± b` | `\|err\| <= 0.5 ulp(result)` |
+| `mul(a,b)`, `div(a,b)` | correctly rounded `a × b`, `a ÷ b` | `\|err\| <= 0.5 ulp(result)` |
+| `sum(xs)`, `dot(xs,ys)` | correctly rounded exact sum / dot product | `\|err\| <= 0.5 ulp(result)`, **independent of n** |
+
+`ulp` is the member's own grid spacing at the result (`ZFormat.ulp`), not the double's. The
+`dot`/`sum` bound is the property a naive loop does not have: `dot_naive` rounds every product and
+every partial sum, so its error grows with the length; `dot` rounds once. `tests/test_z_arithmetic.py`
+measures both.
+
+Special values, in round-to-nearest:
+
+* `inf + (-inf)`, `inf - inf`, `0 × inf`, `0 ÷ 0`, `inf ÷ inf` → NaN (`0x60000000`).
+* `x ÷ ±0` with `x != 0` → `±inf`; `inf ÷ x` → `±inf`; `x ÷ ±inf` → `±0` with the sign of the
+  quotient.
+* `(+0) + (-0) = +0`; `(-0) + (-0) = -0`; `(-0) × (-1) = +0`; `x - x = +0` for finite `x`.
+* Overflow (`|result| >= 2^128`) → `±inf`. Underflow rounds to the smallest subnormal or to
+  `±0`, never to a denormal flush.
+
+Not defined here: fused multiply-add, and any arithmetic on the C side. `csrc/zfamily.c` is the
+codec only; the arithmetic above lives in `modules/numeric/zfamily.py` and is the reference. A C
+port must reproduce these codes bit for bit before it may be called a second implementation.

@@ -12,6 +12,10 @@ on:
       format:
         description: "format to sweep (a21h14, a21h14_n9, a21h, a21h_n9, a21, a21_fix, or all)"
         default: "a21h14"
+      z:
+        description: "also sweep the Z family (z4, z16, z64, z128)"
+        type: boolean
+        default: true
 
 jobs:
   sweep:
@@ -42,7 +46,26 @@ jobs:
           PY
         env:
           FORMAT: ${{ github.event.inputs.format || 'a21h14' }}
+      - name: sweep the Z family
+        if: ${{ github.event.inputs.z != 'false' }}
+        run: |
+          make -C csrc exhaustive_z
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, ".")
+          from benchmarks import exhaustive
+          ok = True
+          for name in exhaustive.Z_FORMATS:
+              row = exhaustive.sweep_z(name, shards=8, stride=1009)
+              print(row["format"], row["codes"], "order=", row["order_violations"],
+                    "mismatch=", row["canonical_mismatch"], "lost=", row["value_lost"],
+                    "ok=", row["ok"], row["problems"])
+              ok = ok and row["ok"]
+          sys.exit(0 if ok else 1)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: exhaustive
-          path: results/exhaustive.csv
+          path: |
+            results/exhaustive.csv
+            results/exhaustive_z.csv

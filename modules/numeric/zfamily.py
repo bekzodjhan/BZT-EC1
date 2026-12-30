@@ -29,7 +29,7 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 
-from core import Format, FormatInfo, InvalidCode
+from core import EncodeError, Format, FormatInfo, InvalidCode
 from core.format import to_fraction
 
 SIGN = 1 << 31
@@ -43,6 +43,7 @@ SMALL_BIAS = 127
 LARGE_M = 22                     # significand bits in mode 10
 PAYLOAD = 29
 ZONE_CAPACITY = 1 << PAYLOAD
+NAN_CODE = MODE_NAN << 29        # 0x60000000: the only NaN the encoder emits
 
 
 def _is_negative_zero(value) -> bool:
@@ -198,9 +199,142 @@ class ZFormat(Format):
             return Fraction(1, 1 << self.k)
         return Fraction(2) ** (_floor_log2(a) - LARGE_M)
 
+    # ---- arithmetic --------------------------------------------------------------------
+    # Exact-then-round: the operands are decoded to Fractions, the operation is performed
+    # exactly, and the result is rounded once through `encode` (round-half-even). Every op is
+    # therefore correctly rounded, and |result - exact| <= 0.5 ulp of the result. `dot` and
+    # `sum` round once at the end, so their error does not grow with the length of the sum.
+    def _split(self, code: int):
+        """(kind, sign, value) for a 32-bit code; kind is 'nan', 'inf' or 'num'."""
+        code &= 0xFFFFFFFF
+        sign = code >> 31
+        value = self.decode(code)
+        if value == "nan":
+            return "nan", sign, None
+        if value in ("inf", "-inf"):
+            return "inf", sign, None
+        return "num", sign, value
+
+    def _nan(self) -> int:
+        return NAN_CODE
+
+    def _inf(self, sign: int) -> int:
+        return self._inf_code(bool(sign))
+
+    def _zero(self, sign: int) -> int:
+        return (sign << 31) & 0xFFFFFFFF
+
+    def _round_or_inf(self, value: Fraction, sign: int) -> int:
+        if value == 0:
+            return self._zero(sign)
+        try:
+            return self.encode(value)
+        except EncodeError:
+            return self._inf(1 if value < 0 else 0)
+
+    def neg(self, code: int) -> int:
+        return (code ^ 0x80000000) & 0xFFFFFFFF
+
+    def add(self, a: int, b: int) -> int:
+        ka, sa, va = self._split(a)
+        kb, sb, vb = self._split(b)
+        if ka == "nan" or kb == "nan":
+            return self._nan()
+        if ka == "inf" and kb == "inf":
+            return self._nan() if sa != sb else self._inf(sa)
+        if ka == "inf":
+            return self._inf(sa)
+        if kb == "inf":
+            return self._inf(sb)
+        total = va + vb
+        # (+0) + (-0) = +0 in round-to-nearest; only (-0) + (-0) keeps the sign
+        return self._round_or_inf(total, sa & sb if total == 0 else 0)
+
+    def sub(self, a: int, b: int) -> int:
+        return self.add(a, self.neg(b))
+
+    def mul(self, a: int, b: int) -> int:
+        ka, sa, va = self._split(a)
+        kb, sb, vb = self._split(b)
+        sign = sa ^ sb
+        if ka == "nan" or kb == "nan":
+            return self._nan()
+        if ka == "inf" or kb == "inf":
+            other = vb if ka == "inf" else va
+            if other == 0:
+                return self._nan()
+            return self._inf(sign)
+        return self._round_or_inf(va * vb, sign)
+
+    def div(self, a: int, b: int) -> int:
+        ka, sa, va = self._split(a)
+        kb, sb, vb = self._split(b)
+        sign = sa ^ sb
+        if ka == "nan" or kb == "nan":
+            return self._nan()
+        if ka == "inf" and kb == "inf":
+            return self._nan()
+        if ka == "inf":
+            return self._inf(sign)
+        if kb == "inf":
+            return self._zero(sign)
+        if vb == 0:
+            return self._nan() if va == 0 else self._inf(sign)
+        return self._round_or_inf(Fraction(va, vb), sign)
+
+    def sum(self, codes) -> int:
+        """Exact sum, one rounding at the end."""
+        total = Fraction(0)
+        inf_sign = None
+        for code in codes:
+            kind, sign, value = self._split(code)
+            if kind == "nan":
+                return self._nan()
+            if kind == "inf":
+                if inf_sign is None:
+                    inf_sign = sign
+                elif inf_sign != sign:
+                    return self._nan()
+                continue
+            total += value
+        if inf_sign is not None:
+            return self._inf(inf_sign)
+        return self._round_or_inf(total, 0)
+
+    def dot(self, xs, ys) -> int:
+        """Exact dot product, one rounding at the end: the error does not grow with n."""
+        total = Fraction(0)
+        inf_sign = None
+        for a, b in zip(xs, ys):
+            ka, sa, va = self._split(a)
+            kb, sb, vb = self._split(b)
+            sign = sa ^ sb
+            if ka == "nan" or kb == "nan":
+                return self._nan()
+            if ka == "inf" or kb == "inf":
+                other = vb if ka == "inf" else va
+                if other == 0:
+                    return self._nan()
+                if inf_sign is None:
+                    inf_sign = sign
+                elif inf_sign != sign:
+                    return self._nan()
+                continue
+            total += va * vb
+        if inf_sign is not None:
+            return self._inf(inf_sign)
+        return self._round_or_inf(total, 0)
+
+    def dot_naive(self, xs, ys) -> int:
+        """Per-step rounding, for measuring what exact accumulation buys."""
+        acc = self._zero(0)
+        for a, b in zip(xs, ys):
+            acc = self.add(acc, self.mul(a, b))
+        return acc
+
     def capabilities(self) -> dict:
         d = super().capabilities()
-        d.update({"dyadic": True, "arithmetic": False, "zone": [1, 1 << self.m],
+        d.update({"dyadic": True, "arithmetic": True, "zone": [1, 1 << self.m],
                   "significand_bits": LARGE_M, "zone_absolute_error": 2.0 ** -(self.k + 1),
                   "code_order_is_value_order": True})
         return d

@@ -13,6 +13,12 @@ libbzt.so: bzt.c bzt_fast.c zfamily.c bzt.h bzt_fast.h
 selftest: selftest_fast.c bzt.c bzt_fast.c zfamily.c
 	$(CC) $(CFLAGS) -o $@ selftest_fast.c bzt.c bzt_fast.c zfamily.c $(LDLIBS)
 
+exhaustive_z: exhaustive_z.c bzt.c bzt_fast.c zfamily.c bzt.h
+	$(CC) $(CFLAGS) -o $@ exhaustive_z.c bzt.c bzt_fast.c zfamily.c $(LDLIBS)
+
+bench_z: bench_z.c bzt.c bzt_fast.c zfamily.c bzt.h
+	$(CC) $(CFLAGS) -o $@ bench_z.c bzt.c bzt_fast.c zfamily.c $(LDLIBS)
+
 profile_encode: profile_encode.c bzt.c bzt_fast.c bzt.h bzt_fast.h
 	$(CC) $(CFLAGS) -o $@ profile_encode.c bzt.c bzt_fast.c $(LDLIBS)
 
@@ -27,16 +33,16 @@ check: selftest
 # name so the ordinary library stays optimised, then runs the fuzz driver over random codes.
 ASAN ?= -fsanitize=address,undefined -fno-omit-frame-pointer -g
 
-libbzt_asan.so: bzt.c bzt_fast.c bzt.h bzt_fast.h
-	$(CC) -O1 $(ASAN) -fPIC -shared -o $@ bzt.c bzt_fast.c $(LDLIBS)
+libbzt_asan.so: bzt.c bzt_fast.c zfamily.c bzt.h bzt_fast.h
+	$(CC) -O1 $(ASAN) -fPIC -shared -o $@ bzt.c bzt_fast.c zfamily.c $(LDLIBS)
 
-fuzz_asan: fuzz_decode.c bzt.c bzt_fast.c
-	$(CC) -O1 $(ASAN) -o $@ fuzz_decode.c bzt.c bzt_fast.c $(LDLIBS)
+fuzz_asan: fuzz_decode.c bzt.c bzt_fast.c zfamily.c
+	$(CC) -O1 $(ASAN) -o $@ fuzz_decode.c bzt.c bzt_fast.c zfamily.c $(LDLIBS)
 
 sanitize: libbzt_asan.so fuzz_asan
 	./fuzz_asan 200000
 
 clean:
-	rm -f libbzt.so selftest libbzt_asan.so fuzz_asan profile_encode
+	rm -f libbzt.so selftest libbzt_asan.so fuzz_asan profile_encode bench_z exhaustive_z
 
 .PHONY: all check sanitize profile clean
