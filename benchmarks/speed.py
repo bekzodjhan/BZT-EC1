@@ -85,6 +85,7 @@ def run(out: Path) -> list[dict]:
             "decode_iqr": protocol.ns_per_op(decode, len(codes))["iqr"],
             "exact_add_ns": protocol.ns_per_op(exact, len(codes))["median"],
             "dot_ns": protocol.ns_per_op(dot, len(dot_codes))["median"],
+            "repeats": encode["n"],
             "note": "",
         })
     a21h = get("a21h14")
