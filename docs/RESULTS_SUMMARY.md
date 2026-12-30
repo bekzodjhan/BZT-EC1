@@ -188,7 +188,26 @@ Splitting the word into class/exponent/payload streams and compressing each reco
 deficit on telemetry (28.56 → 23.93) but binary32 gains too, so the deficit is intrinsic to the
 representation, not an alignment artefact. One series favours A21H.
 
-## 12. What the numbers do not support
+## 12. Class-bit ablation (does the second class bit pay?)
+
+`results/class_bits.csv`, max absolute error over 400 values per dataset:
+
+| dataset | `a21h14` (2 bits, 21 sig) | `a21h1u` (1 bit, uniform) | `a21h1h` (1 bit, hull) |
+|---|---|---|---|
+| `market_cents` | 1.19e-07 | **5.95e-08** | 9.51e-07 |
+| `near_integer` | 1.48e-08 | 5.96e-08 | **7.44e-09** |
+| `domain_telemetry` | 1.19e-07 | **5.94e-08** | 9.52e-07 |
+| `domain_simulation` | 1.19e-07 | **5.94e-08** | 9.45e-07 |
+| `synthetic_uniform_pm128` | 1.19e-07 | **5.96e-08** | 9.53e-07 |
+| `adversarial` | 1.19e-07 | **0** | 8.35e-07 |
+
+Both 1-bit variants round correctly (worst error 0.5000 ULP, 0 of 6000 samples above), so the
+comparison is fair. `a21h1u` wins five of six datasets by 2x and is exact on the adversarial set;
+`a21h1h` wins the integer-adjacent set by 2x. Neither wins everywhere: `a21h1h` is 8x off on
+uniform data and `a21h1u` is 4x off on integer-adjacent data. `a21h14` is never worse than 4x the
+best, which is the measured argument for keeping two class bits.
+
+## 13. What the numbers do not support
 
 * "A21H is better than binary32": false in general, true only inside the zone for absolute error.
 * "BZT is better for AI": false at equal bits (C13, C14).

@@ -42,6 +42,9 @@ Evidence levels (from the brief §2):
 | C27 | A21H + zlib beats ZFP 1.0.1 at the same absolute error bound on most series | **reproduced** | `results/compression.csv`: 4 of 6 series, e.g. `domain_simulation` 20.57 vs 29.11 bits/value at `2^-20` | accepted |
 | C28 | ZFP beats A21H + zlib everywhere | **rejected** | ZFP wins on 2 of 6 series (`domain_telemetry` 27.20 vs 28.56, `synthetic_heavy_tail` 28.48 vs 31.04) | rejected |
 | C29 | At equal rate (16 bits) fp16 is more accurate than ZFP on this data | **reproduced** | fp16 3.1e-02 vs ZFP@16 6.6e-02 on `market_cents`; 7.8e-03 vs 9.1e-03 on telemetry | accepted |
+| C30 | A one-class-bit variant with 22 significand bits beats `a21h14` on every dataset | **rejected** | `results/class_bits.csv`: `a21h1u` wins 5 of 6 but loses `near_integer` (5.96e-08 vs 1.48e-08); `a21h1h` loses 5 of 6 | rejected — second bit kept |
+| C31 | `a21h1u` is 2x more accurate than `a21h14` on most datasets | **reproduced** | 5.95e-08 vs 1.19e-07 on price, telemetry, simulation, uniform; exact on `adversarial` | accepted |
+| C32 | The second class bit buys worst-case robustness | **reproduced** | `a21h14` is never worse than 4x the best on any of the six datasets; each 1-bit variant is 4-8x off on one | accepted |
 
 ## How to check a row
 

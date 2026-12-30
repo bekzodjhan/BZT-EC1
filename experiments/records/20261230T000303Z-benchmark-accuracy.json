@@ -1,8 +1,8 @@
 {
-  "experiment_id": "20261229T234643Z-benchmark-accuracy",
-  "timestamp_utc": "2026-12-29T23:46:43+00:00",
+  "experiment_id": "20261230T000303Z-benchmark-accuracy",
+  "timestamp_utc": "2026-12-30T00:03:03+00:00",
   "agent": "openhands",
-  "git_commit": "95c9c05c147d13a5d3706435e086d76fa1fc4bd9",
+  "git_commit": "f9cb217b85a378fce73fe80f70d3cdacce034cbc",
   "dirty_tree": false,
   "dirty_paths": [],
   "hypothesis": "A21H has lower absolute error than binary32 inside [1,128) and higher relative error outside it.",

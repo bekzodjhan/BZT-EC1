@@ -56,6 +56,7 @@ JSON-serialisable.
 | `q1616` | fixed point, overflow raises | baseline |
 | `posit32` | posit es = 2 | baseline |
 | `a21h_n5..n9` | zone-width ablation of the same engine (`F = 29 - N`) | EXPERIMENTAL |
+| `a21h1h`, `a21h1u` | one-class-bit ablation: 22-bit significand, hull or uniform ring | EXPERIMENTAL |
 
 Two verifications of the code space exist: the exhaustive C sweep over all 2^32 codes for six
 formats (`bzt-ec1 exhaustive`, `results/exhaustive.csv`, `value_lost = 0`) and the 200,000-code

@@ -16,7 +16,7 @@ python_impl: CPython
 gcc: gcc (Debian 14.2.0-19) 14.2.0
 timer: time.perf_counter
 repeats: 5
-peak_ram_kb: 993
+peak_ram_kb: 992
 ```
 
 ## Accuracy (exact rational reference, no float in the loop)
@@ -142,11 +142,11 @@ peak_ram_kb: 993
 
 | format | path | encode ns | IQR | decode ns | IQR | exact add ns | dot ns | note |
 |---|---|---|---|---|---|---|---|---|
-| p24 | python | 7.31e+03 | 144 | 3.6e+03 | 11.1 | 5.89e+03 | 9.2e+03 |  |
-| a21h14 | python | 1.44e+05 | 1.33e+03 | 4.1e+03 | 63.8 | 7.29e+03 | 1.28e+04 |  |
-| q1616 | python | 1.67e+03 | 67 | 600 | 29.5 | 2.46e+03 | 3.09e+03 |  |
-| posit32 | python | 1.23e+04 | 78.3 | 7.35e+03 | 100 | 9.11e+03 | 1.7e+04 |  |
-| a21h14 | native | 667 | 50.2 | 666 | 22.9 | nan | nan |  |
+| p24 | python | 8.72e+03 | 721 | 3.89e+03 | 233 | 5.57e+03 | 9.45e+03 |  |
+| a21h14 | python | 1.5e+05 | 549 | 4.38e+03 | 95.7 | 7.46e+03 | 1.31e+04 |  |
+| q1616 | python | 1.68e+03 | 33.6 | 613 | 75.9 | 2.36e+03 | 3.18e+03 |  |
+| posit32 | python | 1.3e+04 | 102 | 9.84e+03 | 1.08e+03 | 9.82e+03 | 1.76e+04 |  |
+| a21h14 | native | 650 | 57.3 | 649 | 19.5 | nan | nan |  |
 
 ## A21H against ML quantizers (quantizers are fitted per dataset; A21H is not)
 
@@ -246,36 +246,36 @@ peak_ram_kb: 993
 
 | dataset | method | max rel | encode ns |
 |---|---|---|---|
-| synthetic_uniform_pm1 | p24 | 5.48e-08 | 7.31e+03 |
-| synthetic_uniform_pm1 | a21h14 | 2e-07 | 667 |
-| synthetic_uniform_pm1 | posit32 | 8.13e-09 | 1.23e+04 |
-| synthetic_uniform_pm128 | p24 | 5.56e-08 | 7.31e+03 |
-| synthetic_uniform_pm128 | a21h14 | 1.25e-07 | 667 |
-| synthetic_uniform_pm128 | posit32 | 6.72e-09 | 1.23e+04 |
-| synthetic_normal | p24 | 5.64e-08 | 7.31e+03 |
-| synthetic_normal | a21h14 | 2.05e-07 | 667 |
-| synthetic_normal | posit32 | 6.98e-09 | 1.23e+04 |
-| synthetic_log_normal | p24 | 5.54e-08 | 7.31e+03 |
-| synthetic_log_normal | a21h14 | 2.22e-07 | 667 |
-| synthetic_log_normal | posit32 | 3.41e-09 | 1.23e+04 |
-| synthetic_heavy_tail | p24 | 5.81e-08 | 7.31e+03 |
-| synthetic_heavy_tail | a21h14 | 1.14e-07 | 667 |
-| synthetic_heavy_tail | posit32 | 5.67e-09 | 1.23e+04 |
-| near_integer | a21h14 | 1.22e-08 | 667 |
-| near_integer | posit32 | 7.3e-09 | 1.23e+04 |
-| market_cents | a21h14 | 3.77e-08 | 667 |
-| market_cents | posit32 | 6.92e-09 | 1.23e+04 |
-| loguniform | p24 | 5.74e-08 | 7.31e+03 |
-| loguniform | a21h14 | 2.13e-07 | 667 |
-| domain_telemetry | a21h14 | 5.81e-09 | 667 |
-| domain_simulation | p24 | 5.5e-08 | 7.31e+03 |
-| domain_simulation | a21h14 | 1.16e-07 | 667 |
-| domain_simulation | posit32 | 3.54e-08 | 1.23e+04 |
-| domain_activations | p24 | 5.33e-08 | 7.31e+03 |
-| domain_activations | a21h14 | 2.25e-07 | 667 |
-| domain_activations | posit32 | 9.44e-09 | 1.23e+04 |
-| boundary | p24 | 0.401 | 7.31e+03 |
-| boundary | a21h14 | 1 | 667 |
-| adversarial | p24 | 5.53e-08 | 7.31e+03 |
-| adversarial | a21h14 | 9.48e-08 | 667 |
-| adversarial | posit32 | 7.39e-09 | 1.23e+04 |
+| synthetic_uniform_pm1 | p24 | 5.48e-08 | 8.72e+03 |
+| synthetic_uniform_pm1 | a21h14 | 2e-07 | 650 |
+| synthetic_uniform_pm1 | posit32 | 8.13e-09 | 1.3e+04 |
+| synthetic_uniform_pm128 | p24 | 5.56e-08 | 8.72e+03 |
+| synthetic_uniform_pm128 | a21h14 | 1.25e-07 | 650 |
+| synthetic_uniform_pm128 | posit32 | 6.72e-09 | 1.3e+04 |
+| synthetic_normal | p24 | 5.64e-08 | 8.72e+03 |
+| synthetic_normal | a21h14 | 2.05e-07 | 650 |
+| synthetic_normal | posit32 | 6.98e-09 | 1.3e+04 |
+| synthetic_log_normal | p24 | 5.54e-08 | 8.72e+03 |
+| synthetic_log_normal | a21h14 | 2.22e-07 | 650 |
+| synthetic_log_normal | posit32 | 3.41e-09 | 1.3e+04 |
+| synthetic_heavy_tail | p24 | 5.81e-08 | 8.72e+03 |
+| synthetic_heavy_tail | a21h14 | 1.14e-07 | 650 |
+| synthetic_heavy_tail | posit32 | 5.67e-09 | 1.3e+04 |
+| near_integer | a21h14 | 1.22e-08 | 650 |
+| near_integer | posit32 | 7.3e-09 | 1.3e+04 |
+| market_cents | a21h14 | 3.77e-08 | 650 |
+| market_cents | posit32 | 6.92e-09 | 1.3e+04 |
+| loguniform | p24 | 5.74e-08 | 8.72e+03 |
+| loguniform | a21h14 | 2.13e-07 | 650 |
+| domain_telemetry | a21h14 | 5.81e-09 | 650 |
+| domain_simulation | p24 | 5.5e-08 | 8.72e+03 |
+| domain_simulation | a21h14 | 1.16e-07 | 650 |
+| domain_simulation | posit32 | 3.54e-08 | 1.3e+04 |
+| domain_activations | p24 | 5.33e-08 | 8.72e+03 |
+| domain_activations | a21h14 | 2.25e-07 | 650 |
+| domain_activations | posit32 | 9.44e-09 | 1.3e+04 |
+| boundary | p24 | 0.401 | 8.72e+03 |
+| boundary | a21h14 | 1 | 650 |
+| adversarial | p24 | 5.53e-08 | 8.72e+03 |
+| adversarial | a21h14 | 9.48e-08 | 650 |
+| adversarial | posit32 | 7.39e-09 | 1.3e+04 |

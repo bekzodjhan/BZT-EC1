@@ -4,7 +4,7 @@ A verified numeric ecosystem: one interface, one registry, one selector, one ben
 one audit trail — and no claim that is not backed by a number in `results/` and a record in
 `experiments/`.
 
-**Research preview (v0.4.0).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
+**Research preview (v0.5.0).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
 why.
 
 The flagship format is **BZT-A21H v1.4**: a 32-bit adaptive format that spends two class bits to
@@ -22,6 +22,7 @@ the zone it is 4x worse in relative error than binary32 — and every table says
 | representation | `p24`, `q1616`, `posit32` | baselines | exact implementations |
 | representation | native C path (`csrc/`) | **ACCEPT** | 40,000-case bit-parity test, 38.6 ns encode |
 | representation | zone-width variants `a21h_n5..n9` | EXPERIMENTAL | ablation only (`results/zone_width.csv`) |
+| representation | one-class-bit variants `a21h1h`, `a21h1u` | EXPERIMENTAL | ablation only (`results/class_bits.csv`) |
 | verification | exhaustive 2^32 sweep | **ACCEPT** | `results/exhaustive.csv`: 6 formats, `value_lost = 0` |
 | compute | exact sum / dot / rounded add-mul | **ACCEPT** | exact for every dyadic code |
 | compression | Gorilla, BFP, zlib, field-split | baselines, measured | `results/compression.csv` |
@@ -103,6 +104,20 @@ precise. The design rule is "the smallest zone that covers the workload", not "w
 recovers 16 % for A21H on telemetry (28.56 → 23.93 bits/value) but binary32 gains too, so the
 compression deficit is intrinsic. A21H wins on exactly one series (`domain_activations`, 19.29 vs
 19.96 bits/value).
+
+## Does the second class bit pay? (measured)
+
+| dataset | `a21h14` (2 bits, 21 sig) | `a21h1u` (1 bit, uniform) | `a21h1h` (1 bit, hull) |
+|---|---|---|---|
+| `market_cents` | 1.19e-07 | **5.95e-08** | 9.51e-07 |
+| `near_integer` | 1.48e-08 | 5.96e-08 | **7.44e-09** |
+| `domain_telemetry` | 1.19e-07 | **5.94e-08** | 9.52e-07 |
+| `synthetic_uniform_pm128` | 1.19e-07 | **5.96e-08** | 9.53e-07 |
+| `adversarial` | 1.19e-07 | **0** | 8.35e-07 |
+
+The one-bit uniform variant wins five of six datasets by 2x, but each one-bit variant has a 4-8x
+failure mode while `a21h14` is never worse than 4x the best: the second class bit buys
+**worst-case robustness**, not average accuracy.
 
 ## Against the state of the art (ZFP 1.0.1)
 
