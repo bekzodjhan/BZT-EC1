@@ -169,3 +169,18 @@ Two things this protocol already corrected:
 2. **The earlier `bench_v14` row for `a21h14,encode` (38.9 -> 38.6 ns) looked like a 1% gain while
    the profiler said 9%.** With IQRs of ~0.7 ns both readings are within noise of each other on
    that row; the profiler rows isolate the input region and are the ones quoted.
+
+## 9. Native numbers for the Z family
+
+`benchmarks/speed.py` adds a `native` row per format, but that row measures the **ctypes bridge**:
+~700 ns of call overhead per operation, against ~34 ns of actual arithmetic. It cannot rank the
+native encoders, and a 20x difference in arithmetic would be invisible there.
+
+The arithmetic itself is measured in C by `csrc/bench_z.c`:
+
+```bash
+make -C csrc bench_z && ./csrc/bench_z    # writes results/native_z.csv
+```
+
+2,000,000 values over `10^[-40,40)`, five repetitions, median. Report both numbers, and say which
+one a claim refers to.

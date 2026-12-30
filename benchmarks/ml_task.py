@@ -21,7 +21,7 @@ from pathlib import Path
 import modules  # noqa: F401
 from core import get
 
-FORMATS = ("p24", "a21h14", "a21h1u", "fp16", "bf16")
+FORMATS = ("p24", "a21h14", "a21h1u", "z4", "z64", "z128", "fp16", "bf16")
 SEEDS = (1, 2, 3, 4, 5)
 EPOCHS = 60
 LR = 0.15

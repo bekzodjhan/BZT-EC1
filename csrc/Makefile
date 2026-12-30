@@ -7,11 +7,11 @@ LDLIBS ?= -lm
 
 all: libbzt.so selftest
 
-libbzt.so: bzt.c bzt_fast.c bzt.h bzt_fast.h
-	$(CC) $(CFLAGS) -shared -o $@ bzt.c bzt_fast.c $(LDLIBS)
+libbzt.so: bzt.c bzt_fast.c zfamily.c bzt.h bzt_fast.h
+	$(CC) $(CFLAGS) -shared -o $@ bzt.c bzt_fast.c zfamily.c $(LDLIBS)
 
-selftest: selftest_fast.c bzt.c bzt_fast.c
-	$(CC) $(CFLAGS) -o $@ selftest_fast.c bzt.c bzt_fast.c $(LDLIBS)
+selftest: selftest_fast.c bzt.c bzt_fast.c zfamily.c
+	$(CC) $(CFLAGS) -o $@ selftest_fast.c bzt.c bzt_fast.c zfamily.c $(LDLIBS)
 
 profile_encode: profile_encode.c bzt.c bzt_fast.c bzt.h bzt_fast.h
 	$(CC) $(CFLAGS) -o $@ profile_encode.c bzt.c bzt_fast.c $(LDLIBS)

@@ -3,6 +3,64 @@
 All notable changes. Versions follow the format `semantic_version` in `spec/a21h14.json` for the
 format and an ordinary package version for the code.
 
+## 0.15.0 - 2026-12-31
+
+The Z family gets a C implementation, an ML verdict, and a correction to one 0.14.0 claim.
+
+### C implementation, bit for bit (`csrc/zfamily.c`)
+
+`z_encode` / `z_decode` / `z_is_canonical` for all four members, on exact double arithmetic: every
+scaling is a power of two and the `v - 1` subtraction is exact by Sterbenz, so the C path is not
+"close to" the Python path — it is the same encoder. `tests/test_c_zfamily.py`: 6,000 values and
+6,000 codes per member, encode, decode, canonicity, specials, roundtrip — **17 tests, 0
+mismatches**.
+
+This closes part of AUD-005: the C side now covers `a21h14` and all four Z layouts.
+
+### Correction: the 15x encoder win is a Python win, not an algorithmic one
+
+0.14.0 said `z128` "delivers A21H's zone accuracy with a 15x faster encoder". Measured inside C
+(`csrc/bench_z.c`, 2M values, median of 5, `results/native_z.csv`):
+
+| format | encode ns | decode ns |
+|---|---|---|
+| `a21h14` | 31.5 | 16.1 |
+| `z4` / `z16` / `z64` / `z128` | 33.5 | 13.9 |
+
+So in C the encode cost is **equal** (33.5 vs 31.5 ns, Z is 6% slower) and decode is 14% faster.
+The 15x gap is real only for the Python reference implementation (6.5 µs vs 98.9 µs), where A21H's
+candidate search costs far more than one `floor(log2)` plus one rounding. Both statements are now
+in the ledger; the README column is labelled "encode, Python".
+
+### Theorem 4: why z128 has no near-integer ring
+
+`proofs/limits.md` §4. In a format whose code order is the value order, every interval `[n, n+1)`
+owns a contiguous block of codes, so refining near an integer multiplies *that block*. Refining by
+16x over a band of `2^-4` doubles the block, which halves the zone width. A21H affords both grids
+only because it puts the hull in a second class over the same range — and that is exactly what
+breaks its code order (AUD-008). Pinned by `tests/test_limits.py`:
+`127 * 2^22 = 532,676,608` used of `2^29`, spare `4,194,304` (`2^15` per interval, 0.8%), and
+doubling the resolution needs `128 * 2^22 = 2^29` — one whole payload.
+
+### ML verdict: no measurable effect, and the control proves the harness could see one
+
+`results/ml_task_summary.csv`, 5 seeds, weights rounded through the format after every SGD step:
+
+| format | test loss | accuracy | max weight deviation |
+|---|---|---|---|
+| float64 | 0.23818 | 0.917 | — |
+| `p24` | 0.23818 | 0.917 | 4.9e-07 |
+| `a21h14` | 0.23818 | 0.917 | 1.5e-06 |
+| `z4` / `z64` / `z128` | 0.23818 | 0.917 | 1.4e-06 … 1.7e-06 |
+| fp16 | 0.23819 | 0.917 | 1.5e-02 |
+| bf16 | 0.24117 | 0.917 | 1.3e-01 |
+
+The Z family is ML-neutral on this task, like A21H, and bf16's +1.3% loss confirms the harness has
+power. **None of these formats is an ML speed or accuracy win; the 32-bit ones are simply not the
+bottleneck.** That is the honest answer to the brief's §9 for this task size.
+
+Tests: 357 passed, 1 skipped.
+
 ## 0.14.0 - 2026-12-31
 
 "Beat posit32 and binary32 everywhere" — answered with counting, then with four new formats.
