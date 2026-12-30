@@ -42,3 +42,16 @@ python3 -m core.cli experiment verify      # records complete and from a clean t
 - Benchmarks must state the machine (`results/environment.txt`) and the repeat count.
 - Do not claim a baseline you could not run. SZ3/MGARD/SPERR are absent with a recorded reason.
 - Archive, don't delete: superseded generations stay under `archive/`.
+
+## P1 audit state (v0.9.1)
+
+- The encoder is checked by `modules/numeric/independent_encode.py` (bisection on the exact
+  decode, spec-only). Keep it independent: no seed, no ring window, no shared constants — that is
+  how F-S5 (layout-hardcoded infinity) and F-S6 (tie-break) were found.
+- `canon_inf` is a function of the layout (`inf_code(layout)`); never hardcode `0x7F800000`-style
+  constants in an encoder or in `csrc/`.
+- The ±2 window is measured (`benchmarks/ring_window.py`, 23.6M Voronoi interiors), not proved.
+  `tests/test_ring_window.py` must pass `out=` so it cannot overwrite the published scan.
+- `benchmarks/zone_split.py` prices the A22/A23 trade-off (zone width vs ring resolution).
+- `tests/test_p24_ieee.py` pins P24 to `struct.pack("<f")`: 40k cases, 0 mismatches.
+- Numbers live in `results/*.csv`; every claim in `docs/` names its CSV and status.
