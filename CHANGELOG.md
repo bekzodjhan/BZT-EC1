@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.0 - 2026-12-29
+
+The paper draft and the 3-D field case.
+
+### Added
+
+- **`docs/PAPER.md`**: a full draft built only from numbers in this repository — abstract,
+  format, decode/encode, error-bound propositions, method, all four ablations, ZFP comparison,
+  speed, exhaustive verification, ML proxy, **negative results section**, threats to validity,
+  related work and a reproduction appendix. No claim appears there that is not in the ledger.
+- **`benchmarks/fields.py`** + `results/fields.csv`: three `48^3` fields (110,592 values) at the
+  same `2^-20` bound. A21H + field-split needs **11.43 / 15.38 / 20.88** bits/value versus ZFP's
+  **24.20 / 24.25 / 30.70**, and is 4x more accurate. This closes the "only 1-D arrays" objection.
+- 4 new tests (177 total); `benchmark --suite fields` in the CLI.
+
 ## 0.5.0 - 2026-12-29
 
 The last design question in the brief is answered: does the second class bit pay for itself?
