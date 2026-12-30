@@ -14,3 +14,6 @@ csrc/build/
 csrc/libbzt_asan.so
 nohup.out
 csrc/profile_encode
+
+# built by tests/test_independent_decoder.py
+tools/refdec/refdec
