@@ -17,6 +17,26 @@ keep the integer part of a value exact inside `[1,128)`. Inside that zone its ab
 bound where binary32 violates 197 of 400 values, and its native encoder runs in 38.6 ns. Outside
 the zone it is 4x worse in relative error than binary32 — and every table says so.
 
+## The family, and why there is more than one format
+
+`proofs/limits.md` proves that no 32-bit format can be best on every axis: binary32's own
+relative accuracy already uses 99.2% of the code space, so improving the zone by even one bit
+costs a bit of relative accuracy (8,388,608 codes short, computed in `tests/test_limits.py`).
+This repository therefore ships a family and a selector:
+
+| member | best at | worst absolute error in `[1,4)` | relative outside | encode (Python) |
+|---|---|---|---|---|
+| `p24` (binary32) | relative accuracy over the full range | 1.18e-07 | **5.95e-08** | 7.4 µs |
+| `a21h14` (A21H) | seven-binade zone, near-integer refinement | 1.18e-07 | 2.38e-07 | 98.9 µs |
+| **`z4`** | **absolute accuracy in `[1,4)`** | **3.70e-09** | 2.0e-07 | 8.2 µs |
+| `z16` | `[1,16)` | 1.49e-08 | 1.2e-07 | 8.2 µs |
+| `z64` | `[1,64)` — halves the error on telemetry data | 5.96e-08 | 1.2e-07 | 8.2 µs |
+| `z128` | A21H's zone with a 15x faster encoder | 1.19e-07 | 1.2e-07 | **6.5 µs** |
+| `posit32` | tapered relative accuracy near 1 | 7.39e-09 | 1.06e-04 near its range edge | 12.4 µs |
+| `q1616` | integer hardware | 7.57e-06 | — | 1.6 µs |
+
+`python3 tools/design_space.py` reproduces the table and prints the non-dominated set.
+
 ## Status
 
 | engine | item | status | evidence |

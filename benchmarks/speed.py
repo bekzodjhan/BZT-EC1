@@ -14,7 +14,7 @@ from benchmarks import datasets, protocol
 from core import BztError, get
 from modules.compute import ExactSum
 
-FORMATS = ("p24", "a21h14", "q1616", "posit32")
+FORMATS = ("p24", "a21h14", "z4", "z128", "q1616", "posit32")
 N_VALUES = 300
 N_DOT = 2000
 

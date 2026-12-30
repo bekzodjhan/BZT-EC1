@@ -344,8 +344,12 @@ not need.
 * **No prior-art review.** The resemblance to tapered precision [2], block floating point and
   "integer + fraction" encodings is acknowledged; a novelty claim would need a literature review,
   which has not been done.
-* **ULP and monotonicity claims are per class.** Code order is not value order across classes;
-  `sort_key` is the value order and is tested separately.
+* **ULP and monotonicity claims are per class.** Code order is not value order across classes,
+  because the classes cover overlapping value ranges. The signed sort key is a bijection of the
+  code, so it inherits that: it is the value order *within* a class, and a comparison across
+  classes has to be class-aware or decode first (`tests/test_order_claim.py` pins two canonical
+  counterexamples). Z29 in this release is the first format here whose whole code space is
+  monotone in value.
 
 ## 8. Related work
 

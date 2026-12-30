@@ -7,7 +7,7 @@ python_impl: CPython
 gcc: gcc (Debian 14.2.0-19) 14.2.0
 timer: time.perf_counter
 repeats: 30
-commit: 579db39
-dirty_paths: benchmarks/report.py;results/accuracy.csv
-spec_sha256_16: fdbb7af4bc29c310
-peak_ram_kb: 1013
+commit: 4c8f862
+dirty_paths: CHANGELOG.md;README.md;benchmarks/accuracy.py;benchmarks/quant.py;benchmarks/speed.py;benchmarks/zone_split.py;docs/CLAIMS_LEDGER.md;docs/FORMAT_SPEC.md;docs/MASTER_PLAN_GAP.md;docs/PAPER.md;generated/a21h14_layout.h;generated/a21h14_layout.py;modules/numeric/__init__.py;reports/audit/ISSUE_REGISTER.md;results/REPORT.md;results/accuracy.csv;results/environment.txt;results/pareto.csv;results/quant.csv;results/speed.csv;spec/a21h14.json;spec/golden_vectors.csv;modules/numeric/zfamily.py;proofs/limits.md;results/design_space.csv;tests/test_limits.py;tests/test_order_claim.py;tests/test_zfamily.py;tools/design_space.py
+spec_sha256_16: 79de456986e064d9
+peak_ram_kb: 1057
