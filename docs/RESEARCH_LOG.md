@@ -47,3 +47,55 @@ one API, one registry, one test suite, one benchmark protocol.
    field, `a21h14_n9` measured on the same tables (P7).
 3. Decide F-EC1-01 for the next format version (drop `n = 0` ring codes?).
 4. Add fp16 / bfloat16 / tf32 baselines before making any ML statement.
+
+---
+
+## 2026-12-29 — v0.3.0 .. v0.7.0 (C implementation, four ablations, paper)
+
+**Goal** Close the four questions the ledger had left open, then write the paper from the numbers.
+
+**Order of work**
+
+1. **v0.3.0** Ported `csrc/exhaustive.c` into the repo: `bzt-ec1 exhaustive` shards all `2^32` codes
+   for six formats. `value_lost = 0` everywhere (F-EC1-04 closed). Then the zone-width ablation
+   (`a21h_n5..n9`) and the field-split codec.
+2. **v0.4.0** Installed ZFP 1.0.1 (`zfpy`) and measured it against A21H at *equal error*, not equal
+   bits — the comparison the earlier text had been missing.
+3. **v0.5.0** One-class-bit variants (`a21h1h`, `a21h1u`) with 22-bit significands.
+4. **v0.6.0** Paper draft plus three `48^3` fields.
+5. **v0.7.0** A task-level ML experiment: train a tiny MLP with in-loop quantization, with a bf16
+   control to prove the harness has power.
+
+**Observed (design intuitions that the data rejected)**
+
+* **A wider zone is worse.** `N + F = 29`, so every zone bit costs a fraction bit; `N = 5` is 4.5x
+  more precise in-zone than `N = 9` but breaks the `2^-20` promise above 32.
+* **The second class bit is not obviously needed.** `a21h1u` beats `a21h14` on five of six datasets
+  by 2x. It is kept only because each one-bit variant has a 4-8x failure mode and `a21h14` has none —
+  a worst-case argument, not an average one.
+* **The compression deficit at equal raw bits is intrinsic.** Field-splitting recovers 16 % for A21H
+  on telemetry, but binary32 gains too.
+* **ZFP loses on 3-D fields at equal error.** 11.43 vs 24.20 bits/value on `smooth`, with 4x lower
+  error — the advantage is not a small-array artefact after all.
+* **The format does not change a small MLP's accuracy.** bf16 does, so the null result is real.
+
+**Bugs found by the new work**
+
+* BODY significand rounding in the one-bit variants (implicit leading bit not removed): `0.999999`
+  became `1.999998`. Only the 4000-value correct-rounding sweep saw it.
+* `ulp()` was variant-blind: a hull-only format reported the uniform grid's step, so 3183 of 4000
+  values looked like >0.5 ULP errors.
+* `benchmark --suite fields` was in `SUITES` but not wired; the field suite also required numpy,
+  which CI does not have — the generator is now pure Python.
+* The experiment recorder wrote `inconclusive` for the new suites until hypotheses and verdict rules
+  existed.
+
+**Numbers** 180 tests; seven experiment records (`bzt-ec1 experiment verify` → complete); six result
+tables plus `REPORT.md`.
+
+**Next**
+
+1. Write the paper (§ structure exists in `docs/PAPER.md`; prose and figures pending).
+2. Prior-art review (blocked: the search API quota is exhausted; no novelty claim until it exists).
+3. Exhaustive sweep for the one-bit formats — the C codec does not implement them yet.
+4. Transformer-level ML and cross-machine timing (both need resources this environment lacks).
