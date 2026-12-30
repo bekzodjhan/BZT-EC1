@@ -69,6 +69,26 @@ brute force against the reference (4 formats, 0 counterexamples), the C selftest
 Limit: the proof is human-checked, not machine-checked (no Lean/Coq), and step 1 assumes IEEE
 binary64 semantics.
 
+### P5. Encoding error bounds (proved)
+
+`proofs/error_bound.md` derives the bounds from `spec/a21h14.json` and from P4:
+
+| region | bound | attained at |
+|---|---|---|
+| `1 <= \|x\| < 128` | `e <= 2^-23`, and `e/\|x\| <= 2^-23` | `\|x\| = 1.5 + 2^-23` |
+| `2^-33 <= d < 2^-32` | `e <= 2^-49` | `d = 2^-33` |
+| `0 < d < 2^-33` | `e <= 2^-34 + 2^-50` | `d = 2^-34 + 2^-50` |
+| `[2^-126, 1) ∪ [128, 2^128)` | `e/\|x\| <= 2^-22` | approached as `\|x\| -> 2^k+` |
+| `[2^-148, 2^-126)` | `e <= 2^-148` | `\|x\| = 2^-148` |
+| `\|x\| < 2^-148` | `e = \|x\|` | — |
+| `\|x\| >= 2^128` | `+-inf`, no finite bound | — |
+
+`d = min(u, 1-u)` is the distance to the nearer integer. The third row is the uncomfortable one:
+below the deepest hull band the accuracy degrades to `2^-34` because the nearest code is the exact
+integer. The clamp and the `r = 0` convention together cost `2^15` against the `2^-50` that the
+deepest grid step alone would give. `tests/test_error_bound.py` checks every row and every
+sharpness witness.
+
 ## Measured but not proved
 
 ### M1. `sort_key` is exact value order
