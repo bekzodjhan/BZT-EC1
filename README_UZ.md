@@ -55,7 +55,7 @@ bzt-ec1 benchmark --suite all            # results/*.csv + eksperiment yozuvlari
 | `decode` butun kod fazosida aniqlangan | **isbotlangan** | `docs/PROOFS.md` P1, 2^32 kezish |
 | `dyadic(code)` qiymatni aniq tiklaydi | **isbotlangan** | `docs/PROOFS.md` P2 |
 | `ExactSum` aniq | **isbotlangan** | `docs/PROOFS.md` P3 |
-| ring panjarada eng yaqin kod urug‘dan ±1 ichida | **to‘liq kezib tekshirilgan, isbotlanmagan** | `proofs/nearest_code.md`, 8,4M Voronoi katagi, 0 buzilish |
+| ring panjarada eng yaqin kod urug‘dan ±1 ichida | **isbotlangan** (qo‘lda tekshirilgan isbot + 8,4M Voronoi katagi) | `proofs/nearest_code.md` §5, `tests/test_proof_cases.py` |
 | class chegaralarida kanonik kod tanlanadi | **tekshirilgan** | `benchmarks/tie_hunt.py`, 2 005 chok qiymati |
 | Float32 dan aniqroq (zonada) | **o‘lchangan** | `results/accuracy.csv` |
 | Posit32 dan tez/aniq | **o‘lchangan** | `results/speed.csv`, `results/accuracy.csv` |

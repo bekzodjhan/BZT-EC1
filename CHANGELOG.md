@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.9.6 - 2026-12-31
+
+The nearest-code lemma is now proved, not just verified (P0-F20 closed).
+
+### Proof
+
+`proofs/nearest_code.md` §5 is a complete case analysis for every binary64 input in the zone:
+
+1. **The seed arithmetic is exact.** `u = x - floor(x)` and `1 - u` are exact in binary64
+   (Sterbenz); `d·2^(g+2) ∈ [1, 2)` so subtracting `1` is exact (Sterbenz); scaling by `2^m2` is a
+   power of two. Hence `rint(t)` is the exact nearest index of the level — no rounding anywhere
+   before the comparison.
+2. **The seed's level is the level that contains `d`.** Level `g`'s band is exactly
+   `[2^-(g+2), 2^-(g+1))`, which is what `1021 - exponent(d)` selects; the two clamps only act
+   outside the grid's reach (`d >= 1/4`, `d < 2^-33`).
+3. **No level two or more steps away can win.** Its closest point is at least `2^-(g+1)` away,
+   i.e. `2^(m2+2)` times half a step of the seed's level (worst case `2^m2 = 65536` for the finer
+   side).
+4. **The adjacent levels meet exactly one step apart**, so the only rival points that can win are
+   the seed's code neighbours — which is the ±1 window, and the six candidates `bzt.c` searches.
+
+### Tests
+
+- `tests/test_proof_cases.py` — the algebra of steps 1-4 in exact `Fraction`s, for every level of
+  both A21H variants: the two inequalities, the two identities, and the exactness of the double
+  computation over 2,100 probes including every band edge and its `nextafter` neighbours.
+
+### Docs
+
+- `docs/PROOFS.md` P4: "verified" -> "proved", with the four steps and the residual limits named.
+- `docs/MASTER_PLAN_GAP.md`: P0-F20 moves from **partial** to **fixed**.
+- Claims ledger C56/C57.
+- `README_UZ.md`: the nearest-code row now reads *proved*.
+
+### Honest limit
+
+The proof is human-checked. No Lean/Coq formalisation exists, and step 1 borrows IEEE binary64
+semantics; on a platform with different rounding the seed must be recomputed in exact arithmetic.
+
 ## 0.9.5 - 2026-12-31
 
 The master plan (30 Dec 2026) arrives: a proof note, a measurement protocol, and a gap report.

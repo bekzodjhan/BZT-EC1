@@ -47,16 +47,27 @@ Overflow threshold: `2^128 - 2^103`, where round-to-nearest sends the value to i
 Measured: relative error ≤ `2^-23` on 600 values; every decoded code re-encodes to a value with
 the same or smaller error.
 
-### P4. Nearest-code lemma (structural part)
+### P4. Nearest-code lemma (proved)
 
-`proofs/nearest_code.md` states the ring grid's two structural lemmas — adjacent levels are
-adjacent codes (proved: `j_first(g) - j_last(g+1) = 1`), and the spacing halves at every level
-boundary (proved) — and the global statement that the nearest ring code lies within one code of
-the encoder's seed. The global statement is **verified exhaustively** over every Voronoi cell
-interior (8,388,608 codes per grid, 0 violations) and against the reference encoder, but it is
-**not proved analytically**: the missing step is that the seed's level is never two away from the
-nearest level. Status: verified, not formally proven.
-`tests/test_proof_lemmas.py` checks the two lemmas exhaustively over all 31 level boundaries.
+`proofs/nearest_code.md` proves, for every binary64 input in the zone, that the nearest ring code
+lies in `{r0 - 1, r0, r0 + 1}` around the encoder's seed. The steps:
+
+1. the seed's coordinate `(d·2^(g+2) - 1)·2^m2` is computed **without rounding** (Sterbenz plus
+   power-of-two scaling), so `rint` gives the exact nearest index of the level;
+2. level `g`'s band is exactly `[2^-(g+2), 2^-(g+1))` and the exponent computation lands in it, so
+   the seed's level is the level containing `d` (the clamps only act outside the grid's reach);
+3. no level two or more steps away can hold the nearest point: its closest point is a factor
+   `2^m2 = 65536` farther than half a step of the seed's level;
+4. the two adjacent levels meet exactly one step apart, so their only points that can win are the
+   seed's code neighbours.
+
+`tests/test_proof_lemmas.py` (level adjacency, spacing, side mirror) and `tests/test_proof_cases.py`
+(the inequalities and identities of steps 1-4, exact rationals, every level) check the algebra.
+Independent empirical checks: every Voronoi cell interior (8,388,608 codes per grid, 0 violations),
+brute force against the reference (4 formats, 0 counterexamples), the C selftest (1.6M values).
+
+Limit: the proof is human-checked, not machine-checked (no Lean/Coq), and step 1 assumes IEEE
+binary64 semantics.
 
 ## Measured but not proved
 
