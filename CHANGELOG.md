@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.12.0 - 2026-12-31
+
+Roadmap Phase 2 / master plan P1: the encoding error bound, derived from the spec, with every
+bound shown to be attained.
+
+### `proofs/error_bound.md`
+
+Five theorems, each proved from `spec/a21h14.json` and from the nearest-code lemma (P4):
+
+| region | bound | attained at |
+|---|---|---|
+| `1 <= |x| < 128` | `e <= 2^-23` (`e/|x| <= 2^-23`) | `|x| = 1.5 + 2^-23` |
+| `2^-33 <= d < 2^-32` | `e <= 2^-49` | `d = 2^-33` |
+| `0 < d < 2^-33` | `e <= 2^-34 + 2^-50` | `d = 2^-34 + 2^-50` |
+| `[2^-126, 1) ∪ [128, 2^128)` | `e/|x| <= 2^-22` | approached as `|x| -> 2^k+` |
+| `[2^-148, 2^-126)` | `e <= 2^-148` | `|x| = 2^-148` |
+| `|x| < 2^-148` | `e = |x|` | — |
+| `|x| >= 2^128` | `±inf`, no finite bound | — |
+
+### The finding
+
+The roadmap and the master plan both assumed the format gets `2^-50` near an integer. It does not.
+Accuracy improves to `2^-49` at `d = 2^-33`, and *below that it degrades again* to `2^-34`, because
+the nearest code there is the exact integer (`r = 0`) and the next ring point is `2^-33` away. The
+32-level clamp and the `r = 0` convention together cost a factor `2^15`.
+
+That is a real limitation of the design, not a bug: exact integers and a finite level table are
+worth more than the last five bits below `2^-33` in a format whose stated job is accuracy near
+integers, and the zone's `2^-23` guarantee is unaffected. But it means "near-integer accuracy" in
+the marketing sense should be quoted as `2^-34`, not `2^-49`. Both numbers are now in the ledger.
+
+### Tests
+
+`tests/test_error_bound.py`: each theorem's bound on a sweep, each sharpness witness as an
+equality, the underflow/overflow rows, and the constants quoted in the note.
+
+Tests: 285 passed, 1 skipped.
+
 ## 0.11.0 - 2026-12-31
 
 Roadmap Phase 3: the C++ decoder the roadmap asks for ("Kotlin or C++"), and differential tests
