@@ -13,6 +13,12 @@ libbzt.so: bzt.c bzt_fast.c bzt.h bzt_fast.h
 selftest: selftest_fast.c bzt.c bzt_fast.c
 	$(CC) $(CFLAGS) -o $@ selftest_fast.c bzt.c bzt_fast.c $(LDLIBS)
 
+profile_encode: profile_encode.c bzt.c bzt_fast.c bzt.h bzt_fast.h
+	$(CC) $(CFLAGS) -o $@ profile_encode.c bzt.c bzt_fast.c $(LDLIBS)
+
+profile: profile_encode
+	./profile_encode
+
 check: selftest
 	./selftest
 
@@ -31,6 +37,6 @@ sanitize: libbzt_asan.so fuzz_asan
 	./fuzz_asan 200000
 
 clean:
-	rm -f libbzt.so selftest libbzt_asan.so fuzz_asan
+	rm -f libbzt.so selftest libbzt_asan.so fuzz_asan profile_encode
 
-.PHONY: all check sanitize clean
+.PHONY: all check sanitize profile clean

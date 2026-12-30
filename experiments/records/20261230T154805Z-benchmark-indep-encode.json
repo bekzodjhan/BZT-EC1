@@ -1,0 +1,241 @@
+{
+  "experiment_id": "20261230T154805Z-benchmark-indep-encode",
+  "timestamp_utc": "2026-12-30T15:48:05+00:00",
+  "agent": "openhands",
+  "git_commit": "dc4630128f3d82bac72f8653bb0236ef1c290eee",
+  "dirty_tree": false,
+  "dirty_paths": [],
+  "hypothesis": "An encoder written from the spec alone (bisection on the exact decode, no seed, no window) chooses the same canonical code as the engine on every dataset.",
+  "method": "bzt-ec1 benchmark --suite indep-encode",
+  "dataset_id": "",
+  "dataset_checksum": "",
+  "environment": {
+    "cpu": "AMD EPYC 9B14",
+    "cores": 4,
+    "os": "Linux 6.8.0-1055-gke",
+    "arch": "x86_64",
+    "python": "3.13.15",
+    "executable": "/usr/local/bin/python3"
+  },
+  "parameters": {},
+  "command": "python3 -m core.cli benchmark --suite indep-encode",
+  "metrics": {
+    "rows": 52,
+    "summary": {
+      "synthetic_uniform_pm1/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_uniform_pm128/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_normal/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_log_normal/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_heavy_tail/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "near_integer/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "market_cents/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "loguniform/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "domain_telemetry/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "domain_simulation/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "domain_activations/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "boundary/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "adversarial/a21h14": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_uniform_pm1/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_uniform_pm128/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_normal/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_log_normal/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_heavy_tail/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "near_integer/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "market_cents/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "loguniform/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "domain_telemetry/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "domain_simulation/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "domain_activations/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "boundary/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "adversarial/a21h14_n9": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_uniform_pm1/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_uniform_pm128/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_normal/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_log_normal/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_heavy_tail/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "near_integer/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "market_cents/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "loguniform/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "domain_telemetry/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "domain_simulation/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "domain_activations/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "boundary/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "adversarial/a21h1h": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_uniform_pm1/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_uniform_pm128/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_normal/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_log_normal/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "synthetic_heavy_tail/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "near_integer/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "market_cents/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "loguniform/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "domain_telemetry/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "domain_simulation/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "domain_activations/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "boundary/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      },
+      "adversarial/a21h1u": {
+        "bits_per_value": null,
+        "max_abs": null
+      }
+    }
+  },
+  "result_status": "reproduced",
+  "limitations": "single machine, Python reference implementation unless a native row is present; see docs/BENCHMARK_PROTOCOL.md",
+  "decision": "see docs/RESULTS_SUMMARY.md",
+  "artifacts": [
+    "results/indep-encode.csv"
+  ]
+}

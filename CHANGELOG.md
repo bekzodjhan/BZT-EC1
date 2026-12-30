@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.9.2 - 2026-12-31
+
+Encoder hygiene and a measured answer to "where does encode time go".
+
+### Changed
+
+- The ring search is now **+-1** (`modules/numeric/engine/a21.py`, `csrc/bzt.c`) instead of +-2.
+  Not for speed — it measures as no change — but because +-1 is exactly the window that
+  `benchmarks/ring_window.py` proved sufficient over the whole fraction space, while +-2 was one
+  step wider than anything ever verified.
+- `csrc/bzt.c`: the 2^52 scaling of the fraction is hoisted out of the candidate loop (3 fewer
+  multiplies and roundings per encode). The reference path emits identical codes.
+
+### Added
+
+- `make -C csrc profile` (`csrc/profile_encode.c`) — the encoder split by input region: in-zone
+  42.4 ns, integers 19.7 ns, hull-only 8.3 ns, out-of-zone 12.6 ns.
+- `benchmarks/window_cut.py` + `tests/test_window_cut.py` — 40,000 awkward values through both
+  windows, 0 differences.
+
+### Notes
+
+- The window experiment is closed: it is not the bottleneck, and `docs/KNOWN_LIMITATIONS.md` §6
+  says so, so nobody repeats it.
+
 ## 0.9.1 - 2026-12-31
 
 The brief's A22/A23 ablations, and P24's identity claim tested against the hardware.

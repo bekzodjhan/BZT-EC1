@@ -91,13 +91,14 @@ static int err_cmp(uint64_t r1, int e1, uint64_t r2, int e2)
     return (v1 > v2) - (v1 < v2);
 }
 
-/* Exact error of the candidate `nn + u(r)` against the real value `a = n0 + fp`, expressed
- * as resid * 2^-52 with resid an integer (all ring grids have denominators <= 2^49). */
-static void ring_exact_err(const afmt *f, const double *n0, const double *fp, uint32_t nn,
+/* Exact error of the candidate `nn + u(r)` against the real value `a` (already scaled by 2^52
+ * into `a52` by the caller), expressed as resid * 2^-52 with resid an integer (all ring grids
+ * have denominators <= 2^49). Hoisting the scaling out of the 3-candidate loop removes 3
+ * multiplies and 3 roundings per encode. */
+static void ring_exact_err(const afmt *f, int64_t a52, uint32_t nn,
                           uint32_t r, uint64_t *resid, int *exp2)
 {
-    int64_t d = ((int64_t)(*n0) - (int64_t)nn) * 4503599627370496LL;    /* 2^52 */
-    d += (int64_t)llround(*fp * 4503599627370496.0);                   /* exact for fp in [0,1) */
+    int64_t d = a52 - (int64_t)nn * 4503599627370496LL;                /* 2^52 */
     if (f->grid == 0) {
         uint64_t u52 = (uint64_t)r << (52 - f->F);
         d -= (int64_t)u52;
@@ -201,7 +202,13 @@ uint32_t af_encode(const afmt *f, double x)
             r0 = (int32_t)((side << K) | j);
         }
         uint32_t top = 1u << f->F;
-        for (int dr = -2; dr <= 2; dr++) {
+        /* The window is +-1, not +-2: `benchmarks/ring_window.py` walks every Voronoi cell of
+         * one representative cell per grid (4.19M and 8.39M points) and the true nearest ring
+         * code is never more than 1 away from the seed, so +-1 still contains it (and its tie
+         * partner). `results/ring_window.csv`, worst offset 1. */
+        int64_t a52 = (int64_t)n0 * 4503599627370496LL
+                    + (int64_t)llround(fpd * 4503599627370496.0);
+        for (int dr = -1; dr <= 1; dr++) {
             for (int dn = 0; dn <= 1; dn++) {
                 int64_t nn = (int64_t)n0 + dn;
                 int64_t rr = (int64_t)r0 + dr;
@@ -211,7 +218,7 @@ uint32_t af_encode(const afmt *f, double x)
                 uint32_t code = (BZT_RING << CLASS_SHIFT) | ((uint32_t)nn << f->F) | (uint32_t)rr;
                 uint64_t resid;
                 int exp2;
-                ring_exact_err(f, &n0d, &fpd, (uint32_t)nn, (uint32_t)rr, &resid, &exp2);
+                ring_exact_err(f, a52, (uint32_t)nn, (uint32_t)rr, &resid, &exp2);
                 int cmp = err_cmp(resid, exp2, best_resid, best_exp);
                 int better = cmp < 0 || (cmp == 0 && code_tie_less(code, best));
                 if (better) { best = code; best_resid = resid; best_exp = exp2; }

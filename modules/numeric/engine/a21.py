@@ -141,13 +141,21 @@ class AdaptiveFormat:
         return ((efield << m_bits) | (m - (1 << m_bits)), value)
 
     def _ring_candidates(self, a: Fraction):
-        """Nearest ring code plus its neighbours, exactly evaluated."""
+        """Seed ring code plus its two neighbours, exactly evaluated.
+
+        `r_of_u` is an approximate inverse, so the exact nearest is searched around it. The
+        window is 1, not 2: `benchmarks/ring_window.py` walks every Voronoi cell of one
+        representative cell per grid and finds the true nearest code never more than one code
+        away from the seed, so +-1 contains both the nearest code and any tie partner
+        (`results/ring_window.csv`, worst offset 1). `benchmarks/window_cut.py` checks that the
+        narrower window emits the same code as the old +-2 one.
+        """
         n = a.numerator // a.denominator
         u = a - n
         r0 = self.r_of_u(u)
         top = 1 << self.F
         out = []
-        for dr in (-2, -1, 0, 1, 2):
+        for dr in (-1, 0, 1):
             for dn in (0, 1):
                 nn, rr = n + dn, r0 + dr
                 while rr < 0:
