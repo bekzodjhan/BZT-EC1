@@ -9,6 +9,7 @@ whole 3-D block structure.
 from __future__ import annotations
 
 import csv
+import math
 from pathlib import Path
 
 import modules  # noqa: F401
@@ -21,19 +22,23 @@ SHAPE = (48, 48, 48)          # 110,592 values: real 3-D blocks, still one core
 
 
 def make_field(kind: str, shape: tuple[int, int, int] = SHAPE) -> list[float]:
-    import numpy as np
-
-    x = np.linspace(0, 2 * np.pi, shape[0])
-    xx, yy, zz = np.meshgrid(x, x, x, indexing="ij")
-    if kind == "smooth":
-        f = np.sin(xx) * np.cos(yy) + 0.5 * np.sin(2 * zz)
-    elif kind == "gradient":
-        f = np.tanh(3 * np.sin(xx) * np.sin(yy)) + 0.1 * np.cos(5 * zz)
-    elif kind == "price_grid":
-        f = 50 + 30 * np.sin(xx / 2) * np.cos(yy / 3) + 10 * np.sin(4 * zz)
-    else:
+    """A 3-D field in pure Python, so the suite runs in CI without numpy."""
+    if kind not in FIELDS:
         raise ValueError(f"unknown field {kind!r}; known: {', '.join(FIELDS)}")
-    return [float(v) for v in f.reshape(-1)]
+    n = shape[0]
+    x = [2 * math.pi * i / (n - 1) for i in range(n)]
+    out = []
+    for i in range(n):
+        for j in range(n):
+            for k in range(n):
+                xx, yy, zz = x[i], x[j], x[k]
+                if kind == "smooth":
+                    out.append(math.sin(xx) * math.cos(yy) + 0.5 * math.sin(2 * zz))
+                elif kind == "gradient":
+                    out.append(math.tanh(3 * math.sin(xx) * math.sin(yy)) + 0.1 * math.cos(5 * zz))
+                else:
+                    out.append(50 + 30 * math.sin(xx / 2) * math.cos(yy / 3) + 10 * math.sin(4 * zz))
+    return out
 
 
 def run(out: Path, shape: tuple[int, int, int] = SHAPE) -> list[dict]:
