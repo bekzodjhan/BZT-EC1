@@ -33,8 +33,9 @@ done only when its exit criterion is met *and* the evidence is in this repositor
    remaining gap is prose, figures and a reviewer.
 2. **3-D fields at scale** (P8). ZFP and A21H were compared on 400-600 element 1-D arrays only;
    compression behaviour on a real 3-D field is unknown.
-3. **One transformer, end to end** (P8). INT8/FP16/A21H on perplexity and a task score; without it
-   the ML section stays "no model, no claim".
+3. **One transformer, end to end** (P8). INT8/FP16/A21H on perplexity and a task score. A tiny MLP
+   with in-loop quantization and a bf16 control is now in (`benchmarks/ml_task.py`) and shows no
+   accuracy effect at 32 bits; a transformer is still needed before any model-level claim.
 4. **Cross-machine timing** (P7). Every speed number in this repository comes from one machine.
 5. **Prior-art review** (P8). No novelty is claimed until someone has read the literature; this is
    the only item on the list that can be done without hardware.

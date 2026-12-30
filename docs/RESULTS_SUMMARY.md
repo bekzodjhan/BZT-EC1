@@ -221,6 +221,26 @@ comparison is fair. `a21h1u` wins five of six datasets by 2x and is exact on the
 uniform data and `a21h1u` is 4x off on integer-adjacent data. `a21h14` is never worse than 4x the
 best, which is the measured argument for keeping two class bits.
 
+## 12a. Task-level ML: does training *in* the format change the model?
+
+`results/ml_task_summary.csv` — 2 -> 16 -> 4 MLP, four overlapping clusters (sigma = 0.55), 60
+full-batch epochs, weights rounded through the format **after every SGD step**, 5 seeds:
+
+| format | mean test loss | acc | max abs weight deviation from float64 |
+|---|---|---|---|
+| float64 (reference) | 0.2382 +- 0.0065 | 0.917 | 0 |
+| `p24` | 0.2382 +- 0.0065 | 0.917 | 4.9e-07 |
+| `a21h14` | 0.2382 +- 0.0065 | 0.917 | 1.5e-06 |
+| `a21h1u` | 0.2382 +- 0.0065 | 0.917 | 6.8e-07 |
+| fp16 | 0.2382 +- 0.0065 | 0.917 | 1.5e-02 |
+| **bf16 (control)** | **0.2412 +- 0.0068** | 0.917 | 1.3e-01 |
+
+Training in A21H is indistinguishable from training in float64, and so is fp16 — while bf16, with an
+8-bit significand, loses 1.3 % of test loss. The control is the point: the harness *can* see a coarse
+format, so "no difference" for A21H is a result, not a dead experiment. **At >= 11 significand bits
+the format is not an ML accuracy lever**; whatever A21H offers an ML pipeline is storage,
+compression and exact accumulation, not model quality.
+
 ## 13. What the numbers do not support
 
 * "A21H is better than binary32": false in general, true only inside the zone for absolute error.

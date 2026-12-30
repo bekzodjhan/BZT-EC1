@@ -1,8 +1,8 @@
 {
-  "experiment_id": "20261230T120955Z-benchmark-quant",
-  "timestamp_utc": "2026-12-30T12:09:55+00:00",
+  "experiment_id": "20261230T124202Z-benchmark-quant",
+  "timestamp_utc": "2026-12-30T12:42:02+00:00",
   "agent": "openhands",
-  "git_commit": "3e92427930fdece34e65250708cd136b1a9b735e",
+  "git_commit": "c90894c17108e97a67082c4a844dc4a0cc53e3ad",
   "dirty_tree": false,
   "dirty_paths": [],
   "hypothesis": "A 32-bit adaptive format beats 8/16-bit quantizers on error, but not per bit.",

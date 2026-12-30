@@ -1,8 +1,8 @@
 {
-  "experiment_id": "20261230T121157Z-benchmark-fields",
-  "timestamp_utc": "2026-12-30T12:11:57+00:00",
+  "experiment_id": "20261230T124407Z-benchmark-fields",
+  "timestamp_utc": "2026-12-30T12:44:07+00:00",
   "agent": "openhands",
-  "git_commit": "3e92427930fdece34e65250708cd136b1a9b735e",
+  "git_commit": "c90894c17108e97a67082c4a844dc4a0cc53e3ad",
   "dirty_tree": false,
   "dirty_paths": [],
   "hypothesis": "On 3-D fields at an equal 2^-20 error bound, A21H plus a field-split codec needs fewer bits than ZFP 1.0.1.",
@@ -24,7 +24,7 @@
     "summary": {
       "/a21h14+split": {
         "bits_per_value": 20.87796585648148,
-        "max_abs": 1.1920796794129274e-07
+        "max_abs": 1.192079750467201e-07
       },
       "/p24+split": {
         "bits_per_value": 21.22432002314815,
