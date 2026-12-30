@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.9.1 - 2026-12-31
+
+The brief's A22/A23 ablations, and P24's identity claim tested against the hardware.
+
+### Added
+
+- **`benchmarks/zone_split.py`** + `results/zone_split.csv` — error split by whether a value is
+  inside the format's own zone. `a22`/`a23` (wider significand, narrower zone) are 2x/4x more
+  accurate than `a21h14` inside their zone and 2x worse than binary32 / merely equal outside it.
+- **`tests/test_p24_ieee.py`** — `p24.encode` against `struct.pack("<f", x)` on 20,000 random
+  doubles and 20,000 random codes: bit-identical, subnormals and specials included.
+- `a22`, `a23` added to the accuracy table (`results/accuracy.csv`: 78 rows, 6 formats).
+
+### Notes
+
+- P24 is a baseline and is documented as such: identical layout to IEEE binary32, so no novelty
+  claim is made for it anywhere in `results/`.
+
 ## 0.9.0 - 2026-12-31
 
 P1 audit: a second **encoder**, two real bugs it found immediately, and the ±2 ring window measured

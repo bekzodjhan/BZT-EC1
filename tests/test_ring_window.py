@@ -20,8 +20,8 @@ TOLERANCE = 2
 
 
 @pytest.mark.parametrize("name", ("a21h14", "a21h1h"))
-def test_window_contains_the_nearest_index(name):
-    path = ring_window.run((name,), limit=SLICE)
+def test_window_contains_the_nearest_index(name, tmp_path):
+    path = ring_window.run((name,), limit=SLICE, out=tmp_path / "window.csv")
     rows = [r for r in path.read_text().splitlines()[1:] if r]
     assert rows, "the scan produced no rows"
     for row in rows:
