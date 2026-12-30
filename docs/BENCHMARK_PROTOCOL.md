@@ -98,3 +98,39 @@ bzt-ec1 experiment verify     # records complete, from a clean tree
 | fp16/bf16/tf32 baselines for the ML question | fp16/bf16/fp8/fp4 done; tf32 **not done** |
 | tuning budget documented in advance | done: zero for all |
 | final-test holdout separate from tuning | **not done** — no parameter was tuned, so there is nothing to hold out |
+
+## 8. Native encoder: 30-repetition protocol (the one to quote)
+
+`results/native_bench.csv` is a single timed loop per operation, and a single loop cannot separate
+a 0.1 ns change from the noise of a shared runner — we published a "9% faster" claim on such a row
+before switching to this protocol. Anything quoted from now on comes from the repetition harness:
+
+```bash
+make -C csrc profile
+python3 -m benchmarks.native_protocol --reps 30
+```
+
+It runs 2^20 values per repetition, keeps every sample in `results/native_protocol_raw.csv`, and
+writes `results/native_protocol_summary.csv` (median, IQR, min, max, mean, sd) plus
+`results/native_protocol_env.json` (CPU, cores, kernel, compiler and flags, Python, commit, and
+whether the tree was dirty).
+
+Run of 2026-12-31 on AMD EPYC 9B14, 4 cores, gcc 14.2.0 `-O2`, commit `2edb7fe`:
+
+| path | median ns | IQR | min | max |
+|---|---|---|---|---|
+| hybrid, in-zone `[1,128)` uniform | 38.76 | 0.69 | 38.36 | 40.81 |
+| hybrid, cents in-zone | 40.14 | 0.94 | 39.68 | 51.60 |
+| hybrid, integers in-zone | 14.77 | 0.23 | 14.63 | 15.83 |
+| hull grid only, in-zone | 5.81 | 0.09 | 5.71 | 6.91 |
+| hybrid, out-of-zone | 12.64 | 0.20 | 12.55 | 13.56 |
+
+Two things this protocol already corrected:
+
+1. **`hybrid in-zone` and `cents in-zone` differ by 1.4 ns**, which is outside both IQRs and is a
+   real difference between two in-zone distributions. We do not have an explanation: cutting the
+   refinement window from +-2 to +-1, which is where cents lands more often, did not move it.
+   Recorded as unexplained rather than smoothed over.
+2. **The earlier `bench_v14` row for `a21h14,encode` (38.9 -> 38.6 ns) looked like a 1% gain while
+   the profiler said 9%.** With IQRs of ~0.7 ns both readings are within noise of each other on
+   that row; the profiler rows isolate the input region and are the ones quoted.

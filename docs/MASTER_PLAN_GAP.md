@@ -1,0 +1,50 @@
+# Master plan (30 Dec 2026) — status in this repository
+
+The plan `BZT_EC1_Professional_Research_Improvement_Master_Plan_UZ_EN.docx` lists P0 items and a
+release gate. This page maps each one to the evidence that exists **here**, and says plainly what
+does not exist yet. No item is marked done without a command or a file behind it.
+
+Scope note: the plan covers BZT-CE32, BZT-P, BZT-2L, BZT-R32 and QDI as well. Those live in other
+repositories; this page only claims what BZT-EC1 itself contains.
+
+## P0 — correctness
+
+| plan item | status here | evidence | what is still missing |
+|---|---|---|---|
+| **P0-F16** A21H codes decoded with binary32 assumptions → silent wrong answer | **fixed** | `modules/compute/exact.py` uses the format's own `dyadic()` hook; `tests/test_regression_fa16.py` | a format-tagged *decode* API at the boundary (`fmt.decode` is tagged already; the accumulator refuses non-dyadic values with `UnsupportedValue`) |
+| **P0-F13** exhaustive driver assumed `noncanonical == 0` | **fixed** | `benchmarks/exhaustive.py` reports `codes`, `value_lost`, `noncanonical`, `ok` separately; `.github/workflows/exhaustive.yml` fails on any `ok = False` | the 2^32 sweep runs nightly, not per push (~4 min/format) |
+| **P0-F15** CI does not run C/Python parity | **fixed** | `.github/workflows/ci.yml`: build, `selftest`, ASan+UBSan fuzz, `pytest` with `BZT_REQUIRE_NATIVE=1` | fuzzing is the C harness only; no `atheris`/libFuzzer coverage of the Python API |
+| **P0-F17** registry misses variants | **fixed** | `core/registry.py`; `tests/test_registry.py` checks every name the C harness sweeps exists in Python, and that legacy names are flagged | registry does not yet carry encoder/decoder capabilities per format (plan asks for `capabilities`) |
+| **P0-F20** ±2 window is empirical, no nearest-code proof | **partial** | `proofs/nearest_code.md` (two lemmas proved, global statement verified on every Voronoi cell interior: 8.4M codes, 0 violations), `tests/test_proof_lemmas.py`, `tests/test_ring_window.py` | the analytic step "the seed's level is never two away" — until it is written, the claim is *verified*, not *proven* |
+
+## P1 — formalisation and benchmarks
+
+| plan item | status here | evidence | what is still missing |
+|---|---|---|---|
+| versioned format specification | **done** | `docs/FORMAT_SPEC.md`, `specs/` absent but the spec is versioned in the doc | a machine-readable spec (the C/Kotlin/Python constants are still duplicated in three places) |
+| error-bound theorems | **partial** | `docs/PROOFS.md` P1–P3, `docs/RESULTS_SUMMARY.md` | a written proof for the *ring* bound `2^-33` in the deepest level |
+| independent reference decoder | **done** | `modules/numeric/independent.py`, `independent_encode.py`, `tests/test_independent_decoder.py`, `results/independent_encode.csv` (52 rows, 0 disagreements) | it is Python; a different *language* would be stronger |
+| benchmark protocol §6 (≥30 reps, median/IQR, raw, env) | **done (native path)** | `benchmarks/native_protocol.py`, `results/native_protocol_raw.csv`, `docs/BENCHMARK_PROTOCOL.md` §8 | the Python-side suites still use 5 runs; the same harness should wrap them |
+| tie-break rule documented and tested | **done** | `proofs/nearest_code.md` §6, `benchmarks/tie_hunt.py`, `tests/test_tie_hunt.py` (2,005 seam values) | — |
+| bilingual documentation | **partial** | this file, `README_UZ.md` | `SPEC_UZ.md`, `ALGORITHM_UZ.md`, `BENCHMARKS_UZ.md`, `VALIDATION_UZ.md`, `CHEKLOVLAR_UZ.md` do not exist yet |
+| Evidence Cards for README claims | **partial** | `docs/CLAIMS_LEDGER.md` (C1–C55) is the ledger; each claim has a command | the ledger is not linked from every README sentence, and has no uniform card format |
+| packaging: clean-venv install, `py.typed`, minimal deps | **partial** | `pyproject.toml` with `[test]` extra; CI installs pytest only | no `py.typed`, no clean-venv job in CI |
+
+## Not claimed here
+
+- Compression (`bzt-p`, `bzt-2l`) and QDI/KV-cache claims: unavailable in this repo, marked so in
+  the README status table.
+- GPU performance: never measured here; no claim is made.
+- Novelty: no class above **N2 (constrained method)** is claimed for A21H. The nearest published
+  relatives (posit/tapered precision, Kulisch accumulators) are recorded in
+  `docs/PRIOR_ART_REVIEW.md`; the plan's protocol §3 is the gate for anything stronger.
+
+## The next three things, in order
+
+1. Write the analytic proof of the missing step in `proofs/nearest_code.md` §5 (P0-F20). It is a
+   case analysis on the exponent of `d` and finishes the only partially proved item.
+2. Machine-readable spec: move the bit layout and the grid constants into one file that Python,
+   C and the Android/Kotlin copy all read or generate. Three hand-maintained copies is a bug
+   factory, and F-S8/F-S9 both lived in that gap.
+3. Extend `benchmarks/native_protocol.py`'s statistics to the Python suites so §6 of the plan is
+   satisfied for every number in `results/`, not only for the native encoder.

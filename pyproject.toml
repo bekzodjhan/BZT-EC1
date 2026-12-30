@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bzt-ec1"
-version = "0.9.4"
+version = "0.9.5"
 description = "BZT-EC1 — a verified numeric ecosystem: adaptive 32-bit formats, exact accumulation, honest benchmarks"
 readme = "README.md"
 requires-python = ">=3.10"

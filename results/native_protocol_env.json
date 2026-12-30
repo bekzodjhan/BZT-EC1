@@ -1,0 +1,13 @@
+{
+  "cpu": "AMD EPYC 9B14",
+  "cores": "4",
+  "os": "Linux-6.8.0-1055-gke-x86_64-with-glibc2.41",
+  "kernel": "6.8.0-1055-gke",
+  "cc": "cc (Debian 14.2.0-19) 14.2.0",
+  "cflags": "-O2 -fPIC -Wall -Wextra",
+  "python": "3.13.15",
+  "commit": "2edb7feb21dbb8323dd493e715c76675f73ccd4a",
+  "dirty": true,
+  "reps": 30,
+  "values_per_rep": 1048576
+}

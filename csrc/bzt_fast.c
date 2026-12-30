@@ -249,7 +249,10 @@ static uint32_t ring_refine(const afmt *f, double a, uint32_t r0code, double *er
     uint32_t best = r0code;
     uint64_t best_resid = 0;
     int have = 0;
-    for (int dr = -2; dr <= 2; dr++) {
+    /* +-1 is the proven width: `benchmarks/ring_window.py` scans every Voronoi cell and finds the
+     * nearest code at most one step from the seed, and `bzt.c` (the reference) searches the same
+     * six codes. A wider window was never needed and cost four extra candidate evaluations. */
+    for (int dr = -1; dr <= 1; dr++) {
         for (int dn = 0; dn <= 1; dn++) {
             int64_t nn = (int64_t)nn0 + dn, rr = r0 + dr;
             while (rr < 0) { rr += top; nn -= 1; }
