@@ -7,4 +7,4 @@ python_impl: CPython
 gcc: gcc (Debian 14.2.0-19) 14.2.0
 timer: time.perf_counter
 repeats: 5
-peak_ram_kb: 993
+peak_ram_kb: 992
