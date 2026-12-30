@@ -316,6 +316,35 @@ P24's identity claim is now tested against the hardware itself: `tests/test_p24_
 `encode` with `struct.pack("<f", x)` on 20,000 random doubles and 20,000 random codes — bit-for-bit,
 including subnormals, ±0, ±inf and canonical NaN. P24 is a baseline, never a novelty claim.
 
+## 12e-bis. Where the encoder's time goes (`make -C csrc profile`)
+
+One number per operation invites guesses. Splitting the same encoder by input region
+(1M values per row, best of 7, x86-64, gcc 14.2.0, `-O2`):
+
+| path | ns/encode |
+|---|---|
+| hybrid, in-zone `[1,128)` | 42.4 |
+| hybrid, integers in-zone | 19.7 |
+| hull grid only, in-zone | 8.3 |
+| hybrid, out-of-zone | 12.6 |
+| hybrid, wide range | 12.6 |
+
+Two conclusions that cost experiments to reach:
+
+1. **The neighbourhood window is not the cost.** Cutting it from +-2 to +-1 (6 candidates
+   instead of 10) leaves the native fast path unchanged — it refines only when its own test says
+   it must — and moves the Python reference by 2% (119.6 -> 117.0 us/encode). The window is an
+   insurance policy, not a bottleneck.
+2. **The in-zone path costs 30 ns more than the body-only path**, and integers (where the ring's
+   `d = 0` branch returns early) cost half of that. So the price is the two candidate evaluations
+   plus the level/`g` branch chain, not the search.
+
+The window cut is kept anyway, for a different reason: the code now searches exactly the window
+that `benchmarks/ring_window.py` proved sufficient, instead of one bit wider than anything that
+was ever verified. `benchmarks/window_cut.py` confirms the narrower window emits the same 32-bit
+code as the wider one (40,000 awkward values: random bit patterns, hull and uniform midpoints,
+the clamped deepest band — 0 differences).
+
 ## 12e. Native speed, in C (`results/native_bench.csv`)
 
 2^20 values, 7 repeats, `-O2`, AMD EPYC 9B14 (nanoseconds per operation):

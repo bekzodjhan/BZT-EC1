@@ -94,3 +94,12 @@ todo — the todos live in `docs/ROADMAP.md`.
 27. **Do not use a lossy codec or a quantizer in a safety-critical decision** without domain
     validation; the error bound is a number, not a guarantee about your downstream task.
 28. **Do not treat the MIT licence as an endorsement** by MIT or anyone else.
+
+## 6. Encoder speed is candidate evaluation, not search
+
+`make -C csrc profile` (added 2026-12-31) splits the native encoder by input region: in-zone
+42.4 ns, out-of-zone 12.6 ns, hull-grid-only 8.3 ns, integer in-zone 19.7 ns. The +-2 -> +-1
+window cut therefore changed nothing measurable; anyone chasing encoder speed should start at the
+two candidate evaluations and the level branch chain, and should expect a fused, branch-light
+candidate pass to be the only route to a large gain. Do not re-run the "the window is expensive"
+experiment — it has been run.

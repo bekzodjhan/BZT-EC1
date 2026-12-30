@@ -13,3 +13,4 @@ csrc/fuzz_asan
 csrc/build/
 csrc/libbzt_asan.so
 nohup.out
+csrc/profile_encode
