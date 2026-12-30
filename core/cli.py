@@ -171,11 +171,11 @@ def cmd_test(args) -> int:
 
 
 # ---- benchmarks ----------------------------------------------------------
-SUITES = ("accuracy", "speed", "quant", "compression", "pareto", "all")
+SUITES = ("accuracy", "speed", "quant", "compression", "fields", "pareto", "all")
 
 
 def cmd_benchmark(args) -> int:
-    from benchmarks import accuracy, compression, pareto, quant, speed
+    from benchmarks import accuracy, compression, fields, pareto, quant, speed
 
     out = Path(args.out) if args.out else ROOT / "results"
     out.mkdir(parents=True, exist_ok=True)
@@ -195,6 +195,10 @@ def cmd_benchmark(args) -> int:
         rows = compression.run(out)
         print(f"compression: {len(rows)} rows -> {out / 'compression.csv'}")
         _record("compression", rows)
+    if args.suite in ("fields", "all"):
+        rows = fields.run(out)
+        print(f"fields:      {len(rows)} rows -> {out / 'fields.csv'}")
+        _record("fields", rows)
     if args.suite in ("pareto", "all"):
         rows = pareto.run(out)
         print(f"pareto:      {len(rows)} rows -> {out / 'pareto.csv'}")
