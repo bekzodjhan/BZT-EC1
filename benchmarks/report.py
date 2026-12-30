@@ -24,6 +24,7 @@ def build(out: Path) -> Path:
     out = Path(out)
     acc = accuracy.run(out)
     spd = speed.run(out)
+    repeats = next((row["repeats"] for row in spd if row.get("repeats")), "?")
     qnt = quant.run(out)
     cmp_rows = compression.run(out)
     par = pareto.run(out)
@@ -56,7 +57,7 @@ def build(out: Path) -> Path:
         "",
         "\n\n".join(sections),
         "",
-        "## Speed (median of 5 runs; the `native` row appears only when libbzt.so is built)",
+        f"## Speed (median of {repeats} runs; the `native` row appears only when libbzt.so is built)",
         "",
         _table(spd, ("format", "path", "encode_ns", "encode_iqr", "decode_ns", "decode_iqr",
                      "exact_add_ns", "dot_ns", "note"),
