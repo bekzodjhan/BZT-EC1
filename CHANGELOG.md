@@ -25,6 +25,7 @@ P0 audit: every finding checked against the code, four verdicts reversed, four n
   empty shards instead of trusting `codes` alone.
 - `tests/test_native_parity.py` fails under `BZT_REQUIRE_NATIVE=1`, so CI can no longer lose the C
   path to a silent skip (F-A15). CI sets it.
+- `.github/workflows/exhaustive.yml` — the 2^32 sweep nightly on `main` and on demand per format.
 - Packaging: version `0.2.0` → `0.8.0`, dependency bounds, `core/py.typed`, classifiers, URLs.
 
 ## 0.7.0 - 2026-12-29

@@ -1,0 +1,48 @@
+name: exhaustive
+
+# The full 2^32 sweep is ~4 minutes per format, so it does not belong in the push path: it runs
+# nightly on main and on demand for one format. A failure here means a code-space invariant broke,
+# which is a stronger signal than any unit test.
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+    inputs:
+      format:
+        description: "format to sweep (a21h14, a21h14_n9, a21h, a21h_n9, a21, a21_fix, or all)"
+        default: "a21h14"
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pytest
+      - name: build the C harness
+        run: make -C csrc exhaustive
+      - name: sweep all 2^32 codes
+        run: |
+          FORMAT="${{ github.event.inputs.format || 'a21h14' }}"
+          python - <<'PY'
+          import os, sys
+          sys.path.insert(0, ".")
+          from pathlib import Path
+          from benchmarks import exhaustive
+          formats = exhaustive.FORMATS if os.environ["FORMAT"] == "all" else (os.environ["FORMAT"],)
+          rows = exhaustive.run(Path("results"), formats=formats, shards=4, stride=1009)
+          for row in rows:
+              print(row["format"], row["codes"], "value_lost=", row["value_lost"],
+                    "noncanonical=", row["noncanonical"], "ok=", row["ok"], row["problems"])
+          if not all(row["ok"] for row in rows):
+              sys.exit(1)
+          PY
+        env:
+          FORMAT: ${{ github.event.inputs.format || 'a21h14' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exhaustive
+          path: results/exhaustive.csv

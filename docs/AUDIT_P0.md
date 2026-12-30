@@ -61,10 +61,13 @@ family, not a second encoder).
 1. An independent **encoder** (the decoder exists) — canonical code choice and tie-break are the
    parts a second implementation would stress.
 2. A proof or a counterexample for the ±2 window (F-A20). The brute force is the oracle today.
-3. A sanitizer job for the C code (`-fsanitize=address,undefined`) over the exhaustive sweep.
-4. A fuzz target for `decode` on random 32-bit codes under the C path (the Python side is covered by
+3. The 2^32 sweep is now scheduled (`.github/workflows/exhaustive.yml`, nightly on `main` and on
+   demand per format) rather than run by hand — "exhaustive in CI" without paying four minutes per
+   format on every push.
+4. A sanitizer job for the C code (`-fsanitize=address,undefined`) over the exhaustive sweep.
+5. A fuzz target for `decode` on random 32-bit codes under the C path (the Python side is covered by
    `tests/test_fuzz.py`).
 
-Items 1–4 are scheduled in `docs/ROADMAP.md`; none of them blocks the claims the ledger currently
+Items 1–5 are scheduled in `docs/ROADMAP.md`; none of them blocks the claims the ledger currently
 marks `reproduced`, because every one of those claims is either proved or measured over the full
 code space.
