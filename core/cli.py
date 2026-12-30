@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import subprocess
 import sys
@@ -91,7 +92,10 @@ def cmd_select(args) -> int:
                        latency_ns=args.latency_ns, exact_accumulation=args.exact,
                        determinism=args.deterministic, need_infinity=args.infinity,
                        need_signed_zero=args.signed_zero)
-    decision = choose(values, req)
+    candidates = None
+    if args.candidates:
+        candidates = tuple(n.strip() for n in args.candidates.split(",") if n.strip())
+    decision = choose(values, req, candidates) if candidates else choose(values, req)
     if args.json:
         print(json.dumps({"workload": label, **decision.as_dict()}, indent=2, default=str))
     else:
@@ -346,6 +350,42 @@ def cmd_exhaustive(args) -> int:
         except (OSError, subprocess.CalledProcessError) as exc:
             print(f"cannot build csrc/exhaustive: {exc}", file=sys.stderr)
             return 3
+    if args.z:
+        z_rows = [exhaustive.sweep_z(name, args.shards, args.stride) for name in exhaustive.Z_FORMATS]
+        print(f"{'format':<8}{'codes':>14}{'canonical':>12}{'noncanon':>10}{'order':>7}"
+              f"{'mismatch':>9}{'lost':>6}  ok")
+        for r in z_rows:
+            print(f"{r['format']:<8}{r['codes']:>14}{r['canonical']:>12}{r['noncanonical']:>10}"
+                  f"{r['order_violations']:>7}{r['canonical_mismatch']:>9}{r['value_lost']:>6}"
+                  f"  {'PASS' if r['ok'] else 'FAIL'}")
+        out = Path(args.out) if args.out else ROOT / "results"
+        out.mkdir(parents=True, exist_ok=True)
+        with (out / "exhaustive_z.csv").open("w", newline="") as fh:
+            keys = ("format", "codes", "canonical", "noncanonical", "checked", "zeros",
+                    "subnormals", "small", "zone", "large", "infs", "inf_payload", "nans",
+                    "order_violations", "canonical_mismatch", "value_lost", "ok")
+            writer = csv.DictWriter(fh, fieldnames=list(keys))
+            writer.writeheader()
+            for r in z_rows:
+                writer.writerow({k: r[k] for k in keys})
+        from experiments import record
+        record("exhaustive-z-sweep",
+               hypothesis="Every one of the 2^32 codes of a Z member decodes, is ordered by "
+                          "value, and keeps its value through re-encoding.",
+               method=f"csrc/exhaustive_z over {len(z_rows)} members, {args.shards} shards, "
+                      f"stride {args.stride}",
+               metrics={r["format"]: {k: r[k] for k in ("codes", "canonical", "noncanonical",
+                                                        "order_violations",
+                                                        "canonical_mismatch", "value_lost",
+                                                        "ok")}
+                        for r in z_rows},
+               result_status="reproduced" if all(r["ok"] for r in z_rows) else "not_reproduced",
+               command=f"bzt-ec1 exhaustive --z --shards {args.shards} --stride {args.stride}",
+               artifacts=["results/exhaustive_z.csv"],
+               limitations="canonicality is checked on every stride-th code; stride 1 checks all",
+               decision="extends F-EC1-04 to the Z family")
+        return 0 if all(r["ok"] for r in z_rows) else 1
+
     formats = exhaustive.FORMATS if args.formats == "all" else tuple(args.formats.split(","))
     rows = exhaustive.run(Path(args.out) if args.out else ROOT / "results", formats,
                           args.shards, args.stride)
@@ -441,6 +481,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--deterministic", action="store_true")
     s.add_argument("--infinity", action="store_true")
     s.add_argument("--signed-zero", action="store_true")
+    s.add_argument("--candidates",
+                   help="comma-separated format names (default: the shipped candidate set)")
     s.add_argument("--json", action="store_true")
     s.set_defaults(func=cmd_select)
 
@@ -458,6 +500,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("exhaustive", help="decode all 2^32 codes with the C program")
     s.add_argument("--formats", default="all", help="'all' or a comma-separated list")
+    s.add_argument("--z", action="store_true", help="sweep the Z family (csrc/exhaustive_z)")
     s.add_argument("--shards", type=int, default=4)
     s.add_argument("--stride", type=int, default=1009)
     s.add_argument("--out")

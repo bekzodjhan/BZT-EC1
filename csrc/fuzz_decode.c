@@ -5,6 +5,10 @@
  * once a night; this driver is the cheap version that a sanitizer build can chew through, so a
  * memory error in a rarely taken branch fails the build instead of a nightly job.
  *
+ * The Z family is fuzzed in the same loop. Every Z value is exactly representable as a double
+ * (24 significand bits, exponent in [-147, 127]), so its round trip is required to be **bit exact**:
+ * no tolerance, unlike the adaptive layouts.
+ *
  *   make sanitize          # builds with -fsanitize=address,undefined and runs 200k codes
  *   ./fuzz_asan 1000000    # or with an explicit count
  */
@@ -20,6 +24,9 @@
 static const afmt *FORMATS[] = {&BZT_A21H, &BZT_A21, &BZT_A21_FIX, &BZT_A22, &BZT_A23};
 static const char *NAMES[] = {"a21h14", "a21", "a21_fix", "a22", "a23"};
 static const int NFMT = 5;
+
+static const zfmt *Z_FORMATS[] = {&BZT_Z4, &BZT_Z16, &BZT_Z64, &BZT_Z128};
+static const int NZFMT = 4;
 
 static uint64_t rng_state = 0x243F6A8885A308D3ULL;
 
@@ -85,6 +92,52 @@ int main(int argc, char **argv)
             }
         }
     }
+
+    /* ---- Z family: bit-exact round trips, no tolerance ---- */
+    long z_decoded = 0, z_canonical = 0, z_failed = 0;
+    for (long i = 0; i < count; i++) {
+        uint32_t code = next_u32();
+        for (int f = 0; f < NZFMT; f++) {
+            const zfmt *fmt = Z_FORMATS[f];
+            double v = z_decode(fmt, code);
+            z_decoded++;
+            if (isnan(v)) {
+                uint32_t back = z_encode(fmt, v);
+                if (back != 0x60000000u) {
+                    fprintf(stderr, "%s: NaN did not canonicalise: %08x -> %08x\n",
+                            fmt->name, code, back);
+                    z_failed++;
+                }
+                continue;
+            }
+            if (z_is_canonical(fmt, code)) {
+                z_canonical++;
+                uint32_t back = z_encode(fmt, v);
+                if (back != code) {
+                    fprintf(stderr, "%s: canonical code %08x decoded to %.17g and re-encoded "
+                            "to %08x\n", fmt->name, code, v, back);
+                    z_failed++;
+                }
+            } else {
+                uint32_t back = z_encode(fmt, v);
+                double again = z_decode(fmt, back);
+                if (again != v) {
+                    fprintf(stderr, "%s: value %.17g from non-canonical %08x moved to %.17g "
+                            "via %08x\n", fmt->name, v, code, again, back);
+                    z_failed++;
+                }
+            }
+            if (isinf(v) && v != 0.0) {
+                uint32_t back = z_encode(fmt, v);
+                if (!isinf(z_decode(fmt, back))) {
+                    fprintf(stderr, "%s: infinity lost for %08x -> %08x\n", fmt->name, code, back);
+                    z_failed++;
+                }
+            }
+        }
+    }
+    printf("z: %ld decode, %ld canonical, %ld failed\n", z_decoded, z_canonical, z_failed);
+    failed += z_failed;
 
     printf("fuzz: %ld codes, %ld decode, %ld roundtrip, %ld canonical, %ld inexact (within 1 format ULP), "
            "%ld failed (seed %016llx)\n",

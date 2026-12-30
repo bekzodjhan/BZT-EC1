@@ -99,3 +99,13 @@ python3 -c "import csv;print(list(csv.DictReader(open('results/accuracy.csv')))[
 | the 2-bit class field pays for itself | 1-bit class variant on the same tables | the 1-bit variant with 22 significand bits wins |
 | field-split + zlib beats binary32 on price data | `results/compression.csv`, `split` rows | already measured: it does not (31.24 vs 26.48) |
 | native decode is fast enough for streaming | throughput at 1e6 values/s | below that, the claim fails |
+
+## v0.16.0 rows
+
+| id | claim | evidence | bound / rejection |
+|---|---|---|---|
+| C69 | the selector ranks the Z family on its merits | `bzt-ec1 select --max-abs 1e-8` on `[1,2)` returns z4 (3.70e-09); `--max-abs 1e-7` on near-integers near 100 returns a21h14 (4.44e-13) | any workload where the ranking picks a format that violates a stated bound |
+| C70 | Z `add`/`sub`/`mul`/`div` are correctly rounded | `tests/test_z_arithmetic.py::test_operations_are_correctly_rounded` (4 members x 200 pairs, exact reference) | any pair with `\|err\| > 0.5 ulp(result)` |
+| C71 | Z `dot`/`sum` error does not grow with n | `tests/test_z_arithmetic.py::test_dot_error_does_not_grow_with_length` at n = 1, 10, 100, 1000 | any n where the error exceeds 0.5 ulp |
+| C72 | every Z code is ordered by value and keeps its value | `bzt-ec1 exhaustive --z` (4 x 2^32 codes, `results/exhaustive_z.csv`): 0 order violations, 0 canonical mismatches, 0 values lost | a single counterexample |
+| C73 | Z arithmetic costs no accuracy against the format grid | `dot` (one rounding) vs `dot_naive` (per-step) on n=256: the naive path is never better | a naive result closer to the exact value than the exact-accumulated one |

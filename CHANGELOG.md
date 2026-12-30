@@ -3,6 +3,64 @@
 All notable changes. Versions follow the format `semantic_version` in `spec/a21h14.json` for the
 format and an ordinary package version for the code.
 
+## 0.16.0 - 2026-12-31
+
+The Z family reaches the product path: the selector can see it, it has arithmetic, and it is
+verified over all 2^32 codes.
+
+### The selector was blind to the Z family (AUD-009, AUD-010)
+
+`selector/policy.py` shipped four candidates — `a21h14`, `p24`, `q1616`, `posit32` — so
+`bzt-ec1 select --max-abs 1.2e-7 --max-rel 1.2e-7` answered a21h14 and never mentioned z128,
+although z128 meets both bounds. Worse, the timing column took the native path only for a21h14:
+a21h14 was timed in C (648 ns/value) and z128 through Python (6438 ns/value), an 8x artefact that
+decided the ranking.
+
+Both are fixed. The candidate set is the eight shipped formats, `--candidates` exposes it, and
+`_native_encoder(fmt)` gives every format with a C implementation the same measurement path. A 10%
+tie-break prefers the smaller relative error inside the timing noise floor, so a 3%-slower format
+that is twice as accurate is not rejected by jitter.
+
+The two decisions the family exists for, both pinned by tests:
+
+| workload | requirement | chosen | measured |
+|---|---|---|---|
+| values in `[1,2)` | `max_abs <= 1e-8` | `z4` | 3.70e-09 (a21h14 rejects: 1.19e-07) |
+| integers + 1e-9 near 100 | `max_abs <= 1e-7` | `a21h14` | 4.44e-13 (every Z member rejects) |
+
+### Z arithmetic: exact-then-round
+
+`add`, `sub`, `mul`, `div`, `sum`, `dot` on all four members, in `modules/numeric/zfamily.py`.
+Operands are decoded to exact dyadic rationals, the operation is exact, and one rounding produces
+the result — so each op is correctly rounded (`|err| <= 0.5 ulp(result)`) and `dot`/`sum` keep
+that bound for any length, which a per-step loop does not (`dot_naive` is the control).
+`docs/FORMAT_SPEC.md` gained a normative "Z arithmetic" section; `tests/test_z_arithmetic.py` adds
+28 tests, including the IEEE special-value table and overflow/underflow.
+
+### Every Z code verified (F-EC1-04 extended)
+
+`csrc/exhaustive_z.c` sweeps all 2^32 codes per member and checks three invariants: code order is
+value order (both halves — the sign bit mirrors it), canonical codes re-encode to themselves, and
+non-canonical codes keep their value. Result, `results/exhaustive_z.csv`:
+
+| member | codes | order violations | canonical mismatches | values lost |
+|---|---|---|---|---|
+| `z4` | 4,294,967,296 | 0 | 0 | 0 |
+| `z16` | 4,294,967,296 | 0 | 0 | 0 |
+| `z64` | 4,294,967,296 | 0 | 0 | 0 |
+| `z128` | 4,294,967,296 | 0 | 0 | 0 |
+
+The counters also confirm the specials exactly: 2 zeros (`±0`), `2 x 2^21` subnormals per member,
+and `infs = inf_payload + 2` (the overflow payloads are legal, only `±1` is canonical).
+
+### Smaller fixes
+
+* `make -C csrc sanitize` now compiles `zfamily.c`; the fuzz driver checks the Z round trip as
+  **bit exact** (every Z value is a double, so there is no tolerance) — 800k codes, 0 failures.
+* `csrc/selftest_fast.c` covers the Z family: published anchors for `0, ±0, 1, 1.5, 2, 4, 128`,
+  `±inf`, NaN, plus 200k increasing codes per member for order and canonicity.
+* `bzt-ec1 exhaustive --z` writes `results/exhaustive_z.csv` and records the run.
+
 ## 0.15.0 - 2026-12-31
 
 The Z family gets a C implementation, an ML verdict, and a correction to one 0.14.0 claim.

@@ -18,6 +18,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / "csrc" / "exhaustive"
 FORMATS = ("a21h14", "a21h14_n9", "a21h", "a21h_n9", "a21", "a21_fix")
+Z_BINARY = ROOT / "csrc" / "exhaustive_z"
+Z_FORMATS = ("z4", "z16", "z64", "z128")
+Z_COUNTERS = ("codes", "canonical", "noncanonical", "checked", "zeros", "subnormals", "small",
+              "zone", "large", "infs", "inf_payload", "nans", "order_violations",
+              "canonical_mismatch", "value_lost")
 COUNTERS = ("codes", "canonical", "noncanonical", "redundant_zero", "checked_canonical",
             "below_double_resolution", "ring_zero", "body_in_zone", "reserved_body",
             "inf_payload", "nan_codes", "ring_uniform", "value_lost")
@@ -35,6 +40,62 @@ def build() -> Path:
     subprocess.run(["make", "-C", str(ROOT / "csrc"), "exhaustive"], check=True,
                    capture_output=True, text=True)
     return BINARY
+
+
+def available_z() -> bool:
+    return Z_BINARY.exists()
+
+
+def build_z() -> Path:
+    subprocess.run(["make", "-C", str(ROOT / "csrc"), "exhaustive_z"], check=True,
+                   capture_output=True, text=True)
+    return Z_BINARY
+
+
+def sweep_z(name: str, shards: int = 1, stride: int = 1009,
+            limit: int | None = None) -> dict:
+    """Full-code sweep of one Z member with its invariants.
+
+    Unlike the adaptive layouts, the Z family has a total order over the code space, so a
+    monotonicity violation here is a defect, not a documented trade-off (AUD-008).
+    """
+    if not available_z():
+        build_z()
+    total = dict.fromkeys(Z_COUNTERS, 0)
+    for shard in range(shards):
+        cmd = [str(Z_BINARY), "--format", name, "--shard", str(shard), str(shards),
+               "--stride", str(stride)]
+        if limit:
+            cmd += ["--limit", str(limit)]
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
+        if out.returncode != 0:
+            raise RuntimeError(f"{name} shard {shard} failed: {out.stderr.strip()[:400]}")
+        rows = list(csv.DictReader(out.stdout.splitlines()))
+        if not rows:
+            raise RuntimeError(f"{name} shard {shard} produced no output")
+        for key in Z_COUNTERS:
+            total[key] += int(rows[0][key])
+    total["format"] = name
+    total["shards"] = shards
+    total["stride"] = stride
+    total["limit"] = limit or 0
+    expected_codes = limit if limit else 1 << 32
+    problems = []
+    if total["codes"] != expected_codes:
+        problems.append(f"decoded {total['codes']} codes, expected {expected_codes}")
+    if total["order_violations"]:
+        problems.append(f"{total['order_violations']} order violations")
+    if total["canonical_mismatch"]:
+        problems.append(f"{total['canonical_mismatch']} canonical mismatches")
+    if total["value_lost"]:
+        problems.append(f"{total['value_lost']} values lost on re-encode")
+    if total["canonical"] + total["noncanonical"] != total["checked"]:
+        problems.append("canonical + noncanonical != checked")
+    if limit is None and total["infs"] != total["inf_payload"] + 2:
+        problems.append(f"{total['infs']} inf codes but {total['inf_payload']} overflow payloads")
+    total["problems"] = problems
+    total["ok"] = not problems
+    return total
 
 
 def sweep_format(name: str, shards: int = 4, stride: int = 1009) -> dict:

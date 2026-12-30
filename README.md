@@ -72,13 +72,16 @@ make -C csrc libbzt.so                   # optional: native path (38.6 ns encode
 bzt-ec1 list-modules
 bzt-ec1 self-test                        # formats + native parity
 bzt-ec1 select --dataset market_cents --max-abs 1e-6
+bzt-ec1 select --dataset market_cents --max-abs 1.2e-7 --max-rel 1.2e-7
+bzt-ec1 select --max-abs 1e-8 --candidates z4,z128   # restrict the candidate set
 bzt-ec1 encode a21h14 1.0000001          # -> 0x0049AD7F
 bzt-ec1 test --all                       # 257 tests
 bzt-ec1 benchmark --suite all            # writes results/*.csv + experiment records
 bzt-ec1 benchmark --suite ring-window    # ±2 seed window vs. the true nearest ring index
 bzt-ec1 benchmark --suite indep-encode   # spec-only encoder vs. the engine, per dataset
-make -C csrc sanitize                    # ASan+UBSan fuzz over random codes
-bzt-ec1 exhaustive --shards 4 --stride 1009   # all 2^32 codes x 6 formats (~4 min)
+make -C csrc sanitize                    # ASan+UBSan fuzz: adaptive layouts + all 4 Z members
+bzt-ec1 exhaustive --shards 4 --stride 1009   # all 2^32 codes x 6 adaptive formats (~4 min)
+bzt-ec1 exhaustive --z --shards 8             # all 2^32 codes x 4 Z members (~40 s)
 bzt-ec1 experiment verify
 bzt-ec1 reproduce-report
 python3 examples/price_ledger.py
@@ -100,6 +103,22 @@ measured    :  format         max rel     max abs  median abs   ns/value  path
 
 When no candidate can meet a requirement it falls back to binary32 and lists the violations — it
 never silently returns a format that breaks a promise.
+
+The candidate set is the eight shipped formats, so the ranking now covers the Z family. Two
+workload shapes show why the family exists (`tests/test_selector.py` pins both):
+
+```
+$ bzt-ec1 select --max-abs 1e-8 --values unit.txt          # values in [1,2)
+format      : z4        max abs 3.70e-09   (a21h14 rejects at 1.19e-07)
+
+$ bzt-ec1 select --max-abs 1e-7 --values near_integer.txt  # integers + 1e-9 near 100
+format      : a21h14   max abs 4.44e-13   (every Z member is on its 2^-22/2^-23 grid)
+```
+
+Z arithmetic is exact-then-round: `add`, `sub`, `mul`, `div` are correctly rounded
+(`|err| <= 0.5 ulp`), and `dot`/`sum` round once at the end, so their error does not grow with the
+length of the sum. `docs/FORMAT_SPEC.md` states the rules; `tests/test_z_arithmetic.py` measures
+them.
 
 ## The result that matters
 
