@@ -44,6 +44,8 @@ Evidence levels (from the brief §2):
 | C29 | At equal rate (16 bits) fp16 is more accurate than ZFP on this data | **reproduced** | fp16 3.1e-02 vs ZFP@16 6.6e-02 on `market_cents`; 7.8e-03 vs 9.1e-03 on telemetry | accepted |
 | C30 | A one-class-bit variant with 22 significand bits beats `a21h14` on every dataset | **rejected** | `results/class_bits.csv`: `a21h1u` wins 5 of 6 but loses `near_integer` (5.96e-08 vs 1.48e-08); `a21h1h` loses 5 of 6 | rejected — second bit kept |
 | C31 | `a21h1u` is 2x more accurate than `a21h14` on most datasets | **reproduced** | 5.95e-08 vs 1.19e-07 on price, telemetry, simulation, uniform; exact on `adversarial` | accepted |
+| C35 | Training a tiny MLP in A21H changes its test loss versus float64 | **rejected** | `results/ml_task_summary.csv`: 0.2382 vs 0.2382 (5 seeds, identical acc 0.917) | rejected — no effect measured |
+| C36 | The ML harness can detect a coarse format | **reproduced** | bf16 control: 0.2412 vs 0.2382 (+1.3 %), 1.3e-01 max weight deviation | accepted — control works |
 | C33 | A21H + codec beats ZFP on 3-D fields at equal error bound | **reproduced** | `results/fields.csv`: 11.43 vs 24.20 bits/value on `smooth`, 15.38 vs 24.25 on `gradient`, 20.88 vs 30.70 on `price_grid`, all with 4x lower error | accepted |
 | C34 | The A21H compression advantage is an artefact of small 1-D arrays | **rejected** | the advantage grows on `48^3` fields (worst case 1.5x, best 2.1x fewer bits) | rejected |
 | C32 | The second class bit buys worst-case robustness | **reproduced** | `a21h14` is never worse than 4x the best on any of the six datasets; each 1-bit variant is 4-8x off on one | accepted |

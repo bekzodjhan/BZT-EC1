@@ -274,14 +274,29 @@ All `2^32` codes, six formats, four shards: `codes = 4,294,967,296`, `value_lost
 `NaN` class decodes to `NaN`, infinity reserved payloads decode to `inf`. `a21h14` has `16,777,216`
 unreachable ring codes (`n = 0`), i.e. 0.39 % of the space — legal duplicates, never emitted.
 
-### 5.7 ML proxy
+### 5.7 ML: exactness, and a task that does not care
 
 Dot products, matrix multiplication and softmax over quantized codes are *exact* when accumulated
-with `ExactSum` (0 violations over 442 cases). Against fp16 at equal bits, however, A21H loses: fp16
-at 16 bits achieves 4.4e-04 relative error on the activation series where A21H at 32 bits achieves
-3.8e-08 — twice the memory for 10^4 better accuracy is a bad trade for a network whose error is
-dominated by 8-bit weights. No model-level experiment (perplexity, task score) was run; there is no
-claim.
+with `ExactSum` (0 violations over 442 cases).
+
+To ask whether the format matters for *learning*, we train a 2 -> 16 -> 4 MLP on four overlapping
+clusters (60 full-batch epochs, 5 seeds), rounding the weights through the format after every SGD
+step — training in the format, not only storing in it (`results/ml_task_summary.csv`):
+
+| format | mean test loss | acc | max weight deviation |
+|---|---|---|---|
+| float64 (reference) | 0.2382 +- 0.0065 | 0.917 | 0 |
+| `p24` | 0.2382 +- 0.0065 | 0.917 | 4.9e-07 |
+| `a21h14` | 0.2382 +- 0.0065 | 0.917 | 1.5e-06 |
+| fp16 | 0.2382 +- 0.0065 | 0.917 | 1.5e-02 |
+| bf16 (control) | **0.2412** +- 0.0068 | 0.917 | 1.3e-01 |
+
+A21H is indistinguishable from float64, and so is fp16, while the bf16 control does degrade — so
+the harness can see a coarse format and the null result is informative. **At 32 bits the format is
+not an ML accuracy lever**; its ML-relevant properties are storage, compression (§5.4) and exact
+accumulation (§2.5). The earlier per-bit comparison still stands: fp16 at 16 bits is 4.4e-04
+relative, A21H at 32 bits is 3.8e-08 — twice the memory for a 10^4 accuracy gain that this task does
+not need.
 
 ## 6. Negative results
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0 - 2026-12-29
+
+The ML question, answered at a scale that fits honestly.
+
+### Added
+
+- **`benchmarks/ml_task.py`** + `results/ml_task{,_summary}.csv`: a 2 -> 16 -> 4 MLP trained with
+  the weights rounded through each format **after every SGD step** (four overlapping clusters,
+  60 epochs, 5 seeds). A21H and fp16 are indistinguishable from float64 (0.2382 test loss, 0.917
+  accuracy); the **bf16 control** loses 1.3 % (0.2412), which proves the harness has power.
+  Verdict: at 32 bits the format is not an ML accuracy lever (claims C35 rejected, C36 accepted).
+- 3 new tests (180 total); `benchmark --suite ml`.
+
 ## 0.6.0 - 2026-12-29
 
 The paper draft and the 3-D field case.
