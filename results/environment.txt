@@ -6,5 +6,8 @@ python: 3.13.15
 python_impl: CPython
 gcc: gcc (Debian 14.2.0-19) 14.2.0
 timer: time.perf_counter
-repeats: 5
-peak_ram_kb: 1016
+repeats: 30
+commit: 74da068
+dirty_paths: benchmarks/native_protocol.py;benchmarks/protocol.py;benchmarks/speed.py;results/REPORT.md;results/accuracy.csv;results/compression.csv;results/environment.txt;results/pareto.csv;results/speed.csv;tests/test_benchmark_protocol.py
+spec_sha256_16: fdbb7af4bc29c310
+peak_ram_kb: 1013

@@ -15,8 +15,11 @@ python: 3.13.15
 python_impl: CPython
 gcc: gcc (Debian 14.2.0-19) 14.2.0
 timer: time.perf_counter
-repeats: 5
-peak_ram_kb: 992
+repeats: 30
+commit: 74da068
+dirty_paths: benchmarks/native_protocol.py;benchmarks/protocol.py;benchmarks/speed.py;results/REPORT.md;results/accuracy.csv;results/compression.csv;results/environment.txt;results/pareto.csv;results/speed.csv;tests/test_benchmark_protocol.py
+spec_sha256_16: fdbb7af4bc29c310
+peak_ram_kb: 1013
 ```
 
 ## Accuracy (exact rational reference, no float in the loop)
@@ -27,6 +30,8 @@ peak_ram_kb: 992
 |---|---|---|---|---|---|
 | p24 | 2.96e-08 | 9.09e-09 | 5.48e-08 | 0.497 | 2.28e-08 |
 | a21h14 | 1.19e-07 | 2.92e-08 | 2e-07 | 0.5 | 8.8e-08 |
+| a22 | 5.95e-08 | 1.61e-08 | 1.13e-07 | 0.499 | 4.33e-08 |
+| a23 | 2.96e-08 | 9.09e-09 | 5.48e-08 | 0.497 | 2.28e-08 |
 | q1616 | 7.62e-06 | 3.75e-06 | 0.0075 | 0.499 | 7.63e-06 |
 | posit32 | 1.86e-09 | 4.85e-10 | 8.13e-09 | 0.5 | 1.48e-09 |
 
@@ -36,6 +41,8 @@ peak_ram_kb: 992
 |---|---|---|---|---|---|
 | p24 | 3.81e-06 | 9.36e-07 | 5.56e-08 | 0.5 | 2.28e-08 |
 | a21h14 | 1.19e-07 | 5.89e-08 | 1.25e-07 | 0.499 | 9.35e-10 |
+| a22 | 7.62e-06 | 6.61e-07 | 1.11e-07 | 7.99 | 4.23e-08 |
+| a23 | 3.81e-06 | 9.22e-07 | 5.56e-08 | 7.61 | 2.26e-08 |
 | q1616 | 7.62e-06 | 3.76e-06 | 5.22e-05 | 0.5 | 6e-08 |
 | posit32 | 4.76e-07 | 1.13e-07 | 6.72e-09 | 0.499 | 2.78e-09 |
 
@@ -45,6 +52,8 @@ peak_ram_kb: 992
 |---|---|---|---|---|---|
 | p24 | 1.06e-07 | 1.22e-08 | 5.64e-08 | 0.499 | 2.3e-08 |
 | a21h14 | 1.18e-07 | 3.75e-08 | 2.05e-07 | 0.497 | 5.7e-08 |
+| a22 | 2.38e-07 | 2.57e-08 | 1.14e-07 | 1.99 | 5.39e-08 |
+| a23 | 1.06e-07 | 1.21e-08 | 5.64e-08 | 1.78 | 2.19e-08 |
 | q1616 | 7.62e-06 | 3.59e-06 | 0.237 | 0.499 | 4.3e-06 |
 | posit32 | 6.95e-09 | 7.27e-10 | 6.98e-09 | 0.498 | 1.53e-09 |
 
@@ -54,6 +63,8 @@ peak_ram_kb: 992
 |---|---|---|---|---|---|
 | p24 | 3.78e-07 | 1.8e-08 | 5.54e-08 | 0.494 | 2.42e-08 |
 | a21h14 | 1.17e-07 | 4.7e-08 | 2.22e-07 | 0.491 | 2.48e-08 |
+| a22 | 8.06e-07 | 3.35e-08 | 1.1e-07 | 6.76 | 4.19e-08 |
+| a23 | 3.78e-07 | 1.67e-08 | 5.54e-08 | 6.34 | 2.18e-08 |
 | q1616 | 7.62e-06 | 4.05e-06 | 6.56e-05 | 0.499 | 1.83e-06 |
 | posit32 | 2.84e-08 | 1.36e-09 | 3.41e-09 | 0.499 | 1.6e-09 |
 
@@ -63,6 +74,8 @@ peak_ram_kb: 992
 |---|---|---|---|---|---|
 | p24 | 3.19e-06 | 3.72e-08 | 5.81e-08 | 0.5 | 2.23e-08 |
 | a21h14 | 1.19e-07 | 5.89e-08 | 1.14e-07 | 0.499 | 7.23e-09 |
+| a22 | 4.44e-06 | 6.65e-08 | 1.14e-07 | 6.4 | 2.79e-08 |
+| a23 | 3.19e-06 | 3.32e-08 | 5.55e-08 | 7.61 | 2.18e-08 |
 | q1616 | 7.55e-06 | 4.07e-06 | 7.29e-06 | 0.495 | 4.81e-07 |
 | posit32 | 3.28e-07 | 2.41e-09 | 5.67e-09 | 0.499 | 2.65e-09 |
 
@@ -72,6 +85,8 @@ peak_ram_kb: 992
 |---|---|---|---|---|---|
 | p24 | 3.81e-06 | 9.92e-07 | 5.69e-08 | 0.5 | 2.3e-08 |
 | a21h14 | 1.48e-08 | 2.74e-09 | 1.22e-08 | 0.496 | 7.14e-11 |
+| a22 | 7.62e-06 | 4.29e-08 | 1.04e-07 | 0.499 | 4.33e-08 |
+| a23 | 3.81e-06 | 9.92e-07 | 5.69e-08 | 0.499 | 2.28e-08 |
 | q1616 | 7.62e-06 | 4e-06 | 7.6e-06 | 0.499 | 6.07e-08 |
 | posit32 | 4.74e-07 | 1.27e-07 | 7.3e-09 | 0.497 | 2.76e-09 |
 
@@ -81,6 +96,8 @@ peak_ram_kb: 992
 |---|---|---|---|---|---|
 | p24 | 3.8e-06 | 9.72e-07 | 5.22e-08 | 0.499 | 2.21e-08 |
 | a21h14 | 1.19e-07 | 6.13e-08 | 3.77e-08 | 0.499 | 9.19e-10 |
+| a22 | 7.56e-06 | 8.55e-07 | 1.07e-07 | 7.93 | 4.14e-08 |
+| a23 | 3.8e-06 | 9.72e-07 | 5.19e-08 | 7.89 | 2.2e-08 |
 | q1616 | 7.62e-06 | 3.76e-06 | 3.18e-06 | 0.499 | 5.76e-08 |
 | posit32 | 4.73e-07 | 1.14e-07 | 6.92e-09 | 0.499 | 2.71e-09 |
 
@@ -90,6 +107,8 @@ peak_ram_kb: 992
 |---|---|---|---|---|---|
 | p24 | 4.08e-07 | 1.55e-11 | 5.74e-08 | 0.499 | 2.79e-08 |
 | a21h14 | 1.18e-07 | 6.41e-11 | 2.13e-07 | 0.5 | 1.64e-08 |
+| a22 | 7.9e-07 | 3.4e-11 | 1.16e-07 | 6.63 | 4.02e-08 |
+| a23 | 4.08e-07 | 1.55e-11 | 5.74e-08 | 6.85 | 1.94e-08 |
 | q1616 | 7.57e-06 | 2.72e-06 | 1 | 0.496 | 2.14e-06 |
 | posit32 | 2.88e-08 | 2.83e-12 | 1.97e-07 | 0.498 | 1.78e-09 |
 
@@ -99,6 +118,8 @@ peak_ram_kb: 992
 |---|---|---|---|---|---|
 | p24 | 9.53e-07 | 4.75e-07 | 4.58e-08 | 0.5 | 2.49e-08 |
 | a21h14 | 1.19e-07 | 5.58e-08 | 5.81e-09 | 0.499 | 2.98e-09 |
+| a22 | 9.52e-07 | 1.36e-07 | 4.58e-08 | 7.99 | 1.33e-08 |
+| a23 | 4.74e-07 | 5.67e-08 | 2.18e-08 | 7.96 | 6.14e-09 |
 | q1616 | 7.62e-06 | 3.82e-06 | 3.6e-07 | 0.5 | 2.04e-07 |
 | posit32 | 1.19e-07 | 6.04e-08 | 5.81e-09 | 0.499 | 3.08e-09 |
 
@@ -108,6 +129,8 @@ peak_ram_kb: 992
 |---|---|---|---|---|---|
 | p24 | 3.77e-06 | 4.38e-07 | 5.5e-08 | 0.496 | 2.38e-08 |
 | a21h14 | 1.19e-07 | 4.41e-08 | 1.16e-07 | 0.499 | 1.26e-09 |
+| a22 | 7.57e-06 | 2.32e-07 | 1.16e-07 | 7.92 | 3.67e-08 |
+| a23 | 3.77e-06 | 2.18e-07 | 5.5e-08 | 7.96 | 2.31e-08 |
 | q1616 | 7.57e-06 | 2.93e-06 | 1 | 0.496 | 8.1e-08 |
 | posit32 | 4.71e-07 | 5.61e-08 | 3.54e-08 | 0.495 | 2.7e-09 |
 
@@ -117,6 +140,8 @@ peak_ram_kb: 992
 |---|---|---|---|---|---|
 | p24 | 5.77e-08 | 6.64e-11 | 5.33e-08 | 0.498 | 2.46e-08 |
 | a21h14 | 1.18e-07 | 1.93e-10 | 2.25e-07 | 0.499 | 9.3e-08 |
+| a22 | 1.12e-07 | 6.79e-11 | 1.06e-07 | 0.943 | 4.85e-08 |
+| a23 | 5.77e-08 | 6.64e-11 | 5.33e-08 | 0.968 | 2.46e-08 |
 | q1616 | 7.62e-06 | 9.02e-08 | 0.00183 | 0.499 | 9.03e-06 |
 | posit32 | 2.83e-09 | 5.87e-12 | 9.44e-09 | 0.5 | 1.52e-09 |
 
@@ -126,6 +151,8 @@ peak_ram_kb: 992
 |---|---|---|---|---|---|
 | p24 | 3.2e+30 | 2.37e-11 | 0.401 | 0.429 | 9.01e-09 |
 | a21h14 | 1.33e+31 | 1.16e-13 | 1 | 0.477 | 1.33e-07 |
+| a22 | 1.53e-05 | 5.56e-14 | 1 | 0.489 | 3.29e-10 |
+| a23 | 1.53e-05 | 1.28e-15 | 1 | 0.429 | 3.29e-10 |
 | q1616 | 7.08e-06 | 1e-40 | 1 | 0.464 | 2.78e-10 |
 | posit32 | 9.99e+38 | 9.31e-12 | 1 | 801 | 0.998 |
 
@@ -135,6 +162,8 @@ peak_ram_kb: 992
 |---|---|---|---|---|---|
 | p24 | 3.7e-06 | 9.54e-07 | 5.53e-08 | 0.5 | 2.25e-08 |
 | a21h14 | 1.19e-07 | 1.19e-07 | 9.48e-08 | 0.5 | 1.59e-09 |
+| a22 | 7.51e-06 | 5.96e-07 | 1.04e-07 | 7 | 4.06e-08 |
+| a23 | 3.7e-06 | 9.54e-07 | 5.53e-08 | 6 | 2.23e-08 |
 | q1616 | 7.51e-06 | 4.17e-06 | 3.89e-06 | 0.492 | 6.05e-08 |
 | posit32 | 3.58e-07 | 1.19e-07 | 7.39e-09 | 0.5 | 2.61e-09 |
 
@@ -142,11 +171,11 @@ peak_ram_kb: 992
 
 | format | path | encode ns | IQR | decode ns | IQR | exact add ns | dot ns | note |
 |---|---|---|---|---|---|---|---|---|
-| p24 | python | 7.44e+03 | 274 | 3.56e+03 | 10.7 | 5.46e+03 | 9.48e+03 |  |
-| a21h14 | python | 1.48e+05 | 905 | 4.32e+03 | 133 | 7.25e+03 | 1.34e+04 |  |
-| q1616 | python | 1.68e+03 | 11.1 | 617 | 45.6 | 2.44e+03 | 3.2e+03 |  |
-| posit32 | python | 1.26e+04 | 165 | 8.12e+03 | 972 | 9.19e+03 | 1.67e+04 |  |
-| a21h14 | native | 639 | 52.6 | 668 | 30.8 | nan | nan |  |
+| p24 | python | 7.67e+03 | 156 | 3.76e+03 | 91.2 | 5.61e+03 | 9.66e+03 |  |
+| a21h14 | python | 1.05e+05 | 4.52e+03 | 4.43e+03 | 58.9 | 7.56e+03 | 1.36e+04 |  |
+| q1616 | python | 1.73e+03 | 50.3 | 647 | 17.1 | 2.37e+03 | 3.18e+03 |  |
+| posit32 | python | 1.28e+04 | 622 | 7.52e+03 | 185 | 9.21e+03 | 1.7e+04 |  |
+| a21h14 | native | 630 | 43 | 649 | 25.4 | nan | nan |  |
 
 ## A21H against ML quantizers (quantizers are fitted per dataset; A21H is not)
 
@@ -201,9 +230,7 @@ peak_ram_kb: 992
 | domain_telemetry | a21h14 | gorilla | 33.1 | 0 |
 | domain_telemetry | a21h14 | zlib | 28.6 | 0 |
 | domain_telemetry | a21h14 | split | 23.9 | 0 |
-| domain_telemetry | zfp-accuracy | zfp | 27.2 | 4.89e-07 |
-| domain_telemetry | zfp-rate16 | zfp | 16.2 | 0.0091 |
-| domain_telemetry | zfp-rate8 | zfp | 8.21 | 1.31 |
+| domain_telemetry | zfp-accuracy | zfp | nan | nan |
 | domain_telemetry | bfp8 | raw | 9.5 | 0.0312 |
 | domain_simulation | p24 | raw | 32 | 0 |
 | domain_simulation | p24 | gorilla | 31.8 | 0 |
@@ -213,9 +240,7 @@ peak_ram_kb: 992
 | domain_simulation | a21h14 | gorilla | 32.9 | 0 |
 | domain_simulation | a21h14 | zlib | 20.6 | 0 |
 | domain_simulation | a21h14 | split | 25.6 | 0 |
-| domain_simulation | zfp-accuracy | zfp | 29.1 | 3.79e-07 |
-| domain_simulation | zfp-rate16 | zfp | 16.2 | 0.0195 |
-| domain_simulation | zfp-rate8 | zfp | 8.22 | 8 |
+| domain_simulation | zfp-accuracy | zfp | nan | nan |
 | domain_simulation | bfp8 | raw | 9.5 | 0.125 |
 | domain_activations | p24 | raw | 32 | 0 |
 | domain_activations | p24 | gorilla | 24.6 | 0 |
@@ -225,9 +250,7 @@ peak_ram_kb: 992
 | domain_activations | a21h14 | gorilla | 25.3 | 0 |
 | domain_activations | a21h14 | zlib | 17.8 | 0 |
 | domain_activations | a21h14 | split | 19.3 | 0 |
-| domain_activations | zfp-accuracy | zfp | 23.3 | 4.43e-07 |
-| domain_activations | zfp-rate16 | zfp | 16.2 | 0.000488 |
-| domain_activations | zfp-rate8 | zfp | 8.21 | 0.119 |
+| domain_activations | zfp-accuracy | zfp | nan | nan |
 | domain_activations | bfp8 | raw | 9.5 | 0.00194 |
 | market_cents | p24 | raw | 32 | 0 |
 | market_cents | p24 | gorilla | 33 | 0 |
@@ -237,45 +260,69 @@ peak_ram_kb: 992
 | market_cents | a21h14 | gorilla | 33 | 0 |
 | market_cents | a21h14 | zlib | 32.2 | 0 |
 | market_cents | a21h14 | split | 31.2 | 0 |
-| market_cents | zfp-accuracy | zfp | 33.1 | 4.47e-07 |
-| market_cents | zfp-rate16 | zfp | 16.3 | 0.0659 |
-| market_cents | zfp-rate8 | zfp | 8.32 | 18.1 |
+| market_cents | zfp-accuracy | zfp | nan | nan |
 | market_cents | bfp8 | raw | 9.5 | 0.125 |
 
 ## Pareto front (max relative error vs encode time)
 
 | dataset | method | max rel | encode ns |
 |---|---|---|---|
-| synthetic_uniform_pm1 | p24 | 5.48e-08 | 7.44e+03 |
-| synthetic_uniform_pm1 | a21h14 | 2e-07 | 639 |
-| synthetic_uniform_pm1 | posit32 | 8.13e-09 | 1.26e+04 |
-| synthetic_uniform_pm128 | p24 | 5.56e-08 | 7.44e+03 |
-| synthetic_uniform_pm128 | a21h14 | 1.25e-07 | 639 |
-| synthetic_uniform_pm128 | posit32 | 6.72e-09 | 1.26e+04 |
-| synthetic_normal | p24 | 5.64e-08 | 7.44e+03 |
-| synthetic_normal | a21h14 | 2.05e-07 | 639 |
-| synthetic_normal | posit32 | 6.98e-09 | 1.26e+04 |
-| synthetic_log_normal | p24 | 5.54e-08 | 7.44e+03 |
-| synthetic_log_normal | a21h14 | 2.22e-07 | 639 |
-| synthetic_log_normal | posit32 | 3.41e-09 | 1.26e+04 |
-| synthetic_heavy_tail | p24 | 5.81e-08 | 7.44e+03 |
-| synthetic_heavy_tail | a21h14 | 1.14e-07 | 639 |
-| synthetic_heavy_tail | posit32 | 5.67e-09 | 1.26e+04 |
-| near_integer | a21h14 | 1.22e-08 | 639 |
-| near_integer | posit32 | 7.3e-09 | 1.26e+04 |
-| market_cents | a21h14 | 3.77e-08 | 639 |
-| market_cents | posit32 | 6.92e-09 | 1.26e+04 |
-| loguniform | p24 | 5.74e-08 | 7.44e+03 |
-| loguniform | a21h14 | 2.13e-07 | 639 |
-| domain_telemetry | a21h14 | 5.81e-09 | 639 |
-| domain_simulation | p24 | 5.5e-08 | 7.44e+03 |
-| domain_simulation | a21h14 | 1.16e-07 | 639 |
-| domain_simulation | posit32 | 3.54e-08 | 1.26e+04 |
-| domain_activations | p24 | 5.33e-08 | 7.44e+03 |
-| domain_activations | a21h14 | 2.25e-07 | 639 |
-| domain_activations | posit32 | 9.44e-09 | 1.26e+04 |
-| boundary | p24 | 0.401 | 7.44e+03 |
-| boundary | a21h14 | 1 | 639 |
-| adversarial | p24 | 5.53e-08 | 7.44e+03 |
-| adversarial | a21h14 | 9.48e-08 | 639 |
-| adversarial | posit32 | 7.39e-09 | 1.26e+04 |
+| synthetic_uniform_pm1 | p24 | 5.48e-08 | 7.67e+03 |
+| synthetic_uniform_pm1 | a21h14 | 2e-07 | 630 |
+| synthetic_uniform_pm1 | a22 | 1.13e-07 | nan |
+| synthetic_uniform_pm1 | a23 | 5.48e-08 | nan |
+| synthetic_uniform_pm1 | posit32 | 8.13e-09 | 1.28e+04 |
+| synthetic_uniform_pm128 | p24 | 5.56e-08 | 7.67e+03 |
+| synthetic_uniform_pm128 | a21h14 | 1.25e-07 | 630 |
+| synthetic_uniform_pm128 | a22 | 1.11e-07 | nan |
+| synthetic_uniform_pm128 | a23 | 5.56e-08 | nan |
+| synthetic_uniform_pm128 | posit32 | 6.72e-09 | 1.28e+04 |
+| synthetic_normal | p24 | 5.64e-08 | 7.67e+03 |
+| synthetic_normal | a21h14 | 2.05e-07 | 630 |
+| synthetic_normal | a22 | 1.14e-07 | nan |
+| synthetic_normal | a23 | 5.64e-08 | nan |
+| synthetic_normal | posit32 | 6.98e-09 | 1.28e+04 |
+| synthetic_log_normal | p24 | 5.54e-08 | 7.67e+03 |
+| synthetic_log_normal | a21h14 | 2.22e-07 | 630 |
+| synthetic_log_normal | a22 | 1.1e-07 | nan |
+| synthetic_log_normal | a23 | 5.54e-08 | nan |
+| synthetic_log_normal | posit32 | 3.41e-09 | 1.28e+04 |
+| synthetic_heavy_tail | p24 | 5.81e-08 | 7.67e+03 |
+| synthetic_heavy_tail | a21h14 | 1.14e-07 | 630 |
+| synthetic_heavy_tail | a22 | 1.14e-07 | nan |
+| synthetic_heavy_tail | a23 | 5.55e-08 | nan |
+| synthetic_heavy_tail | posit32 | 5.67e-09 | 1.28e+04 |
+| near_integer | a21h14 | 1.22e-08 | 630 |
+| near_integer | a22 | 1.04e-07 | nan |
+| near_integer | a23 | 5.69e-08 | nan |
+| near_integer | posit32 | 7.3e-09 | 1.28e+04 |
+| market_cents | a21h14 | 3.77e-08 | 630 |
+| market_cents | a22 | 1.07e-07 | nan |
+| market_cents | a23 | 5.19e-08 | nan |
+| market_cents | posit32 | 6.92e-09 | 1.28e+04 |
+| loguniform | p24 | 5.74e-08 | 7.67e+03 |
+| loguniform | a21h14 | 2.13e-07 | 630 |
+| loguniform | a22 | 1.16e-07 | nan |
+| loguniform | a23 | 5.74e-08 | nan |
+| domain_telemetry | a21h14 | 5.81e-09 | 630 |
+| domain_telemetry | a22 | 4.58e-08 | nan |
+| domain_telemetry | a23 | 2.18e-08 | nan |
+| domain_simulation | p24 | 5.5e-08 | 7.67e+03 |
+| domain_simulation | a21h14 | 1.16e-07 | 630 |
+| domain_simulation | a22 | 1.16e-07 | nan |
+| domain_simulation | a23 | 5.5e-08 | nan |
+| domain_simulation | posit32 | 3.54e-08 | 1.28e+04 |
+| domain_activations | p24 | 5.33e-08 | 7.67e+03 |
+| domain_activations | a21h14 | 2.25e-07 | 630 |
+| domain_activations | a22 | 1.06e-07 | nan |
+| domain_activations | a23 | 5.33e-08 | nan |
+| domain_activations | posit32 | 9.44e-09 | 1.28e+04 |
+| boundary | p24 | 0.401 | 7.67e+03 |
+| boundary | a21h14 | 1 | 630 |
+| boundary | a22 | 1 | nan |
+| boundary | a23 | 1 | nan |
+| adversarial | p24 | 5.53e-08 | 7.67e+03 |
+| adversarial | a21h14 | 9.48e-08 | 630 |
+| adversarial | a22 | 1.04e-07 | nan |
+| adversarial | a23 | 5.53e-08 | nan |
+| adversarial | posit32 | 7.39e-09 | 1.28e+04 |

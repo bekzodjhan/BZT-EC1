@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.13.0 - 2026-12-31
+
+Roadmap Phase 4: the Python suites now run under the same protocol as the native one.
+
+### Protocol (`benchmarks/protocol.py`)
+
+- **30 repetitions** instead of 5, matching `docs/BENCHMARKS.md`. `BZT_BENCH_REPEATS` overrides it
+  for a quick local loop; anything quoted comes from the default.
+- **one untimed warmup** before the timed loop, so the first sample is not paying for page-ins.
+- the manifest now names `commit`, `dirty_paths` and the 16-hex prefix of `spec/a21h14.json`, so a
+  number can be traced to the tree that produced it.
+- `dirty_paths()` moved here from `benchmarks/native_protocol.py` and fixed for renames: porcelain
+  v1 `-z` emits a rename's source path as its own entry with no status, which the old parser turned
+  into a bogus path. `tests/test_benchmark_protocol.py` covers modified, staged, untracked, rename
+  and clean cases against a throwaway repository.
+
+### Numbers (30 repetitions, Python 3.13, this container)
+
+| format | path | encode ns/value | decode ns/value |
+|---|---|---|---|
+| q1616 | python | 1,734.8 | 646.7 |
+| p24 | python | 7,674.5 | 3,758.2 |
+| posit32 | python | 12,842.9 | 7,517.0 |
+| **a21h14** | python | **104,620.4** | **4,425.9** |
+| a21h14 | native | 630.1 | 649.3 |
+
+The Python encoder is the honest weak point: 104.6 µs per value, 14x the pure-Python binary32 path.
+That is `Fraction` arithmetic over a three-grid exact search, not a property of the format — the C
+core is 630 ns. Decode is unremarkable (4.4 µs, 1.2x the Python binary32 path). Comparing the
+Python row to the native row is a language comparison, and `docs/BENCHMARK_PROTOCOL.md` says so.
+
+Tests: 290 passed, 1 skipped.
+
 ## 0.12.0 - 2026-12-31
 
 Roadmap Phase 2 / master plan P1: the encoding error bound, derived from the spec, with every

@@ -13,7 +13,8 @@ and is listed as a gap at the end.
 | seed | module-level constants, listed in `datasets/README.md` |
 | CPU / OS / compiler | captured in `results/environment.txt` and in every experiment record |
 | threads | 1 (no parallelism in any measured path) |
-| warm-up | none discarded; the first of 5 runs is kept |
+| warm-up | one untimed call before the timed loop (v0.13.0); the warmup is not a sample |
+| repetitions | 30 per measurement (v0.13.0), median + IQR reported, every sample kept in `results/*_raw.csv` where a suite writes them |
 | block/batch size | fixed per suite (`N_VALUES`, `N_DOT`, `block=16`) |
 | precision | exact rational reference; binary64 only at the reporting boundary |
 | error target | the `2^-20` absolute bound is checked and violations are counted |
@@ -99,7 +100,38 @@ bzt-ec1 experiment verify     # records complete, from a clean tree
 | tuning budget documented in advance | done: zero for all |
 | final-test holdout separate from tuning | **not done** — no parameter was tuned, so there is nothing to hold out |
 
-## 8. Native encoder: 30-repetition protocol (the one to quote)
+## 8. Python suites: the same 30-repetition protocol (v0.13.0)
+
+`benchmarks/protocol.py` now uses the same rules as the native protocol: 30 repetitions, one
+untimed warmup, median + IQR, and a manifest that names the commit, the dirty paths and the
+16-hex prefix of `spec/a21h14.json`. `BZT_BENCH_REPEATS` overrides the count for a quick local
+loop; anything quoted must come from the default.
+
+Measured on this container (Python 3.13, one core, `python3 -m core.cli reproduce-report`,
+24 s wall clock):
+
+| format | path | encode ns/value | decode ns/value | exact add ns | dot ns | repeats |
+|---|---|---|---|---|---|---|
+| q1616 | python | 1,734.8 | 646.7 | 2,374.9 | 3,175.5 | 30 |
+| p24 (binary32) | python | 7,674.5 | 3,758.2 | 5,611.2 | 9,662.2 | 30 |
+| posit32 | python | 12,842.9 | 7,517.0 | 9,206.5 | 16,994.2 | 30 |
+| **a21h14** | python | **104,620.4** | **4,425.9** | 7,556.0 | 13,603.4 | 30 |
+| a21h14 | native (C) | 630.1 | 649.3 | — | — | — |
+
+Read this honestly:
+
+* **The Python encoder is slow** — 104.6 µs per value, 14x the pure-Python binary32 path and 166x
+  the C core. That is the price of the exact nearest-code search over three grids in pure Python
+  with `Fraction` arithmetic. It is a prototype cost, not a property of the format: the same
+  algorithm in C is 630 ns.
+* **Decode is fine** — 4.4 µs, comparable to posit32 (7.5 µs) and only 1.2x binary32's Python path.
+* The arithmetic columns are exact-accumulation costs (`ExactSum`), not hardware floats; they are
+  included because the ML tests use them.
+
+Do not compare the Python rows to the native row and call it a format comparison: that is a
+language comparison. The only format-vs-format claims come from the C table in §9 below.
+
+## 9. Native encoder: 30-repetition protocol (the one to quote)
 
 `results/native_bench.csv` is a single timed loop per operation, and a single loop cannot separate
 a 0.1 ns change from the noise of a shared runner — we published a "9% faster" claim on such a row

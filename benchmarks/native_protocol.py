@@ -12,6 +12,8 @@ number reproducible (`results/native_protocol_env.json`). Raw samples go to
 
 from __future__ import annotations
 
+from benchmarks.protocol import dirty_paths  # noqa: F401  (re-exported for the manifest)
+
 import argparse
 import csv
 import json
@@ -23,19 +25,6 @@ import subprocess
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 BIN = ROOT / "csrc" / "profile_encode"
 RESULTS = ROOT / "results"
-
-
-def dirty_paths() -> list[str]:
-    """Paths with uncommitted changes. Parsed on whitespace because `git status --porcelain -z`
-    pads the status field, and a leading space is exactly what a naive slice loses."""
-    out = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain=v1", "-z"],
-                         capture_output=True, text=True, check=False).stdout
-    paths = []
-    for entry in out.split("\0"):
-        fields = entry.split(maxsplit=1)
-        if len(fields) == 2:
-            paths.append(fields[1])
-    return paths
 
 
 def environment() -> dict:
