@@ -1,8 +1,8 @@
 {
-  "experiment_id": "20261230T124205Z-benchmark-ml",
-  "timestamp_utc": "2026-12-30T12:42:05+00:00",
+  "experiment_id": "20261230T132319Z-benchmark-ml",
+  "timestamp_utc": "2026-12-30T13:23:19+00:00",
   "agent": "openhands",
-  "git_commit": "c90894c17108e97a67082c4a844dc4a0cc53e3ad",
+  "git_commit": "3f52fc12f28b9288dd081751eacee2252107f5e6",
   "dirty_tree": false,
   "dirty_paths": [],
   "hypothesis": "Training a tiny MLP with weights rounded through A21H after every step does not change its test loss, while bf16 does \u2014 the format is not an ML accuracy lever at 32 bits.",

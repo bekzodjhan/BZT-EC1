@@ -4,7 +4,7 @@ A verified numeric ecosystem: one interface, one registry, one selector, one ben
 one audit trail — and no claim that is not backed by a number in `results/` and a record in
 `experiments/`.
 
-**Research preview (v0.7.0).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
+**Research preview (v0.8.0).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
 why.
 
 The flagship format is **BZT-A21H v1.4**: a 32-bit adaptive format that spends two class bits to
@@ -99,6 +99,11 @@ Same 32 bits, same inputs, exact rational reference:
 
 `N = 7` is the smallest width that keeps the promise up to 128, and among those it is the most
 precise. The design rule is "the smallest zone that covers the workload", not "wider is better".
+
+**Verification (P0 audit)** — a decoder written from the spec, sharing no code with the engine,
+reproduces **400,000 random codes with 0 mismatches**; brute force over both grids finds **0
+counterexamples in 80,000 values** to the ±2 nearest-code search; CI now fails if the C/Python
+parity suite would skip. Findings and verdicts: `docs/AUDIT_P0.md`.
 
 **ML (toy, honest)** — training a small MLP with weights rounded through each format after every
 step: A21H 0.2382 test loss = float64 0.2382, fp16 also 0.2382, **bf16 control 0.2412**. The format

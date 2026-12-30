@@ -171,11 +171,12 @@ def cmd_test(args) -> int:
 
 
 # ---- benchmarks ----------------------------------------------------------
-SUITES = ("accuracy", "speed", "quant", "compression", "fields", "ml", "pareto", "all")
+SUITES = ("accuracy", "speed", "quant", "compression", "fields", "ml", "nearest",
+          "pareto", "all")
 
 
 def cmd_benchmark(args) -> int:
-    from benchmarks import accuracy, compression, fields, ml_task, pareto, quant, speed
+    from benchmarks import accuracy, compression, fields, ml_task, nearest, pareto, quant, speed
 
     out = Path(args.out) if args.out else ROOT / "results"
     out.mkdir(parents=True, exist_ok=True)
@@ -195,6 +196,11 @@ def cmd_benchmark(args) -> int:
         rows = compression.run(out)
         print(f"compression: {len(rows)} rows -> {out / 'compression.csv'}")
         _record("compression", rows)
+    if args.suite in ("nearest", "all"):
+        rows = nearest.run(out)
+        bad = sum(r["counterexamples"] for r in rows)
+        print(f"nearest:     {len(rows)} formats, {bad} counterexamples -> {out / 'nearest.csv'}")
+        _record("nearest", rows)
     if args.suite in ("ml", "all"):
         try:
             rows = ml_task.run(out)
@@ -221,6 +227,8 @@ HYPOTHESES = {
     "compression": "A21H codes compress no better than binary32 codes under Gorilla/zlib.",
     "fields": "On 3-D fields at an equal 2^-20 error bound, A21H plus a field-split codec needs "
               "fewer bits than ZFP 1.0.1.",
+    "nearest": "The ±2 seeded ring search returns the nearest representable value: brute force "
+               "over the neighbouring cells and both grids finds no counterexample.",
     "ml": "Training a tiny MLP with weights rounded through A21H after every step does not change "
           "its test loss, while bf16 does — the format is not an ML accuracy lever at 32 bits.",
 }
@@ -243,6 +251,8 @@ def _record(suite: str, rows: list[dict]) -> None:
         status = "reproduced" if pairs and all(
             by[(f, "a21h14+split")]["bits_per_value"] < by[(f, "zfp@2^-20")]["bits_per_value"]
             for f in pairs) else "not_reproduced"
+    elif suite == "nearest":
+        status = "reproduced" if all(r["counterexamples"] == 0 for r in rows) else "not_reproduced"
     elif suite == "ml":
         by = {r["format"]: r for r in rows}
         ref = by["float64 (reference)"]["mean_test_loss"]

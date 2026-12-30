@@ -52,10 +52,27 @@ def sweep_format(name: str, shards: int = 4, stride: int = 1009) -> dict:
             raise RuntimeError(f"{name} shard {shard} produced no output")
         for key in COUNTERS:
             total[key] += int(rows[0][key])
+        if int(rows[0]["codes"]) == 0:
+            raise RuntimeError(f"{name} shard {shard} decoded 0 codes")
     total["format"] = name
     total["shards"] = shards
     total["stride"] = stride
-    total["ok"] = (total["codes"] == (1 << 32) and total["value_lost"] == 0)
+    # Invariants, not guesses. `noncanonical` is *expected* to be positive (reserved ring
+    # payloads, redundant zeros); what must hold is that every code was decoded, that the
+    # canonicality sample is fully classified, and that no value was lost on a round trip.
+    problems = []
+    if total["codes"] != 1 << 32:
+        problems.append(f"codes {total['codes']} != 2^32")
+    if total["value_lost"] != 0:
+        problems.append(f"value_lost {total['value_lost']}")
+    if total["canonical"] + total["noncanonical"] != total["checked_canonical"]:
+        problems.append("canonical + noncanonical != checked_canonical "
+                        f"({total['canonical']} + {total['noncanonical']} != "
+                        f"{total['checked_canonical']})")
+    if total["checked_canonical"] == 0:
+        problems.append("canonicality was never checked (stride too large)")
+    total["problems"] = "; ".join(problems)
+    total["ok"] = not problems
     return total
 
 
@@ -65,7 +82,7 @@ def run(out: Path, formats: tuple[str, ...] = FORMATS, shards: int = 4,
     out.mkdir(parents=True, exist_ok=True)
     rows = [sweep_format(name, shards, stride) for name in formats]
     path = out / "exhaustive.csv"
-    fields = ["format", "shards", "stride", *COUNTERS, "ok"]
+    fields = ["format", "shards", "stride", *COUNTERS, "problems", "ok"]
     with path.open("w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=fields)
         writer.writeheader()

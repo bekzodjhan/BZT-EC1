@@ -274,6 +274,27 @@ All `2^32` codes, six formats, four shards: `codes = 4,294,967,296`, `value_lost
 `NaN` class decodes to `NaN`, infinity reserved payloads decode to `inf`. `a21h14` has `16,777,216`
 unreachable ring codes (`n = 0`), i.e. 0.39 % of the space — legal duplicates, never emitted.
 
+### 5.65 Verification: a second decoder, a brute force, and a self-critique
+
+Three checks exist because a single implementation cannot check itself.
+
+**A second decoder.** `modules/numeric/independent.py` decodes `a21h14`, `a21h14_n9`, `a21h1h`,
+`a21h1u` and `p24` from §3 of this paper, importing nothing from the engine and using no floats. It
+agrees with the engine on 400,000 random codes and on every boundary named in the spec. Writing it
+exposed four defects in the normative text (the ring payload split, the divergent `n = 0` rule, a
+missing section for the one-class-bit formats, and two wrong constants); all four are fixed and the
+constants are now asserted by a test.
+
+**A brute force instead of a seed.** The ring encoder seeds a nearest-code search with `r_of_u`
+and looks at `r0 - 2 .. r0 + 2`. That is fast and, on 80,000 targeted values (mid-cell, just above
+and just below an integer, across four formats), it returns the nearest code exactly — 0
+counterexamples in `results/nearest.csv`. It is still not a proof, and the claim is filed as open.
+
+**A self-critique.** `docs/AUDIT_P0.md` re-checks the review's findings against the tree: three are
+refuted with evidence, two were real and are fixed, one is open and now measured. The maturity table
+in that document places the format at L4 (verified, benchmarked) and the hardware story at L0
+(absent), which is what the ledger has said since v0.1.0.
+
 ### 5.7 ML: exactness, and a task that does not care
 
 Dot products, matrix multiplication and softmax over quantized codes are *exact* when accumulated

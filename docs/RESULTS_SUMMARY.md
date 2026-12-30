@@ -241,6 +241,22 @@ format, so "no difference" for A21H is a result, not a dead experiment. **At >= 
 the format is not an ML accuracy lever**; whatever A21H offers an ML pipeline is storage,
 compression and exact accumulation, not model quality.
 
+## 12b. Verification strength (P0 audit, v0.8.0)
+
+| check | scope | result |
+|---|---|---|
+| exact path vs decode | 165,000 random codes, 6 formats | 0 mismatches (F-A16 re-verified, not assumed) |
+| independent decoder | 400,000 random codes + all spec boundaries, 5 formats | 0 mismatches |
+| nearest-code brute force | 80,000 targeted values, 4 formats (`results/nearest.csv`) | **0 counterexamples** |
+| registry name parity | Python registry vs C sweep | 7/7 names present after `legacy.py` |
+| CI native parity | enforced with `BZT_REQUIRE_NATIVE=1` | fails without `libbzt.so` (proved by moving it) |
+| exhaustive driver invariants | `canonical + noncanonical == checked_canonical` | now checked per format |
+
+What the audit changed in the *spec*: the ring payload split, the `n = 0` divergence between
+variants, a normative section for the one-class-bit formats, and two wrong constants (`2^-51` →
+`2^-50`, `2^-530` → `2^-529`). Four findings, all found by writing a second decoder — which is the
+argument for having one.
+
 ## 13. What the numbers do not support
 
 * "A21H is better than binary32": false in general, true only inside the zone for absolute error.

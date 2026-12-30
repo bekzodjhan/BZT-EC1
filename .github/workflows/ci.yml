@@ -25,7 +25,9 @@ jobs:
         run: make -C csrc selftest && ./csrc/selftest
       - name: import without numpy
         run: python -c "import core, modules, formats, selector, experiments, ai_precision, compression; print(sorted(core.names()))"
-      - name: tests
+      - name: tests (native parity is mandatory here, see F-A15)
+        env:
+          BZT_REQUIRE_NATIVE: "1"
         run: python -m pytest tests -q
       - name: self-test (formats + native parity)
         run: python -m core.cli self-test
@@ -48,6 +50,8 @@ jobs:
         run: make -C csrc libbzt.so
       - name: reproduce the report
         run: python -m core.cli reproduce-report
+      - name: nearest-code brute force
+        run: python -m core.cli benchmark --suite nearest
       - name: native benchmark
         run: make -C csrc && ./csrc/bench_v14 --csv > results/native_bench.csv
       - name: upload results

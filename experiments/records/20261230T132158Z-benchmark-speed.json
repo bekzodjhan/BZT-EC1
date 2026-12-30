@@ -1,8 +1,8 @@
 {
-  "experiment_id": "20261230T124201Z-benchmark-speed",
-  "timestamp_utc": "2026-12-30T12:42:01+00:00",
+  "experiment_id": "20261230T132158Z-benchmark-speed",
+  "timestamp_utc": "2026-12-30T13:21:58+00:00",
   "agent": "openhands",
-  "git_commit": "c90894c17108e97a67082c4a844dc4a0cc53e3ad",
+  "git_commit": "3f52fc12f28b9288dd081751eacee2252107f5e6",
   "dirty_tree": false,
   "dirty_paths": [],
   "hypothesis": "The native C path is at least 10x faster than the Python reference for A21H encode.",
@@ -23,28 +23,28 @@
     "rows": 5,
     "summary": {
       "p24/python": {
-        "encode_ns": 7731.299992883578,
-        "decode_ns": 3849.9333216653517,
-        "dot_ns": 10181.209996517282
+        "encode_ns": 7417.263307919105,
+        "decode_ns": 3610.499989008531,
+        "dot_ns": 9394.439999596216
       },
       "a21h14/python": {
-        "encode_ns": 151066.10003082702,
-        "decode_ns": 4378.6000363373505,
-        "dot_ns": 13453.860003210139
+        "encode_ns": 148610.8666479898,
+        "decode_ns": 4225.566663080826,
+        "dot_ns": 13287.875000969507
       },
       "q1616/python": {
-        "encode_ns": 1750.1000062717746,
-        "decode_ns": 643.466628389433,
-        "dot_ns": 3155.4500019410625
+        "encode_ns": 1683.5333372000605,
+        "decode_ns": 609.1666485493382,
+        "dot_ns": 3138.3200039272197
       },
       "posit32/python": {
-        "encode_ns": 12613.633346821493,
-        "decode_ns": 7485.933359324311,
-        "dot_ns": 17701.61999593256
+        "encode_ns": 12578.000023495406,
+        "decode_ns": 7366.300026963775,
+        "dot_ns": 16718.849503376987
       },
       "a21h14/native": {
-        "encode_ns": 751.8333344099423,
-        "decode_ns": 706.9666753523052,
+        "encode_ns": 654.0333076069752,
+        "decode_ns": 659.9667055221895,
         "dot_ns": NaN
       }
     }

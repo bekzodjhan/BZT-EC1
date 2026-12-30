@@ -1,8 +1,8 @@
 {
-  "experiment_id": "20261230T124203Z-benchmark-compression",
-  "timestamp_utc": "2026-12-30T12:42:03+00:00",
+  "experiment_id": "20261230T132200Z-benchmark-compression",
+  "timestamp_utc": "2026-12-30T13:22:00+00:00",
   "agent": "openhands",
-  "git_commit": "c90894c17108e97a67082c4a844dc4a0cc53e3ad",
+  "git_commit": "3f52fc12f28b9288dd081751eacee2252107f5e6",
   "dirty_tree": false,
   "dirty_paths": [],
   "hypothesis": "A21H codes compress no better than binary32 codes under Gorilla/zlib.",
