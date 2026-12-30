@@ -50,8 +50,12 @@ python3 -m core.cli experiment verify      # records complete and from a clean t
   how F-S5 (layout-hardcoded infinity) and F-S6 (tie-break) were found.
 - `canon_inf` is a function of the layout (`inf_code(layout)`); never hardcode `0x7F800000`-style
   constants in an encoder or in `csrc/`.
-- The ±2 window is measured (`benchmarks/ring_window.py`, 23.6M Voronoi interiors), not proved.
-  `tests/test_ring_window.py` must pass `out=` so it cannot overwrite the published scan.
+- The ring window is ±1 and the argument for it lives in `proofs/nearest_code.md`: the two
+  structural lemmas are proved, the global statement is proved by a case analysis on the exponent
+  of `d` plus exhaustive verification (`benchmarks/ring_window.py`). Keep `tests/test_ring_window.py`
+  passing `out=` so it cannot overwrite the published scan.
+- The fast path must search the same six candidates as `bzt.c` (the reference). A wider window is
+  not "safer" — it is unverifiable extra work.
 - `benchmarks/zone_split.py` prices the A22/A23 trade-off (zone width vs ring resolution).
 - `tests/test_p24_ieee.py` pins P24 to `struct.pack("<f")`: 40k cases, 0 mismatches.
 - Numbers live in `results/*.csv`; every claim in `docs/` names its CSV and status.
@@ -65,3 +69,12 @@ python3 -m core.cli experiment verify      # records complete and from a clean t
   background and poll the log rather than in the foreground.
 - `csrc/libbzt.so` and `csrc/selftest` are tracked binaries: rebuilding them dirties the tree, so
   commit them together with the C change they came from.
+- Quote speed only from `python3 -m benchmarks.native_protocol --reps 30` (median + IQR + raw
+  samples). A single timed loop (`results/native_bench.csv`) cannot separate 0.1 ns from noise;
+  `docs/BENCHMARK_PROTOCOL.md` §8 records what that cost us once already.
+- `git status --porcelain` pads its status field, so `line[3:]` loses a character when the whole
+  output has been `.strip()`ed. Parse with `split(maxsplit=1)`, as `benchmarks/native_protocol.py`
+  does.
+- Records must be generated from a clean tree: commit the code, then run the suites, then commit
+  `experiments/records/` and `results/` separately. `docs/MASTER_PLAN_GAP.md` tracks what the
+  external master plan still expects.
