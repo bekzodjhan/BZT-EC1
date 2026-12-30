@@ -1,0 +1,7 @@
+format,grid,codes,worst_offset,violations,detail
+a21h14,hull,4194304,1,0,
+a21h14,uniform,4194304,0,0,
+a21h14_n9,hull,1048576,1,0,
+a21h14_n9,uniform,1048576,0,0,
+a21h1h,hull_flt,8388608,1,0,
+a21h1u,fix,8388608,0,0,

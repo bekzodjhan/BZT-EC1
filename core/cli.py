@@ -172,11 +172,12 @@ def cmd_test(args) -> int:
 
 # ---- benchmarks ----------------------------------------------------------
 SUITES = ("accuracy", "speed", "quant", "compression", "fields", "ml", "nearest",
-          "pareto", "all")
+          "indep-encode", "ring-window", "pareto", "all")
 
 
 def cmd_benchmark(args) -> int:
-    from benchmarks import accuracy, compression, fields, ml_task, nearest, pareto, quant, speed
+    from benchmarks import (accuracy, compression, fields, indep_encode, ml_task, nearest, pareto,
+                            quant, ring_window, speed)
 
     out = Path(args.out) if args.out else ROOT / "results"
     out.mkdir(parents=True, exist_ok=True)
@@ -212,6 +213,18 @@ def cmd_benchmark(args) -> int:
         rows = fields.run(out)
         print(f"fields:      {len(rows)} rows -> {out / 'fields.csv'}")
         _record("fields", rows)
+    if args.suite in ("indep-encode", "all"):
+        path = indep_encode.run()
+        rows = _csv_rows(path)
+        bad = sum(int(r["differ"]) for r in rows)
+        print(f"indep-encode:{len(rows)} rows, {bad} disagreements -> {path}")
+        _record("indep-encode", rows)
+    if args.suite in ("ring-window", "all"):
+        path = ring_window.run()
+        rows = _csv_rows(path)
+        worst = max(int(r["worst_offset"]) for r in rows)
+        print(f"ring-window: worst |r*-r0| = {worst} -> {path}")
+        _record("ring-window", rows)
     if args.suite in ("pareto", "all"):
         rows = pareto.run(out)
         print(f"pareto:      {len(rows)} rows -> {out / 'pareto.csv'}")
@@ -229,9 +242,21 @@ HYPOTHESES = {
               "fewer bits than ZFP 1.0.1.",
     "nearest": "The ±2 seeded ring search returns the nearest representable value: brute force "
                "over the neighbouring cells and both grids finds no counterexample.",
+    "indep-encode": "An encoder written from the spec alone (bisection on the exact decode, no "
+                    "seed, no window) chooses the same canonical code as the engine on every "
+                    "dataset.",
+    "ring-window": "The ±2 seed window contains the nearest ring index everywhere, measured over "
+                   "every Voronoi cell interior of one representative cell per grid.",
     "ml": "Training a tiny MLP with weights rounded through A21H after every step does not change "
           "its test loss, while bf16 does — the format is not an ML accuracy lever at 32 bits.",
 }
+
+
+def _csv_rows(path) -> list[dict]:
+    import csv
+
+    with Path(path).open() as fh:
+        return list(csv.DictReader(fh))
 
 
 def _record(suite: str, rows: list[dict]) -> None:
@@ -259,6 +284,11 @@ def _record(suite: str, rows: list[dict]) -> None:
         control = by["bf16"]["mean_test_loss"] - ref
         formats = [by[k]["mean_test_loss"] - ref for k in ("p24", "a21h14", "a21h1u", "fp16")]
         status = ("reproduced" if control > 0.001 and max(formats) < 0.001
+                  else "not_reproduced")
+    elif suite == "indep-encode":
+        status = "reproduced" if all(int(r["differ"]) == 0 for r in rows) else "not_reproduced"
+    elif suite == "ring-window":
+        status = ("reproduced" if all(int(r["worst_offset"]) <= 2 for r in rows)
                   else "not_reproduced")
     elif suite in ("accuracy", "quant", "compression"):
         status = "reproduced"

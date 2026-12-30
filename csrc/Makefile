@@ -16,7 +16,21 @@ selftest: selftest_fast.c bzt.c bzt_fast.c
 check: selftest
 	./selftest
 
-clean:
-	rm -f libbzt.so selftest
+# Sanitizer build: the exhaustive sweep walks 2^32 codes through this code, so an out-of-bounds
+# read has 4.3e9 chances to happen. `make sanitize` builds an instrumented copy under a different
+# name so the ordinary library stays optimised, then runs the fuzz driver over random codes.
+ASAN ?= -fsanitize=address,undefined -fno-omit-frame-pointer -g
 
-.PHONY: all check clean
+libbzt_asan.so: bzt.c bzt_fast.c bzt.h bzt_fast.h
+	$(CC) -O1 $(ASAN) -fPIC -shared -o $@ bzt.c bzt_fast.c $(LDLIBS)
+
+fuzz_asan: fuzz_decode.c bzt.c bzt_fast.c
+	$(CC) -O1 $(ASAN) -o $@ fuzz_decode.c bzt.c bzt_fast.c $(LDLIBS)
+
+sanitize: libbzt_asan.so fuzz_asan
+	./fuzz_asan 200000
+
+clean:
+	rm -f libbzt.so selftest libbzt_asan.so fuzz_asan
+
+.PHONY: all check sanitize clean

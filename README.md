@@ -4,7 +4,7 @@ A verified numeric ecosystem: one interface, one registry, one selector, one ben
 one audit trail — and no claim that is not backed by a number in `results/` and a record in
 `experiments/`.
 
-**Research preview (v0.8.0).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
+**Research preview (v0.9.0).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
 why.
 
 The flagship format is **BZT-A21H v1.4**: a 32-bit adaptive format that spends two class bits to
@@ -46,6 +46,9 @@ bzt-ec1 select --dataset market_cents --max-abs 1e-6
 bzt-ec1 encode a21h14 1.0000001          # -> 0x0049AD7F
 bzt-ec1 test --all                       # 142 tests
 bzt-ec1 benchmark --suite all            # writes results/*.csv + experiment records
+bzt-ec1 benchmark --suite ring-window    # ±2 seed window vs. the true nearest ring index
+bzt-ec1 benchmark --suite indep-encode   # spec-only encoder vs. the engine, per dataset
+make -C csrc sanitize                    # ASan+UBSan fuzz over random codes
 bzt-ec1 exhaustive --shards 4 --stride 1009   # all 2^32 codes x 6 formats (~4 min)
 bzt-ec1 experiment verify
 bzt-ec1 reproduce-report

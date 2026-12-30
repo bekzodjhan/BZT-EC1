@@ -257,6 +257,46 @@ variants, a normative section for the one-class-bit formats, and two wrong const
 `2^-50`, `2^-530` → `2^-529`). Four findings, all found by writing a second decoder — which is the
 argument for having one.
 
+## 12c. Verification strength (P1 audit, v0.9.0)
+
+| check | scope | result |
+|---|---|---|
+| independent **encoder** | 20,820 values, 4 formats, 13 datasets (`results/independent_encode.csv`) | **0 disagreements** with the engine's code choice |
+| ±2 ring window | every Voronoi cell interior of one representative cell per grid, 23.6M points (`results/ring_window.csv`) | worst \|r*−r0\| = **1** against ±2, 0 violations |
+| C fuzz under ASan+UBSan | 1,000,000 random codes × 5 formats = 5M decodes | **0 failures, 0 sanitizer reports** |
+| layout specials | ±inf, ±0, NaN, overflow, underflow for 4 layouts, Python **and** C | pass after F-S5 |
+| tie-break | exact midpoints between neighbours, 4 formats | pass after F-S6 |
+
+The independent encoder found two real defects within minutes (F-S5: `a21h14_n9` encoded infinity and
+overflow as 2^512 because the canonical-infinity constant was hardcoded for E = 8; F-S6: the
+one-class-bit encoder broke its own "even payload" tie-break). Both are fixed in Python and C, with
+regression tests, and both are written up in `AUDIT_P1.md`.
+
+## 12d. Zone width N = 5..9 (`results/zone_width.csv`)
+
+Payload is 29 bits, so `N + F = 29`: one more zone bit is one less ring fraction bit.
+
+| N | F | max abs, market_cents | max abs, near_integer | values inside the zone |
+|---|---|---|---|---|
+| 5 | 24 | 2.95e-08 | 3.63e-09 | 99 / 400 |
+| 6 | 23 | 5.95e-08 | 7.44e-09 | 184 / 400 |
+| **7** | **22** | **1.19e-07** | **1.48e-08** | **400 / 400** |
+| 8 | 21 | 2.38e-07 | 2.96e-08 | 400 / 400 |
+| 9 | 20 | 4.73e-07 | 5.96e-08 | 400 / 400 |
+
+## 12e. Native speed, in C (`results/native_bench.csv`)
+
+2^20 values, 7 repeats, `-O2`, AMD EPYC 9B14 (nanoseconds per operation):
+
+| format | encode | decode | add | mul | div | dot | accumulate |
+|---|---|---|---|---|---|---|---|
+| float32 (hardware) | 0.94 | 0.89 | 0.89 | 0.89 | 0.96 | 2.66 | — |
+| `a21h14` | 45.2 | 8.0 | 64.7 | 68.7 | 45.0 | 30.4 | 27.9 |
+| `a21h14_n9` | 43.6 | 7.3 | 64.9 | 65.1 | 62.4 | 31.4 | 24.4 |
+
+Decode is ~9x hardware float32; encode and in-format arithmetic are ~50–75x, because arithmetic in a
+software format means decode → operate in binary64 → encode.
+
 ## 13. What the numbers do not support
 
 * "A21H is better than binary32": false in general, true only inside the zone for absolute error.

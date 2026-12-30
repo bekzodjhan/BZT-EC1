@@ -23,6 +23,8 @@ jobs:
         run: make -C csrc libbzt.so
       - name: C selftest
         run: make -C csrc selftest && ./csrc/selftest
+      - name: C fuzz under address/UB sanitizers
+        run: make -C csrc sanitize && ./csrc/fuzz_asan 200000
       - name: import without numpy
         run: python -c "import core, modules, formats, selector, experiments, ai_precision, compression; print(sorted(core.names()))"
       - name: tests (native parity is mandatory here, see F-A15)
@@ -52,6 +54,8 @@ jobs:
         run: python -m core.cli reproduce-report
       - name: nearest-code brute force
         run: python -m core.cli benchmark --suite nearest
+      - name: ring-window scan (every Voronoi cell interior)
+        run: python -m core.cli benchmark --suite ring-window
       - name: native benchmark
         run: make -C csrc && ./csrc/bench_v14 --csv > results/native_bench.csv
       - name: upload results

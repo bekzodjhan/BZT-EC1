@@ -9,4 +9,7 @@ results/*.tmp
 csrc/libbzt.so
 csrc/selftest
 csrc/bench_v14
+csrc/fuzz_asan
 csrc/build/
+csrc/libbzt_asan.so
+nohup.out

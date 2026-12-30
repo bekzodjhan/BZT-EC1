@@ -21,6 +21,23 @@ todo — the todos live in `docs/ROADMAP.md`.
    workload with larger values needs a different `N` and therefore a different format version
    (`docs/FORMAT_SPEC.md`, "Choosing the zone width").
 
+## Verification and implementations
+
+5b. **The C path takes a `double`, so it cannot round-trip every code.** The ring grid is finer than
+   a double near the top of the zone (|x| in [64,128) with a 2^-49 step needs 56 bits). Measured on
+   random codes: 1.2 % of `a21h14`, 1.1 % of `a21h14_n9`, 3.0 % of `a21h1h` codes come back one
+   format ULP away after `decode → encode` in C. The Python path keeps a `Fraction` and is exact.
+   An exact C API would need a 64-bit-mantissa path or a rational pair.
+5c. **The ±2 ring window is measured, not proved.** 23.6 million Voronoi cell interiors (all cells,
+   one representative cell per grid, three points each) show a worst seed offset of 1 against a
+   window of ±2 (`results/ring_window.csv`). A seed jump between the sampled interior fractions is
+   not excluded by this measurement.
+5d. **No SZ3 / MGARD / SPERR baseline.** `pip download sz3`, `mgard`, `sperr` all return "No matching
+   distribution found"; no source build was attempted. ZFP is the only real compression baseline
+   here, and no numbers are claimed for the others.
+5e. **The independent encoder exists for four formats only** (`a21h14`, `a21h14_n9`, `a21h1h`,
+   `a21h1u`). `p24`, `q1616` and `posit32` have no second implementation.
+
 ## Compute
 
 6. **Exact accumulation is exact only for dyadic formats.** `posit32` is not dyadic; it has no

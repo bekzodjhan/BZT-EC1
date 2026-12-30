@@ -113,7 +113,8 @@ class _A21H1(Format):
             ring = self._encode_ring(a)
             if ring is not None:
                 dist = abs(self.decode(ring) - a)
-                if best[0] is None or dist < best[0]:   # ties prefer BODY (class rank 0)
+                # ties prefer BODY: class rank 0 is below RING's 1 (spec §1)
+                if best[0] is None or dist < best[0]:
                     best = (dist, ring)
         if best[1] is None:                            # underflow to zero
             return sign
@@ -148,10 +149,22 @@ class _A21H1(Format):
                 continue
             value = Fraction(n) + self.grid.u_of_r(r)
             dist = abs(value - a)
-            key = (dist, r)
+            # spec §1.1 / §1: nearest, then even payload LSB (round-half-to-even). Comparing
+            # only `dist` and keeping the first candidate broke that rule on exact ties (F-S6).
+            key = (dist, r & 1, r)
             if best is None or key < best[0]:
                 best = (key, (RING << CLASS_SHIFT) | (n << N_SHIFT) | r)
         return best[1] if best else None
+
+    def is_canonical(self, code: int) -> bool:
+        """A code is canonical when encoding its value reproduces it (layout-derived)."""
+        v = self.decode(code)
+        if isinstance(v, str):
+            if v == "nan":
+                return code == NAN_CODE
+            return self.encode(float(v)) == code
+        neg_zero = v == 0 and code & SIGN
+        return self.encode(-0.0 if neg_zero else v) == code
 
     # ---- metrics --------------------------------------------------------
     def ulp(self, value):

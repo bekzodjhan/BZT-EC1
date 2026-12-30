@@ -31,7 +31,7 @@ from .a21 import (A21, A21_FIX, A21_N9, A21_FIX_N9, BODY, CLASS_SHIFT, NAN, RING
 from .reference import pow2
 
 # canonical specials: the sign is or-ed in, so these are the sign-less payloads
-CANON_INF = (BODY << CLASS_SHIFT) | (0xFF << 21)      # 0x3FE00000
+CANON_INF = (BODY << CLASS_SHIFT) | (0xFF << 21)      # 0x3FE00000, valid only for E = 8, M = 21
 CANON_NAN = 0x7FFFFFFF
 RING_UNIFORM = 2
 
@@ -82,6 +82,16 @@ class V14Format:
         return self.hull.bias
 
     @property
+    def canon_inf(self) -> int:
+        """Canonical infinity *for this layout*: BODY with the top exponent and a zero payload.
+
+        The module constant `CANON_INF` hardcodes E = 8, M = 21, which is wrong for any variant
+        that changes the exponent or significand width (F-S5: `a21h14_n9` encoded infinity as
+        `0x3FE00000`, i.e. 2^512, and overflow silently produced a finite number).
+        """
+        return (BODY << CLASS_SHIFT) | (((1 << self.E) - 1) << self.M)
+
+    @property
     def e_max(self):
         return self.hull.e_max
 
@@ -104,7 +114,7 @@ class V14Format:
 
     def encode_frac(self, x, negative_zero: bool = False) -> int:
         if isinstance(x, float) and not math.isfinite(x):
-            return CANON_NAN if x != x else ((SIGN if x < 0 else 0) | CANON_INF)
+            return CANON_NAN if x != x else ((SIGN if x < 0 else 0) | self.canon_inf)
         if isinstance(x, float) and x == 0.0:
             negative_zero = negative_zero or math.copysign(1.0, x) < 0
         if isinstance(x, str) and x.strip().startswith("-"):
@@ -115,7 +125,7 @@ class V14Format:
         if a == 0:
             return sign | (BODY << CLASS_SHIFT)          # canonical +-0
         if self.hull._body(a) is None:                   # overflow
-            return sign | CANON_INF
+            return sign | self.canon_inf
         cands = self._candidates(a)
         if not cands:                                    # underflow: BODY rounded to zero
             return sign | (BODY << CLASS_SHIFT)
@@ -164,7 +174,7 @@ class V14Format:
     def is_canonical(self, code: int) -> bool:
         v = self.decode_frac(code)
         if isinstance(v, float):
-            return code == (CANON_NAN if v != v else ((SIGN if v < 0 else 0) | CANON_INF))
+            return code == (CANON_NAN if v != v else ((SIGN if v < 0 else 0) | self.canon_inf))
         return self.encode_frac(v, negative_zero=bool(code & SIGN)) == code & 0xFFFFFFFF
 
     # ---- exact dyadic form -------------------------------------------------
