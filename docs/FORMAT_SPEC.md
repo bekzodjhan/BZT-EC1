@@ -69,7 +69,23 @@ changes the value set and therefore waits for a format version bump.
 | `-inf` | `0xBFE00000` |
 | NaN | any code with `class = 11` (canonical `0x7FFFFFFF`) |
 
-**Tie-break** inside a grid: nearest value, then lowest class rank, then even payload LSB.
+Infinity is **not** a constant of the family, it is a function of the layout:
+
+```
+inf_code(layout) = (BODY << (31 - class_bits)) | ((2^E_bits - 1) << M_bits)
+```
+
+For §1 (`E = 8`, `M = 21`, 2 class bits) that is `0x3FE00000`; for §2 (`E = 10`, `M = 19`) it is
+`0x3FF80000`; for §1.1 (`E = 8`, `M = 22`, 1 class bit) it is `0x3FC00000`. Both the Python engine
+and the C core shipped the `E = 8` constant hardcoded, which made `a21h14_n9` encode infinity — and
+every overflow — as `0x3FE00000`, i.e. `2^512` (defect F-S5, `AUDIT_P1.md`). A layout-dependent
+constant is normative from v0.9.0.
+
+**Tie-break** inside a grid: nearest value, then lowest class rank, then even payload LSB. The
+order matters: a BODY code that ties with a ring code wins because class rank `01` < `00`/`10`, and
+only two codes of the *same* class compare their LSB. `a21h1h`/`a21h1u` implemented only "nearest,
+first candidate wins", so an exact tie could return an odd payload (defect F-S6, `AUDIT_P1.md`);
+all encoders now use the full key `(distance, class rank, payload LSB, code)`.
 
 **Ordering**: `sort_key(code) = (bucket, +-|v| * 2^148)` is exact over all 2^32 codes without
 float. `bucket` is `0` for `-inf`, `1` for negative finite, `2` for `+0`/`-0`, `3` for positive
@@ -113,7 +129,8 @@ those constants; the uniform variant is `u = r / 2^23`. The finest hull step is
 `2^-(31+17+2) = 2^-50`.
 
 Specials: `+0 = 0x00000000`, `-0 = 0x80000000`, `+inf = 0x3FC00000`, `-inf = 0xBFC00000`,
-canonical NaN `= 0x3FFFFFFF` (any `E = 255` code with `m != 0` is NaN). Tie-break and ordering as
+canonical NaN `= 0x3FFFFFFF` (any `E = 255` code with `m != 0` is NaN). The tie-break is the full
+key of §1, not "first candidate wins". Tie-break and ordering as
 in §1. The format is `status: experimental` — it exists to price the second class bit, and the
 answer is in `RESULTS_SUMMARY.md` §10.
 

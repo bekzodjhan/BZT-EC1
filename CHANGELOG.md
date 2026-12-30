@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.9.0 - 2026-12-31
+
+P1 audit: a second **encoder**, two real bugs it found immediately, and the ±2 ring window measured
+over the whole fraction space instead of sampled.
+
+### Added
+
+- **`modules/numeric/independent_encode.py`** — an encoder written from the spec alone: `floor(log2)`
+  and round-half-even for BODY, **bisection on the exact decode** for the ring (no seed, no ±2
+  window, no shared constants), then the documented tie-break key. 20,820 values over 4 formats and
+  13 datasets: **0 disagreements** with the engine (`results/independent_encode.csv`).
+- **`benchmarks/ring_window.py`** + `results/ring_window.csv` — both ring maps re-derived in exact
+  integers (checked against the engine's own `u_of_r`/`r_of_u` on 2,000 samples per grid), then
+  every Voronoi cell interior of one representative cell per grid is scanned. 23.6M points, worst
+  seed offset **1** against a window of ±2, **0 violations**. Translation invariance
+  (`|(n+u(r)) − (n+u_x)| = |u(r) − u_x|`) is what makes one cell cover all 127.
+- **`csrc/fuzz_decode.c`** and `make -C csrc sanitize` — ASan+UBSan build plus a random-code driver:
+  1,000,000 codes × 5 formats = 5,000,000 decodes, **0 failures, 0 sanitizer reports**.
+- **`tests/test_independent_encoder.py`**, **`tests/test_specials_layout.py`**,
+  **`tests/test_ring_window.py`** — 28 new tests (suite: 207 → 235).
+- **`docs/AUDIT_P1.md`** — F-S5, F-S6, the new evidence, and what is still open.
+- CLI suites `indep-encode` and `ring-window`; CI runs the sanitizer fuzz and the ring-window sweep.
+
+### Fixed
+
+- **F-S5 (real bug).** `a21h14_n9` encoded ±infinity — and therefore every overflow — as
+  `0x3FE00000`, which under E = 10, M = 19, bias 511 means **2^512**. The canonical-infinity code was
+  hardcoded for the E = 8 layout in **both** the Python engine (`CANON_INF`) and the C core
+  (`BF_V14_CANON_INF`), which is why the C↔Python parity suite could not see it. `canon_inf` is now
+  derived from the layout (`0x3FF80000` for n9, `0x3FC00000` for the one-class-bit formats).
+- **F-S6 (real bug).** The one-class-bit encoder kept the first candidate on an exact tie, so a tie
+  could return an odd payload and break its own documented round-half-to-even. `_encode_ring` now
+  compares `(distance, payload LSB, code)`.
+- `A21H1H`/`A21H1U` gained `is_canonical` (previously absent, which made `self-test` silently report
+  `False` instead of failing).
+- `results/native_bench.csv` regenerated with the fixed library.
+
 ## 0.8.0 - 2026-12-30
 
 P0 audit: every finding checked against the code, four verdicts reversed, four new defects found.

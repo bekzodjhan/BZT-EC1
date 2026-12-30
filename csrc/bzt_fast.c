@@ -280,7 +280,11 @@ uint32_t bf_encode_hybrid(const afmt *f, double x)
 
 uint32_t bf_encode_v14(const afmt *f, double x)
 {
-    return encode_hybrid_core(f, x, BF_V14_CANON_INF, BZT_BODY << BF_CLASS_SHIFT);
+    /* Infinity is BODY with the top exponent, so the code depends on the layout. Using the
+     * E=8/M=21 constant here made a21h14_n9 encode infinity (and every overflow) as 2^512. */
+    uint32_t inf = (uint32_t)(BZT_BODY << BF_CLASS_SHIFT)
+                 | (((1u << (unsigned)f->E) - 1u) << (unsigned)f->M);
+    return encode_hybrid_core(f, x, inf, BZT_BODY << BF_CLASS_SHIFT);
 }
 
 double bf_decode_v14(const afmt *f, uint32_t code)
