@@ -107,72 +107,148 @@ static inline uint32_t encode_body(const afmt *f, double a, uint32_t sgn, int *o
            (uint32_t)(m - (1ull << f->M));
 }
 
-/* Direct ring candidate (no neighbourhood) plus its exact absolute error. */
+/* Ring geometry, one implementation for both grids.
+
+ * The hybrid encoder needs a candidate from each grid, and both start from the same integer
+ * split, so the split and the level chain live here once and are shared. `ring_split` is taken
+ * by value by both builders because the uniform grid bumps `n` when the fraction rounds up
+ * past 1 — the hull candidate must not see that bump.
+ */
+typedef struct { uint32_t n; double fp; } ring_split;
+
+static inline ring_split ring_split_of(double a)
+{
+    double fl = floor(a);
+    ring_split s;
+    s.n = (uint32_t)fl;
+    s.fp = a - fl;                                        /* exact */
+    return s;
+}
+
+/* Uniform grid: the nearest multiple of 2^-F, wrapping into the next integer when the fraction
+ * rounds up past 1. The error after that wrap is `1 - fp`, not zero (F-S8: reporting zero let
+ * the uniform code beat a hull code that was 2000x more accurate). */
+static inline uint32_t ring_uniform(const afmt *f, ring_split s, double *err, int *maybe)
+{
+    uint32_t r = (uint32_t)(long long)rint(s.fp * (double)(1u << f->F));
+    *err = 0.0;
+    if (maybe) *maybe = 0;
+    if (r == (1u << f->F)) {
+        r = 0;
+        s.n++;
+        *err = 1.0 - s.fp;
+    } else {
+        *err = fabs(s.fp - (double)r * bf_pow2i(-f->F));
+        if (maybe && 2.0 * *err > bf_pow2i(-f->F)) *maybe = 1;
+    }
+    return (BZT_RING << BF_CLASS_SHIFT) | (s.n << f->F) | r;
+}
+
+/* Hull grid: the level `g` holding the distance `d` to the nearer integer, then the nearest
+ * multiple of that level's step. */
+static inline uint32_t ring_hull(const afmt *f, ring_split s, double *err, int *maybe)
+{
+    int K = f->F - 1, m2 = K - f->hull_s, S = 1 << f->hull_s;
+    unsigned side = s.fp > 0.5;
+    double d = side ? 1.0 - s.fp : s.fp;
+    *err = 0.0;
+    *maybe = 0;
+    if (d <= 0.0) return (BZT_RING << BF_CLASS_SHIFT) | (s.n << f->F);   /* exactly an integer */
+    int g;
+    if (d >= 0.5) g = 0;
+    else {
+        uint64_t db;
+        memcpy(&db, &d, 8);
+        g = -((int)((db >> 52) & 0x7FF) - 1023) - 2;
+        if (g < 0) g = 0;
+        if (g > S - 1) g = S - 1;
+    }
+    int m = 0;
+    if (!(g == S - 1 && d < bf_pow2i(-(S + 1)))) {
+        double t = d * bf_pow2i(g + 2) - 1.0;              /* exact, in [0,1) */
+        m = (int)(long long)rint(t * (double)(1u << m2));
+        if (m >= (1 << m2)) { m = 0; g -= 1; if (g < 0) { g = 0; m = (1 << m2) - 1; } }
+        double resid = t * (double)(1u << m2) - (double)m;
+        if (resid < 0) resid = -resid;
+        *err = resid * bf_pow2i(-(g + 2 + m2));
+        /* refine when the rounding was not clean or when the code sits on a binade edge,
+         * where the neighbouring binade (a different step) can hold a nearer point; also when
+         * the residual is exactly half a step, because then two codes tie and the canonical one
+         * is decided by payload parity, which only the refinement loop applies (F-S9) */
+        if (m == 0 || m == (1 << m2) - 1 || resid == 0.5) *maybe = 1;
+    } else {
+        /* clamped to the deepest gap: the code r = 0 means u = 0, so the error is d */
+        *err = d;
+        *maybe = 1;                       /* a neighbour code may reach the real gap */
+    }
+    uint32_t j = ((uint32_t)(S - 1 - g) << m2) | (uint32_t)m;
+    if (side) j = (1u << K) - 1 - j;
+    return (BZT_RING << BF_CLASS_SHIFT) | (s.n << f->F) | ((side << K) | j);
+}
+
+/* Direct ring candidate of one grid, plus its absolute error. */
 static inline uint32_t encode_ring(const afmt *f, double a, uint32_t sgn, double *err,
                                   int *maybe)
 {
-    double fl = floor(a);
-    uint32_t n = (uint32_t)fl;
-    double fp = a - fl;                                   /* exact */
-    uint32_t r;
-    *err = 0.0;
-    *maybe = 0;
     (void)sgn;
-    if (f->grid == 0) {
-        r = (uint32_t)(long long)rint(fp * (double)(1u << f->F));
-        if (r == (1u << f->F)) { r = 0; n++; *err = 0.0; }
-        else {
-            *err = fabs(fp - (double)r * bf_pow2i(-f->F));
-            if (2.0 * *err > bf_pow2i(-f->F)) *maybe = 1;   /* not the nearest in its binade? */
-        }
-    } else {
-        int K = f->F - 1, m2 = K - f->hull_s, S = 1 << f->hull_s;
-        unsigned side = fp > 0.5;
-        double d = side ? 1.0 - fp : fp;
-        if (d <= 0.0) return (BZT_RING << BF_CLASS_SHIFT) | (n << f->F);
-        int g;
-        if (d >= 0.5) g = 0;
-        else {
-            uint64_t db;
-            memcpy(&db, &d, 8);
-            g = -((int)((db >> 52) & 0x7FF) - 1023) - 2;
-            if (g < 0) g = 0;
-            if (g > S - 1) g = S - 1;
-        }
-        int m = 0;
-        if (!(g == S - 1 && d < bf_pow2i(-(S + 1)))) {
-            double t = d * bf_pow2i(g + 2) - 1.0;          /* exact, in [0,1) */
-            m = (int)(long long)rint(t * (double)(1u << m2));
-            if (m >= (1 << m2)) { m = 0; g -= 1; if (g < 0) { g = 0; m = (1 << m2) - 1; } }
-            double resid = t * (double)(1u << m2) - (double)m;
-            if (resid < 0) resid = -resid;
-            *err = resid * bf_pow2i(-(g + 2 + m2));
-            /* refine when the rounding was not clean or when the code sits on a binade edge,
-             * where the neighbouring binade (a different step) can hold a nearer point */
-            if (m == 0 || m == (1 << m2) - 1) *maybe = 1;
-        } else {
-            /* clamped to the deepest gap: the code r = 0 means u = 0, so the error is d */
-            *err = d;
-            *maybe = 1;                       /* a neighbour code may reach the real gap */
-        }
-        uint32_t j = ((uint32_t)(S - 1 - g) << m2) | (uint32_t)m;
-        if (side) j = (1u << K) - 1 - j;
-        r = (side << K) | j;
-    }
-    return (BZT_RING << BF_CLASS_SHIFT) | (n << f->F) | r;
+    ring_split s = ring_split_of(a);
+    return f->grid ? ring_hull(f, s, err, maybe) : ring_uniform(f, s, err, maybe);
 }
 
-/* Refine a ring candidate over its 5x2 neighbourhood. Only needed where the grid is not
- * locally uniform: near the cell centre (there the two half-grids meet) and in the clamped
- * deepest binade. Everywhere else the direct candidate is already the nearest code, which
- * `selftest_fast` verifies against the reference over millions of values. */
+/* Canonical-order tie-break: class rank, then even payload, then the smaller code. The fast
+ * path used to compare only the error, so an exact tie between two equally distant ring codes
+ * kept whichever the loop saw first — the -1/+1 neighbour, i.e. an odd payload — while the
+ * format rule (and the Python encoder) wants the even code (F-S9, found by the wrap-band parity
+ * test: `1.9999999403949005` encoded as 0x76FFFF here and 0x76FFFE in Python, same value). */
+static inline int ring_tie_less(uint32_t c1, uint32_t c2)
+{
+    unsigned k1 = (c1 >> BF_CLASS_SHIFT) & 3u, k2 = (c2 >> BF_CLASS_SHIFT) & 3u;
+    if (k1 != k2) return k1 < k2;
+    unsigned p1 = c1 & 1u, p2 = c2 & 1u;
+    if (p1 != p2) return p1 < p2;
+    return c1 < c2;
+}
+
+/* Refine a ring candidate over its neighbourhood, comparing *exact* residuals.
+
+ * Doubles are enough to find the seed, but not to settle a tie: two codes can sit at exactly the
+ * same distance, and then the format wants the even payload. `a52` is the value scaled by 2^52
+ * (exact, see `ring_exact_resid`), so the comparison is integer and the result matches the
+ * Python encoder bit for bit — that is what `tests/test_native_parity.py` pins down for the
+ * near-integer band (F-S9).
+ */
+static inline uint64_t ring_u52(const afmt *f, uint32_t r)
+{
+    if (f->grid == 0) return (uint64_t)r << (52 - f->F);
+    if (r == 0) return 0;
+    int K = f->F - 1, m2 = K - f->hull_s;
+    unsigned side = r >> K;
+    uint32_t j = r & ((1u << K) - 1);
+    if (side) j = (1u << K) - 1 - j;
+    int g = ((1 << f->hull_s) - 1) - (int)(j >> m2);
+    uint32_t m = j & ((1u << m2) - 1);
+    uint64_t mant = (1u << m2) + m;                 /* u = mant * 2^-(g+2+m2) */
+    int scale = 52 - (g + 2 + m2);
+    return side ? (1ull << 52) - (mant << scale) : (mant << scale);
+}
+
+/* |a - (nn + u(r))| * 2^52, exactly. a52 < 2^60 for a < 2^7, so the difference fits int64. */
+static inline uint64_t ring_exact_resid(int64_t a52, uint32_t nn, uint64_t u52)
+{
+    int64_t d = a52 - (int64_t)nn * 4503599627370496LL - (int64_t)u52;
+    return d < 0 ? (uint64_t)(-d) : (uint64_t)d;
+}
+
 static uint32_t ring_refine(const afmt *f, double a, uint32_t r0code, double *err)
 {
+    int64_t a52 = (int64_t)floor(a) * 4503599627370496LL
+                + (int64_t)llround((a - floor(a)) * 4503599627370496.0);
     uint32_t nn0 = (r0code & ((1u << BF_CLASS_SHIFT) - 1)) >> f->F;
     int64_t r0 = (int64_t)(r0code & ((1u << f->F) - 1));
     uint32_t zone = (1u << f->N), top = 1u << f->F;
     uint32_t best = r0code;
-    double best_err = *err;
+    uint64_t best_resid = 0;
+    int have = 0;
     for (int dr = -2; dr <= 2; dr++) {
         for (int dn = 0; dn <= 1; dn++) {
             int64_t nn = (int64_t)nn0 + dn, rr = r0 + dr;
@@ -180,15 +256,17 @@ static uint32_t ring_refine(const afmt *f, double a, uint32_t r0code, double *er
             while (rr >= (int64_t)top) { rr -= top; nn += 1; }
             if (nn < 1 || nn >= (int64_t)zone) continue;
             uint32_t code = (BZT_RING << BF_CLASS_SHIFT) | ((uint32_t)nn << f->F) | (uint32_t)rr;
-            double v = (double)nn + ring_u_fast(f, (uint32_t)rr);
-            double e = fabs(v - a);
-            if (e < best_err) { best_err = e; best = code; }
+            uint64_t resid = ring_exact_resid(a52, (uint32_t)nn, ring_u52(f, (uint32_t)rr));
+            if (!have || resid < best_resid || (resid == best_resid && ring_tie_less(code, best))) {
+                best_resid = resid;
+                best = code;
+                have = 1;
+            }
         }
     }
-    *err = best_err;
+    if (have) *err = (double)best_resid * bf_pow2i(-52);
     return best;
 }
-
 
 uint32_t bf_encode(const afmt *f, double x)
 {
@@ -238,20 +316,20 @@ static uint32_t encode_hybrid_core(const afmt *f, double x, uint32_t canon_inf, 
     uint32_t body = encode_body(f, a, 0, &ok, &be);
     if (body == 0u) body = zero;          /* underflow: the format's canonical +-0 (F-13) */
     if (a < 1.0 || a >= (double)(1u << f->N)) return sgn | (ok ? body : canon_inf);
-    afmt hull = *f, fix = *f;
+    afmt hull = *f;
     hull.grid = 1;
-    fix.grid = 0;
-    int maybe_h, maybe_f;
-    uint32_t rh = encode_ring(&hull, a, 0, &he, &maybe_h);
-    uint32_t rf0 = encode_ring(&fix, a, 0, &fe, &maybe_f);
-    (void)maybe_f;
+    ring_split split = ring_split_of(a);
+    int maybe_h;
+    uint32_t rh = ring_hull(&hull, split, &he, &maybe_h);
+    uint32_t rf0 = ring_uniform(&hull, split, &fe, NULL);
     uint32_t rf = (rf0 & ((1u << BF_CLASS_SHIFT) - 1)) | (2u << BF_CLASS_SHIFT);
     if (maybe_h) {                               /* hull only refines when it is uncertain */
         /* seed the refinement with the hull candidate's own error: seeding it with the
          * uniform error let a worse neighbour replace an exact hull code (F-16) */
         double e2 = he;
         uint32_t r2 = ring_refine(&hull, a, rh, &e2);
-        if (e2 < he) { rh = r2; he = e2; }
+        /* a tie counts as an improvement: the refined code is the even-payload one (F-S9) */
+        if (e2 < he || (e2 == he && ring_tie_less(r2, rh))) { rh = r2; he = e2; }
     }
     /* tie-break is the format rule: class rank, then even code, then smaller code */
     uint32_t pick;

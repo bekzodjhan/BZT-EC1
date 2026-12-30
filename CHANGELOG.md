@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.9.3 - 2026-12-31
+
+The fused candidate pass — and the two encoder defects that only exact arithmetic exposes.
+
+### Fixed
+
+- **F-S8**: `ring_uniform` reported `err = 0` when the fraction rounded up past 1 and the
+  candidate wrapped into the next integer. The true error is `1 - fp`, so the hybrid comparison
+  believed the uniform code was exact and could beat a hull code 2000x more accurate:
+  `1.9999999403953268` encoded as `0x40800000` (2.0, err 5.96e-8) instead of `0x0076FFFF`
+  (err 2.8e-14). Invisible to 20k random parity values — the wrap band is 2^-23 wide.
+- **F-S9**: the fast path compared candidate errors as doubles and never applied the payload-parity
+  tie-break, so an exact tie kept the odd neighbour code while the format requires the even one
+  (round-half-to-even). `ring_refine` now compares exact int64 residuals and breaks ties by
+  (class rank, payload parity, code), matching `bzt.c` and the Python encoder.
+
+### Changed
+
+- `csrc/bzt_fast.c`: the ring geometry is one implementation — `ring_split_of`, `ring_hull`,
+  `ring_uniform`, `ring_tie_less` — shared by both candidates instead of two calls each rebuilding
+  the split and the level chain.
+
+### Results (`make -C csrc profile`, same harness, before -> after)
+
+| path | before | after |
+|---|---|---|
+| hybrid in-zone | 42.33 ns | 38.44 ns (-9.2%) |
+| cents in-zone | 43.07 ns | 39.59 ns (-8.1%) |
+| integers in-zone | 19.54 ns | 14.67 ns (-24.9%) |
+| hull only | 8.23 ns | 5.76 ns (-30.0%) |
+| out-of-zone | 12.51 ns | 12.59 ns (noise) |
+
+### Verified
+
+- `make -C csrc check`: 1.6M random values against the reference, 0 mismatches.
+- `make -C csrc sanitize`: 1,000,000 decodes, 0 failed.
+- `tests/test_native_parity.py`: 7 tests including the wrap band and the grid-midpoint ties.
+- `benchmarks/window_cut.py`: 40,000 values, 0 differences; `indep-encode`: 0 disagreements.
+
 ## 0.9.2 - 2026-12-31
 
 Encoder hygiene and a measured answer to "where does encode time go".

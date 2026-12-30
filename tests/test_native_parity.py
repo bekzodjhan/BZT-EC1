@@ -48,3 +48,52 @@ def test_boundary_codes_agree():
                  0xBFE00000, 0xFFFFFFFF):
         py, c = A21H.to_float(code), _native.decode(code)
         assert (py != py and c != c) or py == c
+
+
+def test_encode_matches_python_in_the_wrap_band():
+    """F-S8: when the fraction rounds up past 1, the uniform candidate wraps into the next
+    integer. That band is 2^-23 wide, so 20k random values never land in it; the fractions below
+    are built to sit there and to be unreachable for the hull grid, which is the only case where
+    the wrap's error bookkeeping changes the choice (before the fix the C encoder answered 2.0
+    for 1.99999999999997 — 2000x worse than the hull code it should have picked).
+    """
+    values = []
+    for base in (1.0, 2.0, 5.0, 63.0, 127.0):
+        for j in range(25, 46):
+            for m in (1, 3, 5, 7, 9):
+                fp = 1.0 - 2.0 ** -24 - m * 2.0 ** -j
+                if 0.0 < fp < 1.0:
+                    values.append(base + fp)
+    assert len(values) > 500
+    for x in values:
+        assert A21H.encode(x) == _native.encode(x), x
+
+
+def test_wrap_band_choice_is_the_more_accurate_one():
+    """The chosen code must be at least as accurate as the plain uniform grid would be."""
+    for base in (1.0, 2.0, 63.0):
+        for j in range(25, 46):
+            for m in (1, 5, 9):
+                fp = 1.0 - 2.0 ** -24 - m * 2.0 ** -j
+                if not 0.0 < fp < 1.0:
+                    continue
+                x = base + fp
+                code = A21H.encode(x)
+                chosen = abs(float(A21H.engine.decode_frac(code)) - x)
+                assert chosen <= 1.0 - fp, (x, hex(code), chosen)
+
+
+def test_encode_matches_python_at_ring_grid_midpoints():
+    """Exact ties: the midpoint between two adjacent ring codes is equidistant from both, so the
+    canonical choice is decided by payload parity. Random values never test this (a midpoint is
+    measure zero) and the fast path used to ignore parity entirely (F-S9)."""
+    engine = A21H.engine
+    hull = engine.hull
+    values = []
+    for r in range(1, (1 << hull.F) - 1, 997):
+        u = (hull.u_of_r(r) + hull.u_of_r(r + 1)) / 2
+        if 0 <= u < 1:
+            values.append(1.0 + float(u))          # the midpoint is dyadic, so this is exact
+    assert len(values) > 500
+    for x in values:
+        assert A21H.encode(x) == _native.encode(x), x

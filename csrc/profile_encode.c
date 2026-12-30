@@ -60,5 +60,8 @@ int main(void)
     bench("hybrid wide range", bf_encode_hybrid);
     for (int i = 0; i < N; i++) xs[i] = (double)(1 + rand() % 127);
     bench("integers in-zone", bf_encode_hybrid);
+    for (int i = 0; i < N; i++)
+        xs[i] = (double)(1 + rand() % 127) + (double)(rand() % 101) / 100.0;
+    bench("cents in-zone", bf_encode_hybrid);
     return 0;
 }
