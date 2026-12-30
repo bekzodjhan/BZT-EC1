@@ -24,7 +24,7 @@ from benchmarks import datasets
 from core import get
 from core.format import to_fraction
 
-FORMATS = ("p24", "a21h14", "a22", "a23")
+FORMATS = ("p24", "a21h14", "a22", "a23", "z4", "z128")
 DATASETS = ("near_integer", "market_cents", "uniform_pm128")
 LIMIT = 400
 

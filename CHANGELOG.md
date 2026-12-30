@@ -1,5 +1,88 @@
 # Changelog
 
+All notable changes. Versions follow the format `semantic_version` in `spec/a21h14.json` for the
+format and an ordinary package version for the code.
+
+## 0.14.0 - 2026-12-31
+
+"Beat posit32 and binary32 everywhere" — answered with counting, then with four new formats.
+
+### `proofs/limits.md`: what 32 bits cannot do
+
+Three theorems, every integer re-computed by `tests/test_limits.py`:
+
+1. **Relative ceiling.** No 32-bit format has relative error `2^-25` over `[2^-126, 2^128)`;
+   `2^-24` is the maximum and binary32 attains it using **99.2% of the code space**
+   (4,261,412,864 of 4,294,967,296 codes). There is no room left to improve.
+2. **Zone budget.** `(2^m - 1)·2^k + (254 - m)·2^(r-1) <= 2^31` is the exact frontier between
+   zone width, zone accuracy and relative accuracy.
+3. **The zone costs a bit.** Relative `2^-24` plus absolute `2^-25` on `[1,2)` needs
+   2,155,872,256 codes per sign against 2,147,483,648 — **8,388,608 codes short**.
+
+A single 32-bit format that is best on every axis does not exist. The family is not a compromise;
+it is the only shape that can be best per workload.
+
+### The Z family: four members on the zone frontier
+
+`modules/numeric/zfamily.py` — 1 sign, 2 mode bits, 29 payload. Mode `00` = `[0,1)` (21-bit
+significand), `01` = `[1, 2^m)` fixed point on a `2^-k` grid, `10` = `[2^m, 2^128)` (22-bit
+significand), `11` = NaN. The modes partition the positive line, so the code order *is* the value
+order over the whole space.
+
+| member | zone | absolute error | `domain_telemetry` | encode |
+|---|---|---|---|---|
+| `z4` | `[1,4)` | `2^-28` = 3.7e-09 | 1.90e-06 | 8.2 µs |
+| `z16` | `[1,16)` | `2^-26` = 1.5e-08 | 1.90e-06 | 8.2 µs |
+| `z64` | `[1,64)` | `2^-24` = 6.0e-08 | **5.94e-08** | 8.2 µs |
+| `z128` | `[1,128)` | `2^-23` = 1.2e-07 | 1.19e-07 | **6.5 µs** |
+
+Against the incumbents, same data, exact rational reference:
+
+| axis | best Z member | binary32 | A21H | posit32 |
+|---|---|---|---|---|
+| absolute error in `[1,4)` | **3.70e-09** (`z4`) | 1.18e-07 | 1.18e-07 | 7.39e-09 |
+| absolute error in `[1,128)` | 1.19e-07 (`z128`) | 3.81e-06 | 1.19e-07 | 4.76e-07 |
+| absolute error, telemetry data | **5.94e-08** (`z64`) | 9.53e-07 | 1.19e-07 | 1.19e-07 |
+| encode, pure Python | **6.5 µs** (`z128`) | 7.4 µs | 98.9 µs | 12.4 µs |
+| decode, pure Python | **2.8 µs** (`z128`) | 3.6 µs | 4.2 µs | 7.7 µs |
+| code order = value order | **yes** | yes | **no** (AUD-008) | yes |
+| exact `±0/±inf/NaN` | yes | yes | yes | no `±inf` |
+
+The honest wins:
+
+* **`z128` delivers A21H's zone accuracy with a 15x faster encoder.** Same 1.19e-07 absolute
+  error on `[1,128)`, same specials, no search (one `floor(log2)` plus one rounding), and a code
+  space that is monotone in value — which A21H's is not. It loses only near-integer refinement,
+  where A21H's hull ring reaches 1.48e-08 and `z128`'s uniform grid stays at 1.19e-07.
+* **`z4` beats posit32 in the zone by 2x and encodes 1.5x faster.**
+* **`z64` halves the error of every other format on `domain_telemetry`** (5.94e-08 vs 1.19e-07),
+  because that data lives in `[1,64)` — the case the family exists for.
+
+The honest losses: `z4`/`z16`/`z64` are *worse* than A21H on data that spills outside their zone
+(7.62e-06 vs 1.19e-07 on `synthetic_uniform_pm128`), because everything above `2^m` falls back to
+a 22-bit relative mode. posit32 still wins relative accuracy almost everywhere. That is Theorem 3
+doing its job, and it is why the selector, not a single format, is the answer.
+
+### AUD-008: A21H's ordering claim was false
+
+`spec/a21h14.json` said the sort key was "monotone in value over the whole code space". It is not:
+the classes cover overlapping ranges, so codes are grouped by class. Canonical counterexample:
+`0x1fff9c1a` = 127.9999999998 sorts below `0x200069aa` = 1.5e-40. The spec now says "WITHIN one
+class only", carries the counterexamples and a class-aware comparison recipe; `docs/PAPER.md` §7
+(which already said this) is now consistent with it. No decode rule changed.
+
+### New tooling
+
+`tools/design_space.py` measures every format on the same exact values and prints the
+non-dominated set: `results/design_space.csv`.
+
+Tests: 339 passed, 1 skipped.
+
+## 0.13.1 - 2026-12-31
+
+The speed table's heading read "median of 5 runs" while the data was 30. It now reads the count
+from `results/speed.csv`, so the label cannot drift from the numbers again.
+
 ## 0.13.0 - 2026-12-31
 
 Roadmap Phase 4: the Python suites now run under the same protocol as the native one.

@@ -258,3 +258,44 @@ must keep both columns and the table in agreement.
 | `p24` | `0x7FC00000` | NaN | `nan` |
 | `p24` | `0x00000001` | min subnormal | `1/713623846352979940529142984724747568191373312` |
 | `p24` | `0x7F7FFFFF` | max finite | `340282346638528859811704183484516925440` |
+
+## The Z family — zone-optimised members (experimental, v1.0)
+
+A21H spends its payload on a seven-binade zone and pays with relative accuracy (`2^-22`). The Z
+family parameterises that trade: a member `Z(m, k)` is fixed point on `[1, 2^m)` with grid
+`2^-k`, float-like elsewhere. `proofs/limits.md` shows the trade cannot be avoided, so the family
+is the way to be best on each workload.
+
+```
+bit 31   s         sign
+bits 30..29 mode   00 = |x| in [0,1)       E (8 bits, 28..21, bias 127) | m (21 bits, 20..0)
+                   01 = |x| in [1, 2^m)    p (29 bits, 28..0)
+                   10 = |x| in [2^m, 2^128) E' (7 bits, 28..22) | m (22 bits, 21..0)
+                   11 = NaN
+mode 00  E in [1,126]:  x = (-1)^s * 2^(E-127) * (1 + m/2^21)
+         E = 0:         x = (-1)^s * (m/2^21) * 2^-126          (subnormal, to 2^-147)
+mode 01  x = (-1)^s * (1 + p * 2^-k),   p < (2^m - 1) * 2^k
+mode 10  E' <= 127-m:   x = (-1)^s * 2^(E'+m) * (1 + m/2^22)
+         E' >  127-m:   +-inf
+```
+
+Constraint: `(2^m - 1) * 2^k <= 2^29` — the zone has to fit in the 29-bit payload, which is what
+fixes the frontier of Theorem 2.
+
+| member | `m` | `k` | zone | absolute error | payload used |
+|---|---|---|---|---|---|
+| `z4` | 2 | 27 | `[1,4)` | `2^-28` = 3.7e-09 | 402,653,184 |
+| `z16` | 4 | 25 | `[1,16)` | `2^-26` = 1.5e-08 | 503,316,480 |
+| `z64` | 6 | 23 | `[1,64)` | `2^-24` = 6.0e-08 | 528,482,304 |
+| `z128` | 7 | 22 | `[1,128)` | `2^-23` = 1.2e-07 | 532,676,608 |
+
+* **Ordering.** The three modes partition the positive line, so the code order *is* the value
+  order over the whole code space (NaN excepted) — the property A21H's spec claimed and did not
+  have (AUD-008).
+* **Specials.** `±0` in mode 00 (two codes), `±inf` in mode 10 above `E' = 127-m`, one canonical
+  NaN at `3 << 29`. Every one of the `2^32` codes decodes without raising.
+* **Encoder.** Nearest, ties to even, `O(1)`: one `floor(log2)` and one rounding, no search. That
+  is why `z128` encodes 15x faster than A21H at the same zone accuracy.
+* **Limits.** Relative `2^-22` on `[0,1)` and `2^-23` on `[2^m, 2^128)`; smallest positive value
+  `2^-147`; no near-integer refinement beyond the zone grid. Theorem 3 explains why these cannot
+  all be improved at once.

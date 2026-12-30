@@ -16,10 +16,10 @@ python_impl: CPython
 gcc: gcc (Debian 14.2.0-19) 14.2.0
 timer: time.perf_counter
 repeats: 30
-commit: 579db39
-dirty_paths: benchmarks/report.py;results/accuracy.csv
-spec_sha256_16: fdbb7af4bc29c310
-peak_ram_kb: 1013
+commit: 4c8f862
+dirty_paths: CHANGELOG.md;README.md;benchmarks/accuracy.py;benchmarks/quant.py;benchmarks/speed.py;benchmarks/zone_split.py;docs/CLAIMS_LEDGER.md;docs/FORMAT_SPEC.md;docs/MASTER_PLAN_GAP.md;docs/PAPER.md;generated/a21h14_layout.h;generated/a21h14_layout.py;modules/numeric/__init__.py;reports/audit/ISSUE_REGISTER.md;results/REPORT.md;results/accuracy.csv;results/environment.txt;results/pareto.csv;results/quant.csv;results/speed.csv;spec/a21h14.json;spec/golden_vectors.csv;modules/numeric/zfamily.py;proofs/limits.md;results/design_space.csv;tests/test_limits.py;tests/test_order_claim.py;tests/test_zfamily.py;tools/design_space.py
+spec_sha256_16: 79de456986e064d9
+peak_ram_kb: 1057
 ```
 
 ## Accuracy (exact rational reference, no float in the loop)
@@ -32,6 +32,10 @@ peak_ram_kb: 1013
 | a21h14 | 1.19e-07 | 2.92e-08 | 2e-07 | 0.5 | 8.8e-08 |
 | a22 | 5.95e-08 | 1.61e-08 | 1.13e-07 | 0.499 | 4.33e-08 |
 | a23 | 2.96e-08 | 9.09e-09 | 5.48e-08 | 0.497 | 2.28e-08 |
+| z4 | 1.19e-07 | 2.92e-08 | 2e-07 | 0.5 | 8.8e-08 |
+| z16 | 1.19e-07 | 2.92e-08 | 2e-07 | 0.5 | 8.8e-08 |
+| z64 | 1.19e-07 | 2.92e-08 | 2e-07 | 0.5 | 8.8e-08 |
+| z128 | 1.19e-07 | 2.92e-08 | 2e-07 | 0.5 | 8.8e-08 |
 | q1616 | 7.62e-06 | 3.75e-06 | 0.0075 | 0.499 | 7.63e-06 |
 | posit32 | 1.86e-09 | 4.85e-10 | 8.13e-09 | 0.5 | 1.48e-09 |
 
@@ -43,6 +47,10 @@ peak_ram_kb: 1013
 | a21h14 | 1.19e-07 | 5.89e-08 | 1.25e-07 | 0.499 | 9.35e-10 |
 | a22 | 7.62e-06 | 6.61e-07 | 1.11e-07 | 7.99 | 4.23e-08 |
 | a23 | 3.81e-06 | 9.22e-07 | 5.56e-08 | 7.61 | 2.26e-08 |
+| z4 | 7.62e-06 | 1.84e-06 | 1.25e-07 | 0.5 | 4.54e-08 |
+| z16 | 7.62e-06 | 1.84e-06 | 1.25e-07 | 0.5 | 4.54e-08 |
+| z64 | 7.62e-06 | 5.62e-08 | 1.25e-07 | 0.5 | 4.21e-08 |
+| z128 | 1.19e-07 | 5.98e-08 | 1.25e-07 | 0.499 | 9.47e-10 |
 | q1616 | 7.62e-06 | 3.76e-06 | 5.22e-05 | 0.5 | 6e-08 |
 | posit32 | 4.76e-07 | 1.13e-07 | 6.72e-09 | 0.499 | 2.78e-09 |
 
@@ -54,6 +62,10 @@ peak_ram_kb: 1013
 | a21h14 | 1.18e-07 | 3.75e-08 | 2.05e-07 | 0.497 | 5.7e-08 |
 | a22 | 2.38e-07 | 2.57e-08 | 1.14e-07 | 1.99 | 5.39e-08 |
 | a23 | 1.06e-07 | 1.21e-08 | 5.64e-08 | 1.78 | 2.19e-08 |
+| z4 | 1.18e-07 | 1.28e-08 | 2.05e-07 | 0.497 | 4.23e-08 |
+| z16 | 1.18e-07 | 1.41e-08 | 2.05e-07 | 0.497 | 4.25e-08 |
+| z64 | 1.18e-07 | 2.96e-08 | 2.05e-07 | 0.497 | 4.6e-08 |
+| z128 | 1.18e-07 | 3.77e-08 | 2.05e-07 | 0.497 | 5.71e-08 |
 | q1616 | 7.62e-06 | 3.59e-06 | 0.237 | 0.499 | 4.3e-06 |
 | posit32 | 6.95e-09 | 7.27e-10 | 6.98e-09 | 0.498 | 1.53e-09 |
 
@@ -65,6 +77,10 @@ peak_ram_kb: 1013
 | a21h14 | 1.17e-07 | 4.7e-08 | 2.22e-07 | 0.491 | 2.48e-08 |
 | a22 | 8.06e-07 | 3.35e-08 | 1.1e-07 | 6.76 | 4.19e-08 |
 | a23 | 3.78e-07 | 1.67e-08 | 5.54e-08 | 6.34 | 2.18e-08 |
+| z4 | 8.83e-07 | 9.21e-09 | 2.22e-07 | 0.5 | 4.75e-08 |
+| z16 | 1.16e-07 | 1.22e-08 | 2.22e-07 | 0.497 | 1.53e-08 |
+| z64 | 1.16e-07 | 3.12e-08 | 2.22e-07 | 0.498 | 1.81e-08 |
+| z128 | 1.18e-07 | 4.73e-08 | 2.22e-07 | 0.497 | 2.52e-08 |
 | q1616 | 7.62e-06 | 4.05e-06 | 6.56e-05 | 0.499 | 1.83e-06 |
 | posit32 | 2.84e-08 | 1.36e-09 | 3.41e-09 | 0.499 | 1.6e-09 |
 
@@ -76,6 +92,10 @@ peak_ram_kb: 1013
 | a21h14 | 1.19e-07 | 5.89e-08 | 1.14e-07 | 0.499 | 7.23e-09 |
 | a22 | 4.44e-06 | 6.65e-08 | 1.14e-07 | 6.4 | 2.79e-08 |
 | a23 | 3.19e-06 | 3.32e-08 | 5.55e-08 | 7.61 | 2.18e-08 |
+| z4 | 4.44e-06 | 2.1e-09 | 1.16e-07 | 0.499 | 3.53e-08 |
+| z16 | 4.44e-06 | 7.68e-09 | 1.03e-07 | 0.494 | 3.38e-08 |
+| z64 | 4.44e-06 | 3.03e-08 | 5.81e-08 | 0.5 | 2.49e-08 |
+| z128 | 1.19e-07 | 6.06e-08 | 1.14e-07 | 0.499 | 7.34e-09 |
 | q1616 | 7.55e-06 | 4.07e-06 | 7.29e-06 | 0.495 | 4.81e-07 |
 | posit32 | 3.28e-07 | 2.41e-09 | 5.67e-09 | 0.499 | 2.65e-09 |
 
@@ -87,6 +107,10 @@ peak_ram_kb: 1013
 | a21h14 | 1.48e-08 | 2.74e-09 | 1.22e-08 | 0.496 | 7.14e-11 |
 | a22 | 7.62e-06 | 4.29e-08 | 1.04e-07 | 0.499 | 4.33e-08 |
 | a23 | 3.81e-06 | 9.92e-07 | 5.69e-08 | 0.499 | 2.28e-08 |
+| z4 | 7.62e-06 | 2.2e-06 | 1.12e-07 | 0.499 | 4.6e-08 |
+| z16 | 7.62e-06 | 2.2e-06 | 1.12e-07 | 0.499 | 4.6e-08 |
+| z64 | 7.62e-06 | 5.89e-08 | 1.04e-07 | 0.499 | 4.33e-08 |
+| z128 | 1.19e-07 | 6.38e-08 | 1.19e-07 | 0.499 | 9.41e-10 |
 | q1616 | 7.62e-06 | 4e-06 | 7.6e-06 | 0.499 | 6.07e-08 |
 | posit32 | 4.74e-07 | 1.27e-07 | 7.3e-09 | 0.497 | 2.76e-09 |
 
@@ -98,6 +122,10 @@ peak_ram_kb: 1013
 | a21h14 | 1.19e-07 | 6.13e-08 | 3.77e-08 | 0.499 | 9.19e-10 |
 | a22 | 7.56e-06 | 8.55e-07 | 1.07e-07 | 7.93 | 4.14e-08 |
 | a23 | 3.8e-06 | 9.72e-07 | 5.19e-08 | 7.89 | 2.2e-08 |
+| z4 | 7.56e-06 | 1.77e-06 | 1.07e-07 | 0.498 | 4.35e-08 |
+| z16 | 7.56e-06 | 1.77e-06 | 1.07e-07 | 0.498 | 4.34e-08 |
+| z64 | 7.56e-06 | 5.27e-07 | 1.07e-07 | 0.499 | 4.12e-08 |
+| z128 | 1.19e-07 | 6.27e-08 | 1.01e-07 | 0.499 | 9.27e-10 |
 | q1616 | 7.62e-06 | 3.76e-06 | 3.18e-06 | 0.499 | 5.76e-08 |
 | posit32 | 4.73e-07 | 1.14e-07 | 6.92e-09 | 0.499 | 2.71e-09 |
 
@@ -109,6 +137,10 @@ peak_ram_kb: 1013
 | a21h14 | 1.18e-07 | 6.41e-11 | 2.13e-07 | 0.5 | 1.64e-08 |
 | a22 | 7.9e-07 | 3.4e-11 | 1.16e-07 | 6.63 | 4.02e-08 |
 | a23 | 4.08e-07 | 1.55e-11 | 5.74e-08 | 6.85 | 1.94e-08 |
+| z4 | 9.12e-07 | 6.41e-11 | 2.13e-07 | 0.5 | 5.28e-08 |
+| z16 | 1.12e-07 | 6.41e-11 | 2.13e-07 | 0.5 | 1.23e-08 |
+| z64 | 1.12e-07 | 6.41e-11 | 2.13e-07 | 0.5 | 1.34e-08 |
+| z128 | 1.18e-07 | 6.41e-11 | 2.13e-07 | 0.5 | 1.64e-08 |
 | q1616 | 7.57e-06 | 2.72e-06 | 1 | 0.496 | 2.14e-06 |
 | posit32 | 2.88e-08 | 2.83e-12 | 1.97e-07 | 0.498 | 1.78e-09 |
 
@@ -120,6 +152,10 @@ peak_ram_kb: 1013
 | a21h14 | 1.19e-07 | 5.58e-08 | 5.81e-09 | 0.499 | 2.98e-09 |
 | a22 | 9.52e-07 | 1.36e-07 | 4.58e-08 | 7.99 | 1.33e-08 |
 | a23 | 4.74e-07 | 5.67e-08 | 2.18e-08 | 7.96 | 6.14e-09 |
+| z4 | 1.9e-06 | 1.01e-06 | 8.66e-08 | 0.499 | 5.09e-08 |
+| z16 | 1.9e-06 | 1.01e-06 | 8.66e-08 | 0.499 | 5.09e-08 |
+| z64 | 5.94e-08 | 3.17e-08 | 2.84e-09 | 0.498 | 1.58e-09 |
+| z128 | 1.19e-07 | 6.04e-08 | 5.81e-09 | 0.499 | 3.08e-09 |
 | q1616 | 7.62e-06 | 3.82e-06 | 3.6e-07 | 0.5 | 2.04e-07 |
 | posit32 | 1.19e-07 | 6.04e-08 | 5.81e-09 | 0.499 | 3.08e-09 |
 
@@ -131,6 +167,10 @@ peak_ram_kb: 1013
 | a21h14 | 1.19e-07 | 4.41e-08 | 1.16e-07 | 0.499 | 1.26e-09 |
 | a22 | 7.57e-06 | 2.32e-07 | 1.16e-07 | 7.92 | 3.67e-08 |
 | a23 | 3.77e-06 | 2.18e-07 | 5.5e-08 | 7.96 | 2.31e-08 |
+| z4 | 7.57e-06 | 9.3e-07 | 1.16e-07 | 0.499 | 4.35e-08 |
+| z16 | 7.57e-06 | 9.3e-07 | 1.16e-07 | 0.499 | 4.34e-08 |
+| z64 | 7.57e-06 | 3.37e-08 | 1.16e-07 | 0.497 | 3.62e-08 |
+| z128 | 1.19e-07 | 4.68e-08 | 1.16e-07 | 0.499 | 1.3e-09 |
 | q1616 | 7.57e-06 | 2.93e-06 | 1 | 0.496 | 8.1e-08 |
 | posit32 | 4.71e-07 | 5.61e-08 | 3.54e-08 | 0.495 | 2.7e-09 |
 
@@ -142,6 +182,10 @@ peak_ram_kb: 1013
 | a21h14 | 1.18e-07 | 1.93e-10 | 2.25e-07 | 0.499 | 9.3e-08 |
 | a22 | 1.12e-07 | 6.79e-11 | 1.06e-07 | 0.943 | 4.85e-08 |
 | a23 | 5.77e-08 | 6.64e-11 | 5.33e-08 | 0.968 | 2.46e-08 |
+| z4 | 1.18e-07 | 1.93e-10 | 2.25e-07 | 0.499 | 8.94e-08 |
+| z16 | 1.18e-07 | 1.93e-10 | 2.25e-07 | 0.499 | 8.94e-08 |
+| z64 | 1.18e-07 | 1.93e-10 | 2.25e-07 | 0.499 | 9.03e-08 |
+| z128 | 1.18e-07 | 1.93e-10 | 2.25e-07 | 0.499 | 9.3e-08 |
 | q1616 | 7.62e-06 | 9.02e-08 | 0.00183 | 0.499 | 9.03e-06 |
 | posit32 | 2.83e-09 | 5.87e-12 | 9.44e-09 | 0.5 | 1.52e-09 |
 
@@ -153,6 +197,10 @@ peak_ram_kb: 1013
 | a21h14 | 1.33e+31 | 1.16e-13 | 1 | 0.477 | 1.33e-07 |
 | a22 | 1.53e-05 | 5.56e-14 | 1 | 0.489 | 3.29e-10 |
 | a23 | 1.53e-05 | 1.28e-15 | 1 | 0.429 | 3.29e-10 |
+| z4 | 6.94e+30 | 1.16e-13 | 1 | 0.44 | 6.94e-08 |
+| z16 | 6.94e+30 | 1.16e-13 | 1 | 0.446 | 6.94e-08 |
+| z64 | 6.94e+30 | 1.16e-13 | 1 | 0.44 | 6.94e-08 |
+| z128 | 6.94e+30 | 1.16e-13 | 1 | 0.44 | 6.94e-08 |
 | q1616 | 7.08e-06 | 1e-40 | 1 | 0.464 | 2.78e-10 |
 | posit32 | 9.99e+38 | 9.31e-12 | 1 | 801 | 0.998 |
 
@@ -164,6 +212,10 @@ peak_ram_kb: 1013
 | a21h14 | 1.19e-07 | 1.19e-07 | 9.48e-08 | 0.5 | 1.59e-09 |
 | a22 | 7.51e-06 | 5.96e-07 | 1.04e-07 | 7 | 4.06e-08 |
 | a23 | 3.7e-06 | 9.54e-07 | 5.53e-08 | 6 | 2.23e-08 |
+| z4 | 7.51e-06 | 1.91e-06 | 1.04e-07 | 0.492 | 4.35e-08 |
+| z16 | 7.51e-06 | 1.91e-06 | 1.04e-07 | 0.492 | 4.35e-08 |
+| z64 | 7.51e-06 | 0 | 1.04e-07 | 0.492 | 4.04e-08 |
+| z128 | 1.19e-07 | 1.19e-07 | 9.48e-08 | 0.5 | 1.61e-09 |
 | q1616 | 7.51e-06 | 4.17e-06 | 3.89e-06 | 0.492 | 6.05e-08 |
 | posit32 | 3.58e-07 | 1.19e-07 | 7.39e-09 | 0.5 | 2.61e-09 |
 
@@ -171,11 +223,13 @@ peak_ram_kb: 1013
 
 | format | path | encode ns | IQR | decode ns | IQR | exact add ns | dot ns | note |
 |---|---|---|---|---|---|---|---|---|
-| p24 | python | 7.66e+03 | 807 | 3.51e+03 | 134 | 5.35e+03 | 9.13e+03 |  |
-| a21h14 | python | 9.95e+04 | 2.84e+03 | 4.15e+03 | 167 | 7.53e+03 | 1.29e+04 |  |
-| q1616 | python | 1.68e+03 | 63 | 599 | 6.21 | 2.31e+03 | 3.18e+03 |  |
-| posit32 | python | 1.24e+04 | 241 | 7.52e+03 | 659 | 9.29e+03 | 1.68e+04 |  |
-| a21h14 | native | 624 | 18.2 | 645 | 35 | nan | nan |  |
+| p24 | python | 7.49e+03 | 226 | 3.53e+03 | 120 | 5.39e+03 | 9.19e+03 |  |
+| a21h14 | python | 9.83e+04 | 2.1e+03 | 4.15e+03 | 159 | 7.3e+03 | 1.32e+04 |  |
+| z4 | python | 8.26e+03 | 289 | 3.5e+03 | 59.2 | 5.29e+03 | 9.07e+03 |  |
+| z128 | python | 6.38e+03 | 185 | 2.81e+03 | 18.7 | 4.61e+03 | 7.61e+03 |  |
+| q1616 | python | 1.65e+03 | 45.4 | 599 | 10.8 | 2.29e+03 | 3.07e+03 |  |
+| posit32 | python | 1.23e+04 | 334 | 7.49e+03 | 259 | 9.19e+03 | 1.68e+04 |  |
+| a21h14 | native | 1.08e+03 | 230 | 776 | 485 | nan | nan |  |
 
 ## A21H against ML quantizers (quantizers are fitted per dataset; A21H is not)
 
@@ -183,6 +237,8 @@ peak_ram_kb: 1013
 |---|---|---|---|---|
 | market_cents | p24 | 32 | 3.8e-06 | 5.22e-08 |
 | market_cents | a21h14 | 32 | 1.19e-07 | 3.77e-08 |
+| market_cents | z4 | 32 | 7.56e-06 | 1.07e-07 |
+| market_cents | z128 | 32 | 1.19e-07 | 1.01e-07 |
 | market_cents | q1616 | 32 | 7.62e-06 | 3.18e-06 |
 | market_cents | posit32 | 32 | 4.73e-07 | 6.92e-09 |
 | market_cents | int8 | 8 | 0.501 | 0.258 |
@@ -195,6 +251,8 @@ peak_ram_kb: 1013
 | market_cents | fp4_e2m1 | 4 | 122 | 0.953 |
 | domain_telemetry | p24 | 32 | 9.53e-07 | 4.58e-08 |
 | domain_telemetry | a21h14 | 32 | 1.19e-07 | 5.81e-09 |
+| domain_telemetry | z4 | 32 | 1.9e-06 | 8.66e-08 |
+| domain_telemetry | z128 | 32 | 1.19e-07 | 5.81e-09 |
 | domain_telemetry | q1616 | 32 | 7.62e-06 | 3.6e-07 |
 | domain_telemetry | posit32 | 32 | 1.19e-07 | 5.81e-09 |
 | domain_telemetry | int8 | 8 | 0.119 | 0.00567 |
@@ -207,6 +265,8 @@ peak_ram_kb: 1013
 | domain_telemetry | fp4_e2m1 | 4 | 24.2 | 0.801 |
 | domain_activations | p24 | 32 | 5.77e-08 | 5.33e-08 |
 | domain_activations | a21h14 | 32 | 1.18e-07 | 2.25e-07 |
+| domain_activations | z4 | 32 | 1.18e-07 | 2.25e-07 |
+| domain_activations | z128 | 32 | 1.18e-07 | 2.25e-07 |
 | domain_activations | q1616 | 32 | 7.62e-06 | 0.00183 |
 | domain_activations | posit32 | 32 | 2.83e-09 | 9.44e-09 |
 | domain_activations | int8 | 8 | 0.00753 | 1 |
@@ -267,62 +327,88 @@ peak_ram_kb: 1013
 
 | dataset | method | max rel | encode ns |
 |---|---|---|---|
-| synthetic_uniform_pm1 | p24 | 5.48e-08 | 7.66e+03 |
-| synthetic_uniform_pm1 | a21h14 | 2e-07 | 624 |
+| synthetic_uniform_pm1 | p24 | 5.48e-08 | 7.49e+03 |
+| synthetic_uniform_pm1 | a21h14 | 2e-07 | 1.08e+03 |
 | synthetic_uniform_pm1 | a22 | 1.13e-07 | nan |
 | synthetic_uniform_pm1 | a23 | 5.48e-08 | nan |
-| synthetic_uniform_pm1 | posit32 | 8.13e-09 | 1.24e+04 |
-| synthetic_uniform_pm128 | p24 | 5.56e-08 | 7.66e+03 |
-| synthetic_uniform_pm128 | a21h14 | 1.25e-07 | 624 |
+| synthetic_uniform_pm1 | z16 | 2e-07 | nan |
+| synthetic_uniform_pm1 | z64 | 2e-07 | nan |
+| synthetic_uniform_pm1 | posit32 | 8.13e-09 | 1.23e+04 |
+| synthetic_uniform_pm128 | p24 | 5.56e-08 | 7.49e+03 |
+| synthetic_uniform_pm128 | a21h14 | 1.25e-07 | 1.08e+03 |
 | synthetic_uniform_pm128 | a22 | 1.11e-07 | nan |
 | synthetic_uniform_pm128 | a23 | 5.56e-08 | nan |
-| synthetic_uniform_pm128 | posit32 | 6.72e-09 | 1.24e+04 |
-| synthetic_normal | p24 | 5.64e-08 | 7.66e+03 |
-| synthetic_normal | a21h14 | 2.05e-07 | 624 |
+| synthetic_uniform_pm128 | z16 | 1.25e-07 | nan |
+| synthetic_uniform_pm128 | z64 | 1.25e-07 | nan |
+| synthetic_uniform_pm128 | posit32 | 6.72e-09 | 1.23e+04 |
+| synthetic_normal | p24 | 5.64e-08 | 7.49e+03 |
+| synthetic_normal | a21h14 | 2.05e-07 | 1.08e+03 |
 | synthetic_normal | a22 | 1.14e-07 | nan |
 | synthetic_normal | a23 | 5.64e-08 | nan |
-| synthetic_normal | posit32 | 6.98e-09 | 1.24e+04 |
-| synthetic_log_normal | p24 | 5.54e-08 | 7.66e+03 |
-| synthetic_log_normal | a21h14 | 2.22e-07 | 624 |
+| synthetic_normal | z16 | 2.05e-07 | nan |
+| synthetic_normal | z64 | 2.05e-07 | nan |
+| synthetic_normal | posit32 | 6.98e-09 | 1.23e+04 |
+| synthetic_log_normal | p24 | 5.54e-08 | 7.49e+03 |
+| synthetic_log_normal | a21h14 | 2.22e-07 | 1.08e+03 |
 | synthetic_log_normal | a22 | 1.1e-07 | nan |
 | synthetic_log_normal | a23 | 5.54e-08 | nan |
-| synthetic_log_normal | posit32 | 3.41e-09 | 1.24e+04 |
-| synthetic_heavy_tail | p24 | 5.81e-08 | 7.66e+03 |
-| synthetic_heavy_tail | a21h14 | 1.14e-07 | 624 |
+| synthetic_log_normal | z16 | 2.22e-07 | nan |
+| synthetic_log_normal | z64 | 2.22e-07 | nan |
+| synthetic_log_normal | posit32 | 3.41e-09 | 1.23e+04 |
+| synthetic_heavy_tail | p24 | 5.81e-08 | 7.49e+03 |
+| synthetic_heavy_tail | a21h14 | 1.14e-07 | 1.08e+03 |
 | synthetic_heavy_tail | a22 | 1.14e-07 | nan |
 | synthetic_heavy_tail | a23 | 5.55e-08 | nan |
-| synthetic_heavy_tail | posit32 | 5.67e-09 | 1.24e+04 |
-| near_integer | a21h14 | 1.22e-08 | 624 |
+| synthetic_heavy_tail | z16 | 1.03e-07 | nan |
+| synthetic_heavy_tail | z64 | 5.81e-08 | nan |
+| synthetic_heavy_tail | posit32 | 5.67e-09 | 1.23e+04 |
+| near_integer | a21h14 | 1.22e-08 | 1.08e+03 |
 | near_integer | a22 | 1.04e-07 | nan |
 | near_integer | a23 | 5.69e-08 | nan |
-| near_integer | posit32 | 7.3e-09 | 1.24e+04 |
-| market_cents | a21h14 | 3.77e-08 | 624 |
+| near_integer | z16 | 1.12e-07 | nan |
+| near_integer | z64 | 1.04e-07 | nan |
+| near_integer | posit32 | 7.3e-09 | 1.23e+04 |
+| market_cents | a21h14 | 3.77e-08 | 1.08e+03 |
 | market_cents | a22 | 1.07e-07 | nan |
 | market_cents | a23 | 5.19e-08 | nan |
-| market_cents | posit32 | 6.92e-09 | 1.24e+04 |
-| loguniform | p24 | 5.74e-08 | 7.66e+03 |
-| loguniform | a21h14 | 2.13e-07 | 624 |
+| market_cents | z16 | 1.07e-07 | nan |
+| market_cents | z64 | 1.07e-07 | nan |
+| market_cents | posit32 | 6.92e-09 | 1.23e+04 |
+| loguniform | p24 | 5.74e-08 | 7.49e+03 |
+| loguniform | a21h14 | 2.13e-07 | 1.08e+03 |
 | loguniform | a22 | 1.16e-07 | nan |
 | loguniform | a23 | 5.74e-08 | nan |
-| domain_telemetry | a21h14 | 5.81e-09 | 624 |
+| loguniform | z16 | 2.13e-07 | nan |
+| loguniform | z64 | 2.13e-07 | nan |
+| domain_telemetry | a21h14 | 5.81e-09 | 1.08e+03 |
 | domain_telemetry | a22 | 4.58e-08 | nan |
 | domain_telemetry | a23 | 2.18e-08 | nan |
-| domain_simulation | p24 | 5.5e-08 | 7.66e+03 |
-| domain_simulation | a21h14 | 1.16e-07 | 624 |
+| domain_telemetry | z16 | 8.66e-08 | nan |
+| domain_telemetry | z64 | 2.84e-09 | nan |
+| domain_simulation | p24 | 5.5e-08 | 7.49e+03 |
+| domain_simulation | a21h14 | 1.16e-07 | 1.08e+03 |
 | domain_simulation | a22 | 1.16e-07 | nan |
 | domain_simulation | a23 | 5.5e-08 | nan |
-| domain_simulation | posit32 | 3.54e-08 | 1.24e+04 |
-| domain_activations | p24 | 5.33e-08 | 7.66e+03 |
-| domain_activations | a21h14 | 2.25e-07 | 624 |
+| domain_simulation | z16 | 1.16e-07 | nan |
+| domain_simulation | z64 | 1.16e-07 | nan |
+| domain_simulation | posit32 | 3.54e-08 | 1.23e+04 |
+| domain_activations | p24 | 5.33e-08 | 7.49e+03 |
+| domain_activations | a21h14 | 2.25e-07 | 1.08e+03 |
 | domain_activations | a22 | 1.06e-07 | nan |
 | domain_activations | a23 | 5.33e-08 | nan |
-| domain_activations | posit32 | 9.44e-09 | 1.24e+04 |
-| boundary | p24 | 0.401 | 7.66e+03 |
-| boundary | a21h14 | 1 | 624 |
+| domain_activations | z16 | 2.25e-07 | nan |
+| domain_activations | z64 | 2.25e-07 | nan |
+| domain_activations | posit32 | 9.44e-09 | 1.23e+04 |
+| boundary | p24 | 0.401 | 7.49e+03 |
+| boundary | a21h14 | 1 | 1.08e+03 |
 | boundary | a22 | 1 | nan |
 | boundary | a23 | 1 | nan |
-| adversarial | p24 | 5.53e-08 | 7.66e+03 |
-| adversarial | a21h14 | 9.48e-08 | 624 |
+| boundary | z16 | 1 | nan |
+| boundary | z64 | 1 | nan |
+| adversarial | p24 | 5.53e-08 | 7.49e+03 |
+| adversarial | a21h14 | 9.48e-08 | 1.08e+03 |
 | adversarial | a22 | 1.04e-07 | nan |
 | adversarial | a23 | 5.53e-08 | nan |
-| adversarial | posit32 | 7.39e-09 | 1.24e+04 |
+| adversarial | z16 | 1.04e-07 | nan |
+| adversarial | z64 | 1.04e-07 | nan |
+| adversarial | posit32 | 7.39e-09 | 1.23e+04 |
