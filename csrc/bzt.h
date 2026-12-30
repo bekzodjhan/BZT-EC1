@@ -32,6 +32,19 @@ uint32_t af_encode(const afmt *f, double x);
 double   af_decode(const afmt *f, uint32_t code);
 int      af_is_canonical(const afmt *f, uint32_t code);
 
+/* Z family: zone-optimised members (see docs/FORMAT_SPEC.md) */
+typedef struct {
+    const char *name;
+    int m;               /* zone is [1, 2^m) */
+    int k;               /* zone grid is 2^-k */
+} zfmt;
+
+extern const zfmt BZT_Z4, BZT_Z16, BZT_Z64, BZT_Z128;
+
+uint32_t z_encode(const zfmt *f, double x);
+double   z_decode(const zfmt *f, uint32_t code);
+int      z_is_canonical(const zfmt *f, uint32_t code);
+
 /* baselines */
 uint32_t p24_encode(double x);
 double   p24_decode(uint32_t code);

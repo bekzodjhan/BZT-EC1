@@ -44,6 +44,13 @@ def _load():
     lib.bf_decode_v14.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
     _fmt = ctypes.cast(ctypes.pointer(ctypes.c_void_p.in_dll(lib, "BZT_A21H")),
                        ctypes.c_void_p)
+    if hasattr(lib, "z_encode"):
+        lib.z_encode.restype = ctypes.c_uint32
+        lib.z_encode.argtypes = [ctypes.c_void_p, ctypes.c_double]
+        lib.z_decode.restype = ctypes.c_double
+        lib.z_decode.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        lib.z_is_canonical.restype = ctypes.c_int
+        lib.z_is_canonical.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
     _lib = lib
     return lib
 
@@ -56,3 +63,35 @@ def encode(value: float) -> int:
 def decode(code: int) -> float:
     lib = _load()
     return float(lib.bf_decode_v14(_fmt, int(code) & 0xFFFFFFFF))
+
+
+_Z_FIELDS = ("BZT_Z4", "BZT_Z16", "BZT_Z64", "BZT_Z128")
+
+
+_z_cache: dict[str, ctypes.c_void_p] = {}
+
+
+def _z_fmt(name: str) -> ctypes.c_void_p:
+    """Layout pointer, cached: a per-call symbol lookup would show up in the timings."""
+    cached = _z_cache.get(name)
+    if cached is not None:
+        return cached
+    lib = _load()
+    symbol = f"BZT_Z{name[1:].upper()}"
+    if symbol not in _Z_FIELDS:
+        raise KeyError(f"{name} has no native layout (have {', '.join(_Z_FIELDS)})")
+    ptr = ctypes.cast(ctypes.pointer(ctypes.c_void_p.in_dll(lib, symbol)), ctypes.c_void_p)
+    _z_cache[name] = ptr
+    return ptr
+
+
+def z_encode(name: str, value: float) -> int:
+    return int(_load().z_encode(_z_fmt(name), float(value)))
+
+
+def z_decode(name: str, code: int) -> float:
+    return float(_load().z_decode(_z_fmt(name), int(code) & 0xFFFFFFFF))
+
+
+def z_is_canonical(name: str, code: int) -> bool:
+    return bool(_load().z_is_canonical(_z_fmt(name), int(code) & 0xFFFFFFFF))

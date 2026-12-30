@@ -61,6 +61,25 @@ def test_theorem_3_zone_costs_a_bit():
     assert best_relative_with_zone(1, 25) < 24
 
 
+def test_theorem_4_refinement_costs_zone_width():
+    """A monotone format pays for near-integer refinement with zone width, not with spare codes."""
+    payload = 1 << 29
+    # z128: the zone [1,128) on a 2^-22 grid, one grid per interval
+    z128_zone = 127 * (1 << 22)
+    spare = payload - z128_zone
+    assert z128_zone == 532_676_608
+    assert spare == 4_194_304                      # 2^15 per interval, 0.8% of the block
+    # doubling the resolution of every interval needs a whole extra payload
+    assert 128 * (1 << 22) == 536_870_912 == payload
+    assert 128 * (1 << 22) == spare * 128          # 128x the spare, i.e. one whole payload
+    # A21H's ring is the same 2^29 codes; its hull is a second class over the same range,
+    # which is why its code order is not the value order (AUD-008)
+    a21h_ring = 128 * (1 << 22)
+    a21h_payload = 1 << 30
+    assert a21h_ring == payload
+    assert a21h_payload == 2 * a21h_ring
+
+
 def test_the_z_zone_fits_with_slack():
     """z4's zone plus 21-bit relative accuracy uses 67% of the per-sign budget."""
     used = codes_for_zone(2, 28) + (BINADES - 2) * (1 << 21)

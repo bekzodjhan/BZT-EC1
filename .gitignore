@@ -17,3 +17,6 @@ csrc/profile_encode
 
 # built by tests/test_independent_decoder.py
 tools/refdec/refdec
+
+# native benchmark driver (built by `make -C csrc bench_z`)
+csrc/bench_z

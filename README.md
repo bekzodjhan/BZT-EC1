@@ -37,6 +37,11 @@ This repository therefore ships a family and a selector:
 
 `python3 tools/design_space.py` reproduces the table and prints the non-dominated set.
 
+The encode column is the **Python reference implementation**. Inside C the same two encoders cost
+31.5 ns (A21H) and 33.5 ns (Z) — the 15x Python gap is the candidate search, not the arithmetic
+(`results/native_z.csv`, `csrc/bench_z.c`). ML: training a tiny MLP in any of these formats does not
+move the loss (0.23818 for all of them, bf16 control 0.24117) — they are neutral, not an ML win.
+
 ## Status
 
 | engine | item | status | evidence |

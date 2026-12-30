@@ -31,7 +31,7 @@ def _codes(fmt, values):
     return out
 
 
-def _native_row(values, codes) -> dict:
+def _native_row(values, codes, name: str = "a21h14") -> dict:
     try:
         from formats import _native
     except ImportError:
@@ -45,8 +45,12 @@ def _native_row(values, codes) -> dict:
                 "exact_add_ns": float("nan"), "dot_ns": float("nan"),
                 "note": "libbzt.so absent (make -C csrc libbzt.so)"}
     floats = [float(v) for v in values]
-    enc = protocol.time_repeats(lambda: [_native.encode(v) for v in floats])
-    dec = protocol.time_repeats(lambda: [_native.decode(c) for c in codes])
+    if name == "a21h14":
+        enc = protocol.time_repeats(lambda: [_native.encode(v) for v in floats])
+        dec = protocol.time_repeats(lambda: [_native.decode(c) for c in codes])
+    else:
+        enc = protocol.time_repeats(lambda: [_native.z_encode(name, v) for v in floats])
+        dec = protocol.time_repeats(lambda: [_native.z_decode(name, c) for c in codes])
     e, i = protocol.ns_per_op(enc, len(floats)), protocol.ns_per_op(dec, len(codes))
     return {"path": "native", "encode_ns": e["median"], "encode_iqr": e["iqr"],
             "decode_ns": i["median"], "decode_iqr": i["iqr"],
@@ -88,10 +92,11 @@ def run(out: Path) -> list[dict]:
             "repeats": encode["n"],
             "note": "",
         })
-    a21h = get("a21h14")
-    native = _native_row(values, _codes(a21h, values))
-    native.update({"format": "a21h14", "values": len(values), "codes": len(_codes(a21h, values))})
-    rows.append(native)
+    for name in ("a21h14", "z128"):
+        fmt = get(name)
+        native = _native_row(values, _codes(fmt, values), name)
+        native.update({"format": name, "values": len(values), "codes": len(_codes(fmt, values))})
+        rows.append(native)
     path = out / "speed.csv"
     with path.open("w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(rows[0]))

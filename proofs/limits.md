@@ -94,7 +94,43 @@ The professional response is the one this repository now implements:
   from the measured CSVs, so the *system* is never worse than the best member for that dataset;
 * **a ledger** — every claim carries the measurement or the proof that supports it.
 
-## 4. Where each member sits
+## 4. Why z128 has no near-integer ring, and A21H's order pays for its ring
+
+A21H's best measured number is near integers: 1.48e-08 against z128's 1.19e-07. The obvious
+question is why z128 does not simply add the same refinement. The answer is a second counting
+argument.
+
+**Theorem 4.** In a format whose code order is the value order, every value interval `[n, n+1)`
+owns a contiguous block of codes. Refining the resolution near `n` by a factor `f` therefore
+multiplies *that interval's block* by up to `f`, and the zone can only cover as many intervals as
+the payload allows — the cost is paid in zone width, not only near the integers.
+
+*Proof.* Monotone order means the codes for `[n, n+1)` cannot be interleaved with codes for any
+other interval. If the block must carry a uniform grid at spacing `2^-22` (that is `2^22` points)
+plus a band of width `eps` at spacing `2^-22 / f` (that is `eps * f * 2^22` extra points), the block
+grows by `eps * f`. A refinement factor `f = 16` over a band `eps = 2^-4` grows every block by
+`2^-4 * 16 = 1`, i.e. **doubles the payload per interval**, so a zone of 128 intervals becomes a
+zone of 64 at the same accuracy. ∎
+
+The numbers for the two designs:
+
+| | A21H | z128 |
+|---|---|---|
+| payload codes | `2^30` (two 29-bit classes: hull + ring) | `2^29` (three modes, one payload) |
+| zone `[1,128)` | ring: `128 * 2^22 = 2^29` codes | `127 * 2^22 = 532,676,608` codes |
+| near-integer refinement | separate hull class over the *same* range | none — the block is one grid |
+| spare payload | 0 in the ring; `2^29` in the hull | 4,194,304 = `2^15` per interval (0.8%) |
+| code order | **not** the value order (AUD-008) | the value order |
+
+A21H can afford both grids because it puts them in different classes — and that is exactly the
+choice that breaks its code order: the classes cover the same values, so their codes cannot be
+sorted by value. A monotone format has to choose, and z128 chooses the uniform zone.
+
+Doubling the resolution over `[1,128)` inside one interval's block would need `128 * 2^22 =
+536,870,912` extra codes — the entire payload, on top of the zone. That is Theorem 2 again, one
+level down.
+
+## 5. Where each member sits
 
 Measured on the same data, exact rational reference (`results/design_space.csv`, and the
 per-dataset tables in `results/REPORT.md`):
