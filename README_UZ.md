@@ -34,6 +34,21 @@ xatolik binary32 dan 4 baravar yomon — va buni har bir jadval ochiq aytadi.
 | qaror | xavfsiz fallback bilan `selector` | **QABUL** | `bzt-ec1 select`, `tests/test_selector.py` |
 | verifikatsiya | o‘zgarmas eksperiment yozuvlari | **QABUL** | `experiments/records/`, `bzt-ec1 experiment verify` |
 
+## Bitta manba (v0.10.0)
+
+Layout endi uch joyda qo'lda yozilmaydi:
+
+| nima | qayerda |
+|---|---|
+| normativ spetsifikatsiya | `spec/a21h14.json` |
+| generatsiya | `python3 tools/spec_gen.py` → `generated/a21h14_layout.{py,h}`, `spec/golden_vectors.csv` |
+| tekshiruv | `python3 tools/spec_gen.py --check`, `python3 tools/layout_inventory.py` |
+| audit | `reports/audit/ISSUE_REGISTER.md` (AUD-001..007) |
+
+Generator dvigatelni o'qimaydi: konstantalar JSON'dan olinadi, dvigatel va C kutubxonasi bilan
+mosligini **test** tekshiradi. Golden vektorlar ham spetsifikatsiyadan chiqadi (masalan 1.5 ikki
+klassda aniq — tie qoidasi BODY'ni tanlaydi).
+
 ## Tez boshlash
 
 ```bash

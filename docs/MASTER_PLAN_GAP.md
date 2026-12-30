@@ -21,7 +21,7 @@ repositories; this page only claims what BZT-EC1 itself contains.
 
 | plan item | status here | evidence | what is still missing |
 |---|---|---|---|
-| versioned format specification | **done** | `docs/FORMAT_SPEC.md`, `specs/` absent but the spec is versioned in the doc | a machine-readable spec (the C/Kotlin/Python constants are still duplicated in three places) |
+| versioned format specification | **done** (v0.10.0) | `spec/a21h14.json` (normative), `generated/a21h14_layout.{py,h}` (emitted, hash-stamped), `spec/golden_vectors.csv` (spec-derived), `tools/spec_gen.py`, `tools/layout_inventory.py`, `tests/test_spec_generated.py`, `reports/audit/ISSUE_REGISTER.md` | the C `afmt` initialisers are *checked* against the spec, not *generated* from it (AUD-001/AUD-002); a Kotlin copy does not exist in this repo |
 | error-bound theorems | **partial** | `docs/PROOFS.md` P1–P3, `docs/RESULTS_SUMMARY.md` | a written proof for the *ring* bound `2^-33` in the deepest level |
 | independent reference decoder | **done** | `modules/numeric/independent.py`, `independent_encode.py`, `tests/test_independent_decoder.py`, `results/independent_encode.csv` (52 rows, 0 disagreements) | it is Python; a different *language* would be stronger |
 | benchmark protocol §6 (≥30 reps, median/IQR, raw, env) | **done (native path)** | `benchmarks/native_protocol.py`, `results/native_protocol_raw.csv`, `docs/BENCHMARK_PROTOCOL.md` §8 | the Python-side suites still use 5 runs; the same harness should wrap them |

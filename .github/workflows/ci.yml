@@ -25,6 +25,10 @@ jobs:
         run: make -C csrc selftest && ./csrc/selftest
       - name: C fuzz under address/UB sanitizers
         run: make -C csrc sanitize && ./csrc/fuzz_asan 200000
+      - name: spec is valid and the generated files are fresh (Phase 1 gate)
+        run: |
+          python tools/spec_gen.py --check
+          python tools/layout_inventory.py
       - name: import without numpy
         run: python -c "import core, modules, formats, selector, experiments, ai_precision, compression; print(sorted(core.names()))"
       - name: tests (native parity is mandatory here, see F-A15)

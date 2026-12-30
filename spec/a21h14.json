@@ -1,0 +1,54 @@
+{
+  "spec_version": "1.0.0",
+  "generator_version": "1",
+  "format": {
+    "id": "a21h14",
+    "name": "BZT-A21H",
+    "semantic_version": "1.4.0",
+    "bits": 32,
+    "status": "accepted",
+    "compatibility_policy": "A decoder must keep decoding every code of this version. Adding values or fixing an encoder never changes a decode rule; that requires a new semantic_version."
+  },
+  "fields": [
+    {"name": "s", "hi": 31, "lo": 31, "meaning": "sign, 0 = +, 1 = -"},
+    {"name": "class", "hi": 30, "lo": 29, "meaning": "00 hull ring, 01 BODY, 10 uniform ring, 11 NaN"},
+    {"name": "payload", "hi": 28, "lo": 0, "meaning": "class-specific: BODY E|m, ring n|r"}
+  ],
+  "classes": {"hull": 0, "body": 1, "uniform": 2, "nan": 3},
+  "body": {
+    "E": {"hi": 28, "lo": 21, "bias": 127, "reserved": 255},
+    "m": {"hi": 20, "lo": 0},
+    "value": "E >= 1: (-1)^s * 2^(E-bias) * (1 + m/2^M); E = 0: (-1)^s * (m/2^M) * 2^(1-bias); E = reserved: +-INF when m = 0",
+    "infinity": "E = reserved, m = 0, m canonical",
+    "zero": "E = 0, m = 0, both signs"
+  },
+  "ring": {
+    "n": {"hi": 28, "lo": 22, "min_canonical": 1, "max_canonical": 127},
+    "r": {"hi": 21, "lo": 0},
+    "hull_shift_bits": 5,
+    "hull_value": "side = r >> K; j = side ? 2^K - 1 - (r - 2^K) : r; g = (2^hull_shift_bits - 1) - (j >> m2); m = j & (2^m2 - 1); d = (2^m2 + m) * 2^-(g + 2 + m2); u = side ? 1 - d : d",
+    "uniform_value": "u = r / 2^F",
+    "value": "(-1)^s * (n + u), n >= 1",
+    "note": "r = 0 is the exact-integer code (u = 0) by convention; the hull grid's deepest point is 2^-33"
+  },
+  "zone": {"lo": 1, "hi": 128, "meaning": "the integer part is exact for |x| in [lo, hi)"},
+  "rounding": {
+    "mode": "nearest, ties to even",
+    "tie_rule": "(|error|, class rank hull<body<uniform, payload parity even first, code)",
+    "note": "the encoder emits the canonical code only; non-canonical codes are legal to decode"
+  },
+  "order": {"sort_key": "(code ^ 0x80000000) if code < 0x80000000 else (~code & 0xFFFFFFFF)", "meaning": "unsigned key, monotone in value over the whole code space excluding NaN"},
+  "k_scale": {"value": 148, "derivation": "bias + M", "meaning": "every finite value is p * 2^-k_scale, p < 2^128"},
+  "error_model": {
+    "in_zone": "nearest code: |x - x_hat| <= min(step of the chosen grid / 2, body half-ulp)",
+    "out_of_zone": "BODY only: relative error <= 2^-(M+1)",
+    "deepest_hull_point": "2^-33 (hull level 31); values below it clamp to the exact-integer code",
+    "overflow": "|x| >= 2^128 -> +-INF",
+    "underflow": "|x| < 2^-148 -> +-0 (encoder), subnormal BODY otherwise"
+  },
+  "specials": {
+    "canon_nan": "sign 0, class 11, all payload bits 1",
+    "canon_inf": "sign s, class 01, E = 255, m = 0",
+    "canon_zero": "sign s, class 01, E = 0, m = 0"
+  }
+}
