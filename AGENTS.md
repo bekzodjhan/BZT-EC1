@@ -55,3 +55,13 @@ python3 -m core.cli experiment verify      # records complete and from a clean t
 - `benchmarks/zone_split.py` prices the A22/A23 trade-off (zone width vs ring resolution).
 - `tests/test_p24_ieee.py` pins P24 to `struct.pack("<f")`: 40k cases, 0 mismatches.
 - Numbers live in `results/*.csv`; every claim in `docs/` names its CSV and status.
+
+## Session environment notes
+
+- A restarted sandbox loses the dev Python packages (`pytest`, `numpy`) and `gh` auth. Before
+  trusting a test count, run `pip install -q pytest numpy` and `GH_TOKEN=$GITHUB_TOKEN gh ...`.
+  A missing `numpy` turns `tests/test_ml_task.py` into a *skip*, which looks green.
+- `make -C csrc check` (selftest) and `make -C csrc sanitize` take minutes; run them in the
+  background and poll the log rather than in the foreground.
+- `csrc/libbzt.so` and `csrc/selftest` are tracked binaries: rebuilding them dirties the tree, so
+  commit them together with the C change they came from.
