@@ -1,0 +1,36 @@
+# Issue register (roadmap Phase 0)
+
+Produced by auditing the repository against
+`BZT_EC1_Professional_Execution_Roadmap_UZ_EN.docx` §17 (PHASE 0 — AUDIT ONLY). No code was
+changed to produce this list. Each entry has a file reference, a command that reproduces the
+observation, and an acceptance criterion.
+
+Severity: **Critical** (silent wrong answer), **High** (no gate / no source of truth),
+**Medium** (fragile, will break), **Low** (drift, documentation).
+
+| id | severity | issue | repro | acceptance |
+|---|---|---|---|---|
+| AUD-001 | Medium | `A21H_N9` is defined twice in C, in two files, with **different `name` strings** (`"a21h14_n9"` in `csrc/bench_v14.c:25`, `"a21h_n9"` in `csrc/exhaustive.c:21`). The numbers agree today; the names do not, so CSVs and logs from the two harnesses label the same format differently. `csrc/exhaustive.c` also accepts both spellings as CLI arguments. | `python3 tools/layout_inventory.py` → "duplicated C symbols" | one definition (a shared `csrc/layouts.h`), or a CI check that the duplicated initialisers are byte-identical **and** a single name |
+| AUD-002 | Medium | `BZT_A21H` carries `grid = 0` (uniform) because it is used as a payload-split template, while the hybrid's ring path needs `grid = 1`. Six call sites patch `grid` by hand (`csrc/bzt_fast.c:65,73,323,378,439` and the ring helpers). Any new caller that forgets the patch silently gets the uniform grid — the same failure shape as F-S8/F-S9. | `grep -n "grid = 1" csrc/bzt_fast.c` | a debug assert in `ring_hull`/`ring_uniform` (or a single `hybrid_grid(f, which)` constructor) so a wrong grid cannot compile/run silently |
+| AUD-003 | Low | `K_SCALE = 148` (`modules/numeric/engine/v14.py:39`) and `V14_K_SCALE 148` (`csrc/bzt_fast.c:391`) are the same constant, derivable as `bias + M = 148`. Two hand-maintained copies of a derived number. | `grep -rn "K_SCALE" modules csrc` | derived from the layout, or generated (Phase 1) |
+| AUD-004 | High | There is **no single source of truth** for the layout: the Python engine, the C structs and `docs/FORMAT_SPEC.md` are three hand-maintained copies. `tools/layout_inventory.py` now compares them, but nothing generates them and there are no cross-language golden vectors. | `python3 tools/layout_inventory.py` | roadmap Phase 1: `spec/a21h14.json` + deterministic generator + generated headers + golden vectors + CI freshness gate |
+| AUD-005 | Medium | Cross-language coverage is 2 of 11 layouts: C defines `a21h14` and `a21h14_n9` only, while Python registers 11 (including the zone-width ablations `a21h_n5..n9`). A C-side regression in any ablation variant cannot be detected. | `python3 tools/layout_inventory.py` → "python layouts checked by no C symbol" | either generate the C layouts from the spec, or state in `docs/KNOWN_LIMITATIONS.md` that ablations are Python-only (done in Phase 1 docs) |
+| AUD-006 | Low | `docs/FORMAT_SPEC.md` mixes the BODY field table (`28..21` = `E`) with the ring payload split (`28..22` = `n`, `21..0` = `r`) in one table plus prose. Both are correct, but the two layouts share the same bits, so a reader deriving a mask from the table alone can pick the wrong field. | read `docs/FORMAT_SPEC.md` §1 | two explicit tables (BODY and ring), each with its own masks; `tools/layout_inventory.py` parses both |
+| AUD-007 | Low | The audit itself had a hole: `tools/layout_inventory.py` printed `NOT FOUND` for a specification claim and still exited 0. Fixed in this commit — a claim that cannot be found is now a failure. | `python3 tools/layout_inventory.py` before/after this commit | a spec claim that cannot be parsed fails the check |
+
+## What was checked and found clean
+
+| area | how | result |
+|---|---|---|
+| Python vs C layouts (6 pairs) | `tools/layout_inventory.py` | `E, M, N, F, hull_s, bias, emax` identical for all 6 |
+| spec text vs engine | same tool, table widths and prose | class = 2, E = 8, F = 22, N = 7, bias = 127, uniform denominator `2^22` |
+| canonical infinity per layout | `bf_encode_v14` on both layouts | `a21h14` → `0x3FE00000`, `a21h14_n9` → `0x3FF80000`, both decode to `inf` (the hardcoded-constant bug in this area is already fixed, with a comment at `csrc/bzt_fast.c:363`) |
+| exact accumulation | `modules/compute/exact.py` | uses the format's `dyadic()` hook; `tests/test_regression_fa16.py` guards it |
+| exhaustive driver accounting | `benchmarks/exhaustive.py` | `codes`, `value_lost`, `noncanonical`, `ok` reported separately |
+
+## Not in this repository (roadmap scope, other repos)
+
+BZT-CE32 as a standalone project, QDI/KV-cache, BZT-P/BZT-2L/BZT-R32, and the Kotlin/Android
+copy of the layout. The roadmap's Phase 3 asks for a Kotlin or C++ independent decoder; the C
+implementation here is a second implementation of the *encoder*, not an independent decoder
+written from the spec.

@@ -1,5 +1,11 @@
 # Format specification
 
+> **Normative constants live in `spec/a21h14.json`.** This document is the prose companion: the
+> derivation, the reasoning and the worked examples. Bit positions, masks, the bias, the zone and
+> the special-value codes are generated from the JSON into `generated/a21h14_layout.{py,h}` and
+> checked against this file by `python3 tools/layout_inventory.py`. If the two ever disagree, the
+> JSON wins and the prose is the bug.
+
 Five formats, all 32 bits. `A21H v1.4` is the one this project exists for; the other four are
 baselines that make its trade-offs measurable.
 

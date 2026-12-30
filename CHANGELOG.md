@@ -1,5 +1,52 @@
 # Changelog
 
+## 0.10.0 - 2026-12-31
+
+Execution roadmap Phase 0 (audit) and Phase 1 (single source of truth). No format behaviour
+changed: the encoder, the decoder and every published number are the same as 0.9.6.
+
+### Phase 0 — audit, no code changes
+
+- `tools/layout_inventory.py` extracts the layout from the Python engine, from the C `afmt`
+  initialisers and from the bit tables in `docs/FORMAT_SPEC.md`, and compares the fields that are
+  comparable. It exits non-zero on any disagreement, so the three copies can no longer drift
+  silently — the failure mode behind F-S8 and F-S9.
+- `reports/audit/LAYOUT_INVENTORY.md` (generated) and `reports/audit/ISSUE_REGISTER.md` (AUD-001
+  to AUD-007, each with a reproduction command and an acceptance criterion).
+- Findings: the six comparable Python/C pairs are identical; the specification's table widths and
+  prose agree with the engine; `A21H_N9` is defined twice in C with **two different name strings**
+  (AUD-001); `BZT_A21H.grid = 0` is patched to `1` by hand at six call sites (AUD-002); `K_SCALE`
+  is duplicated as 148 in Python and C (AUD-003); C covers 2 of the 11 registered layouts
+  (AUD-005).
+- The audit also caught a hole in itself: the inventory printed `NOT FOUND` for a specification
+  claim and still exited 0. It now fails (AUD-007).
+
+### Phase 1 — one normative spec
+
+- `spec/a21h14.json` is the single source of truth: fields, classes, BODY and ring formulas,
+  specials, zone, rounding and tie rule, sort key, error model, `k_scale`.
+- `tools/spec_gen.py` validates it (fields must tile the 32-bit word without overlap, the bias must
+  be `2^(E-1)-1`, `k_scale` must equal `bias + M`, the zone must be `2^N`, the ring and BODY splits
+  must each fill the payload) and emits:
+  - `generated/a21h14_layout.py` and `generated/a21h14_layout.h` — constants and masks, each file
+    stamped with the spec's SHA-256 and the generator version;
+  - `spec/golden_vectors.csv` — 16 codes that the **spec** determines without a search: ±0, ±inf,
+    NaN, min subnormal, max finite, integers, a value exact in two classes (1.5 — the tie rule
+    picks BODY), a value only the uniform grid can carry (1.5 + 2^-22), overflow and underflow.
+    Each row carries the value the spec says the code decodes to.
+- The generator never reads the engine. `tests/test_spec_generated.py` is the other half: files are
+  fresh, the engine's layout equals the generated one, and both the Python encoder/decoder and the
+  native library reproduce every golden vector (encode *and* decode).
+- CI runs `python3 tools/spec_gen.py --check` and `python3 tools/layout_inventory.py`.
+
+### Why this matters
+
+Two of the three bugs in this project's history (F-S8, F-S9) lived in a constant that existed in
+more than one place. There are now three gates that fail on that class of mistake: the inventory,
+the freshness check, and the golden vectors.
+
+Tests: 272 passed, 1 skipped.
+
 ## 0.9.6 - 2026-12-31
 
 The nearest-code lemma is now proved, not just verified (P0-F20 closed).

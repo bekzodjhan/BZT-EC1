@@ -1,0 +1,18 @@
+# generated from spec/a21h14.json (sha256 fdbb7af4bc29c310f45445799fee6556f5a5bd2c031f0853476dca540303b8de), generator version 1 — do not edit
+name,input,expected_code,class,source,decode_selfcheck
+canonical +0,0.0,0x20000000,zero,spec,0.0
+canonical -0,-0.0,0xa0000000,zero,spec,-0.0
+canonical +inf,inf,0x3fe00000,inf,spec,inf
+canonical -inf,-inf,0xbfe00000,inf,spec,-inf
+canonical nan,nan,0x7fffffff,nan,spec,nan
+min subnormal,5.605193857299268e-45,0x20000001,subnormal,spec,5.605193857299268e-45
+max finite,3.4028228579130005e+38,0x3fdfffff,max-finite,spec,3.4028228579130005e+38
+integer 1,1.0,0x00400000,integer,spec,1.0
+integer 2,2.0,0x00800000,integer,spec,2.0
+integer 3,3.0,0x00c00000,integer,spec,3.0
+integer 127,127.0,0x1fc00000,integer,spec,127.0
+exact in two classes: 1.5,1.5,0x2ff00000,class-tie,spec,1.5
+uniform grid only: 1.5 + 2^-22,1.500000238418579,0x40600001,uniform,spec,1.500000238418579
+overflow,1e39,0x3fe00000,overflow,spec,inf
+underflow,3.8725919148493183e-121,0x20000000,underflow,spec,0.0
+integer -1,-1.0,0x80400000,integer,spec,-1.0
