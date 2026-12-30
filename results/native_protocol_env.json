@@ -6,8 +6,12 @@
   "cc": "cc (Debian 14.2.0-19) 14.2.0",
   "cflags": "-O2 -fPIC -Wall -Wextra",
   "python": "3.13.15",
-  "commit": "5d44f40906b755254efc9b65b1c183333b84126b",
-  "dirty": true,
+  "commit": "4b7eef6c74027b183fd0145a55d7901be6eb5e58",
+  "dirty_paths": [
+    "enchmarks/native_protocol.py",
+    "results/native_protocol_raw.csv",
+    "results/native_protocol_summary.csv"
+  ],
   "reps": 30,
   "values_per_rep": 1048576
 }

@@ -49,7 +49,10 @@ def environment() -> dict:
         "cflags": "-O2 -fPIC -Wall -Wextra",
         "python": platform.python_version(),
         "commit": sh("git", "-C", str(ROOT), "rev-parse", "HEAD"),
-        "dirty": bool(sh("git", "-C", str(ROOT), "status", "--porcelain")),
+        # the run writes into results/, so the tree is dirty by its own output; list the paths so a
+        # reader can see that nothing outside results/ differs
+        "dirty_paths": [line[3:] for line in
+                        sh("git", "-C", str(ROOT), "status", "--porcelain").splitlines()],
     }
 
 
