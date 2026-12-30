@@ -1,181 +1,181 @@
 path,rep,ns_per_encode
-hybrid in-zone,0,40.7057
-hybrid in-zone,1,39.9116
-hybrid in-zone,2,38.7490
-hybrid in-zone,3,39.1262
-hybrid in-zone,4,38.7111
-hybrid in-zone,5,39.6127
-hybrid in-zone,6,38.5124
-hybrid in-zone,7,39.2163
-hybrid in-zone,8,40.9376
-hybrid in-zone,9,42.2134
-hybrid in-zone,10,39.6054
-hybrid in-zone,11,38.4855
-hybrid in-zone,12,38.9459
-hybrid in-zone,13,38.5008
-hybrid in-zone,14,43.3411
-hybrid in-zone,15,38.5111
-hybrid in-zone,16,39.3497
-hybrid in-zone,17,38.5420
-hybrid in-zone,18,38.5459
-hybrid in-zone,19,38.2843
-hybrid in-zone,20,39.0637
-hybrid in-zone,21,39.5828
-hybrid in-zone,22,38.3758
-hybrid in-zone,23,38.6681
-hybrid in-zone,24,38.5208
-hybrid in-zone,25,38.5716
-hybrid in-zone,26,38.4006
-hybrid in-zone,27,38.7848
-hybrid in-zone,28,39.3886
-hybrid in-zone,29,38.4399
-hull-only in-zone,0,5.8883
-hull-only in-zone,1,6.4114
-hull-only in-zone,2,5.8260
-hull-only in-zone,3,5.7563
-hull-only in-zone,4,5.7557
-hull-only in-zone,5,5.7827
-hull-only in-zone,6,5.7340
-hull-only in-zone,7,5.8103
-hull-only in-zone,8,5.7450
-hull-only in-zone,9,5.7036
-hull-only in-zone,10,5.7838
-hull-only in-zone,11,5.7294
-hull-only in-zone,12,5.7574
-hull-only in-zone,13,5.9000
-hull-only in-zone,14,6.0155
-hull-only in-zone,15,5.8237
-hull-only in-zone,16,5.9685
-hull-only in-zone,17,6.5577
-hull-only in-zone,18,6.2431
-hull-only in-zone,19,6.2598
-hull-only in-zone,20,5.9343
-hull-only in-zone,21,5.8517
-hull-only in-zone,22,5.7764
-hull-only in-zone,23,5.9518
-hull-only in-zone,24,5.8219
-hull-only in-zone,25,5.7632
-hull-only in-zone,26,5.7965
-hull-only in-zone,27,6.0819
-hull-only in-zone,28,5.8407
-hull-only in-zone,29,5.7887
-hybrid out-of-zone,0,12.6544
-hybrid out-of-zone,1,12.8515
-hybrid out-of-zone,2,12.7816
-hybrid out-of-zone,3,13.0317
-hybrid out-of-zone,4,12.7743
-hybrid out-of-zone,5,12.8808
-hybrid out-of-zone,6,12.6336
-hybrid out-of-zone,7,12.6333
-hybrid out-of-zone,8,12.5910
-hybrid out-of-zone,9,12.7114
-hybrid out-of-zone,10,12.6053
-hybrid out-of-zone,11,12.6297
-hybrid out-of-zone,12,12.5797
-hybrid out-of-zone,13,12.6857
-hybrid out-of-zone,14,12.5775
-hybrid out-of-zone,15,12.6184
-hybrid out-of-zone,16,12.7092
-hybrid out-of-zone,17,12.6333
-hybrid out-of-zone,18,12.6183
-hybrid out-of-zone,19,12.8969
-hybrid out-of-zone,20,12.5535
-hybrid out-of-zone,21,12.5749
-hybrid out-of-zone,22,12.5840
-hybrid out-of-zone,23,12.6710
-hybrid out-of-zone,24,12.8491
-hybrid out-of-zone,25,12.6140
-hybrid out-of-zone,26,12.6261
-hybrid out-of-zone,27,12.5836
-hybrid out-of-zone,28,12.6072
-hybrid out-of-zone,29,12.6365
-hybrid wide range,0,12.6946
-hybrid wide range,1,12.5716
-hybrid wide range,2,12.6880
-hybrid wide range,3,13.3266
-hybrid wide range,4,12.5976
-hybrid wide range,5,12.7237
-hybrid wide range,6,12.5937
-hybrid wide range,7,12.6165
-hybrid wide range,8,12.6377
-hybrid wide range,9,13.1574
-hybrid wide range,10,12.6436
-hybrid wide range,11,12.6282
-hybrid wide range,12,12.9494
-hybrid wide range,13,12.6089
-hybrid wide range,14,12.6046
-hybrid wide range,15,12.6653
-hybrid wide range,16,12.6539
-hybrid wide range,17,12.6859
-hybrid wide range,18,12.6064
-hybrid wide range,19,12.6273
-hybrid wide range,20,12.8058
-hybrid wide range,21,12.6185
-hybrid wide range,22,12.6182
-hybrid wide range,23,12.7296
-hybrid wide range,24,12.6452
-hybrid wide range,25,12.6238
-hybrid wide range,26,12.8039
-hybrid wide range,27,12.7441
-hybrid wide range,28,13.4741
-hybrid wide range,29,12.6378
-integers in-zone,0,14.7325
-integers in-zone,1,14.8492
-integers in-zone,2,15.1775
-integers in-zone,3,14.6378
-integers in-zone,4,14.6544
-integers in-zone,5,15.2049
-integers in-zone,6,15.7002
-integers in-zone,7,16.0892
-integers in-zone,8,16.3239
-integers in-zone,9,15.0728
-integers in-zone,10,15.4413
-integers in-zone,11,14.7767
-integers in-zone,12,16.6887
-integers in-zone,13,14.9763
-integers in-zone,14,15.7299
-integers in-zone,15,14.7069
-integers in-zone,16,15.0889
-integers in-zone,17,14.8012
-integers in-zone,18,14.8112
-integers in-zone,19,15.0466
-integers in-zone,20,15.2068
-integers in-zone,21,14.7784
-integers in-zone,22,14.7223
-integers in-zone,23,14.8681
-integers in-zone,24,14.7737
-integers in-zone,25,14.8554
-integers in-zone,26,15.2205
-integers in-zone,27,14.7069
-integers in-zone,28,14.7742
-integers in-zone,29,14.7367
-cents in-zone,0,40.2989
-cents in-zone,1,39.8846
-cents in-zone,2,40.0661
-cents in-zone,3,41.5470
-cents in-zone,4,39.7633
-cents in-zone,5,40.0916
-cents in-zone,6,39.7578
-cents in-zone,7,39.8820
-cents in-zone,8,42.5864
-cents in-zone,9,51.3906
-cents in-zone,10,39.9891
-cents in-zone,11,40.3828
-cents in-zone,12,39.8812
-cents in-zone,13,39.7125
-cents in-zone,14,41.2332
-cents in-zone,15,40.4086
-cents in-zone,16,39.6943
-cents in-zone,17,45.0949
-cents in-zone,18,44.0435
-cents in-zone,19,39.7493
-cents in-zone,20,39.5789
-cents in-zone,21,39.7278
-cents in-zone,22,39.5812
-cents in-zone,23,39.9644
-cents in-zone,24,39.8520
-cents in-zone,25,39.8721
-cents in-zone,26,39.7367
-cents in-zone,27,40.3229
-cents in-zone,28,40.7813
-cents in-zone,29,39.7701
+hybrid in-zone,0,39.1287
+hybrid in-zone,1,40.3967
+hybrid in-zone,2,39.7051
+hybrid in-zone,3,39.0927
+hybrid in-zone,4,38.5187
+hybrid in-zone,5,39.2800
+hybrid in-zone,6,38.4285
+hybrid in-zone,7,39.8105
+hybrid in-zone,8,38.7819
+hybrid in-zone,9,39.0284
+hybrid in-zone,10,38.5055
+hybrid in-zone,11,38.4150
+hybrid in-zone,12,38.5861
+hybrid in-zone,13,39.7187
+hybrid in-zone,14,38.9650
+hybrid in-zone,15,38.3799
+hybrid in-zone,16,38.5072
+hybrid in-zone,17,39.3519
+hybrid in-zone,18,38.4907
+hybrid in-zone,19,38.5490
+hybrid in-zone,20,38.5282
+hybrid in-zone,21,40.0425
+hybrid in-zone,22,39.9205
+hybrid in-zone,23,38.6333
+hybrid in-zone,24,38.7626
+hybrid in-zone,25,40.2500
+hybrid in-zone,26,38.6289
+hybrid in-zone,27,40.1257
+hybrid in-zone,28,40.0327
+hybrid in-zone,29,38.4241
+hull-only in-zone,0,5.8928
+hull-only in-zone,1,5.7415
+hull-only in-zone,2,5.7572
+hull-only in-zone,3,5.7465
+hull-only in-zone,4,5.7518
+hull-only in-zone,5,5.9934
+hull-only in-zone,6,5.7384
+hull-only in-zone,7,5.8188
+hull-only in-zone,8,5.7387
+hull-only in-zone,9,5.6985
+hull-only in-zone,10,5.7594
+hull-only in-zone,11,5.7290
+hull-only in-zone,12,5.7093
+hull-only in-zone,13,5.7661
+hull-only in-zone,14,5.7235
+hull-only in-zone,15,5.7268
+hull-only in-zone,16,5.7817
+hull-only in-zone,17,5.9094
+hull-only in-zone,18,5.7714
+hull-only in-zone,19,5.8374
+hull-only in-zone,20,5.9930
+hull-only in-zone,21,5.9804
+hull-only in-zone,22,5.7731
+hull-only in-zone,23,5.8751
+hull-only in-zone,24,5.8138
+hull-only in-zone,25,5.7229
+hull-only in-zone,26,5.7545
+hull-only in-zone,27,5.8049
+hull-only in-zone,28,5.7520
+hull-only in-zone,29,5.7267
+hybrid out-of-zone,0,12.6539
+hybrid out-of-zone,1,12.5888
+hybrid out-of-zone,2,12.5832
+hybrid out-of-zone,3,12.6771
+hybrid out-of-zone,4,12.6649
+hybrid out-of-zone,5,12.6070
+hybrid out-of-zone,6,13.9669
+hybrid out-of-zone,7,12.6391
+hybrid out-of-zone,8,12.6414
+hybrid out-of-zone,9,12.7122
+hybrid out-of-zone,10,12.6470
+hybrid out-of-zone,11,12.6157
+hybrid out-of-zone,12,12.6834
+hybrid out-of-zone,13,12.8071
+hybrid out-of-zone,14,12.9097
+hybrid out-of-zone,15,12.7196
+hybrid out-of-zone,16,12.6243
+hybrid out-of-zone,17,12.6373
+hybrid out-of-zone,18,12.6735
+hybrid out-of-zone,19,12.6566
+hybrid out-of-zone,20,12.8076
+hybrid out-of-zone,21,12.6374
+hybrid out-of-zone,22,12.7012
+hybrid out-of-zone,23,12.6831
+hybrid out-of-zone,24,12.6446
+hybrid out-of-zone,25,12.6288
+hybrid out-of-zone,26,12.6243
+hybrid out-of-zone,27,13.8155
+hybrid out-of-zone,28,13.7024
+hybrid out-of-zone,29,15.8452
+hybrid wide range,0,16.5166
+hybrid wide range,1,16.2765
+hybrid wide range,2,12.7212
+hybrid wide range,3,12.7521
+hybrid wide range,4,12.5625
+hybrid wide range,5,13.3629
+hybrid wide range,6,12.8410
+hybrid wide range,7,13.3686
+hybrid wide range,8,12.6389
+hybrid wide range,9,12.6679
+hybrid wide range,10,12.6587
+hybrid wide range,11,12.6560
+hybrid wide range,12,12.6681
+hybrid wide range,13,13.1262
+hybrid wide range,14,12.7022
+hybrid wide range,15,13.8629
+hybrid wide range,16,13.0519
+hybrid wide range,17,12.6256
+hybrid wide range,18,12.7820
+hybrid wide range,19,12.6093
+hybrid wide range,20,12.6044
+hybrid wide range,21,12.7300
+hybrid wide range,22,12.7517
+hybrid wide range,23,12.9320
+hybrid wide range,24,14.8791
+hybrid wide range,25,14.5007
+hybrid wide range,26,16.6709
+hybrid wide range,27,15.4015
+hybrid wide range,28,14.2246
+hybrid wide range,29,12.9212
+integers in-zone,0,14.7822
+integers in-zone,1,14.7547
+integers in-zone,2,14.8923
+integers in-zone,3,14.6884
+integers in-zone,4,14.8208
+integers in-zone,5,14.7251
+integers in-zone,6,14.9238
+integers in-zone,7,14.9148
+integers in-zone,8,14.9615
+integers in-zone,9,14.9726
+integers in-zone,10,16.6384
+integers in-zone,11,14.6585
+integers in-zone,12,14.6532
+integers in-zone,13,14.8990
+integers in-zone,14,14.7401
+integers in-zone,15,14.8037
+integers in-zone,16,16.2012
+integers in-zone,17,14.7723
+integers in-zone,18,14.9656
+integers in-zone,19,14.9523
+integers in-zone,20,14.8330
+integers in-zone,21,14.7683
+integers in-zone,22,15.1407
+integers in-zone,23,14.6914
+integers in-zone,24,14.7140
+integers in-zone,25,14.6181
+integers in-zone,26,14.8191
+integers in-zone,27,14.8322
+integers in-zone,28,15.2285
+integers in-zone,29,15.3507
+cents in-zone,0,40.1748
+cents in-zone,1,39.7300
+cents in-zone,2,39.7208
+cents in-zone,3,40.5299
+cents in-zone,4,40.3317
+cents in-zone,5,39.8158
+cents in-zone,6,39.7364
+cents in-zone,7,40.8447
+cents in-zone,8,40.2365
+cents in-zone,9,39.8963
+cents in-zone,10,39.9756
+cents in-zone,11,39.8905
+cents in-zone,12,39.9607
+cents in-zone,13,39.9193
+cents in-zone,14,39.6475
+cents in-zone,15,39.7151
+cents in-zone,16,40.4218
+cents in-zone,17,39.6466
+cents in-zone,18,39.7637
+cents in-zone,19,39.7927
+cents in-zone,20,41.1768
+cents in-zone,21,39.7344
+cents in-zone,22,41.0456
+cents in-zone,23,39.8093
+cents in-zone,24,40.1203
+cents in-zone,25,40.0340
+cents in-zone,26,40.1681
+cents in-zone,27,39.7573
+cents in-zone,28,40.8211
+cents in-zone,29,40.0086

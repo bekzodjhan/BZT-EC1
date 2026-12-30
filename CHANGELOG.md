@@ -31,13 +31,13 @@ The master plan (30 Dec 2026) arrives: a proof note, a measurement protocol, and
 
 | path | median ns | IQR |
 |---|---|---|
-| hybrid in-zone | 38.76 | 0.69 |
-| cents in-zone | 40.14 | 0.94 |
-| integers in-zone | 14.77 | 0.23 |
-| hull only in-zone | 5.81 | 0.09 |
-| out-of-zone | 12.64 | 0.20 |
+| hybrid in-zone | 38.84 | 0.69 |
+| cents in-zone | 39.96 | 0.56 |
+| integers in-zone | 14.75 | 0.16 |
+| hull only in-zone | 5.89 | 0.36 |
+| out-of-zone | 12.65 | 0.11 |
 
-The 1.4 ns gap between the two in-zone distributions is outside both IQRs and is **not
+The ~1.1 ns gap between the two in-zone distributions is outside both IQRs and is **not
 explained**; the +-2 -> +-1 refine cut did not close it. Recorded as open, not smoothed over.
 
 ## 0.9.4 - 2026-12-31

@@ -119,15 +119,18 @@ Run of 2026-12-31 on AMD EPYC 9B14, 4 cores, gcc 14.2.0 `-O2`, commit `2edb7fe`:
 
 | path | median ns | IQR | min | max |
 |---|---|---|---|---|
-| hybrid, in-zone `[1,128)` uniform | 38.76 | 0.69 | 38.36 | 40.81 |
-| hybrid, cents in-zone | 40.14 | 0.94 | 39.68 | 51.60 |
-| hybrid, integers in-zone | 14.77 | 0.23 | 14.63 | 15.83 |
-| hull grid only, in-zone | 5.81 | 0.09 | 5.71 | 6.91 |
-| hybrid, out-of-zone | 12.64 | 0.20 | 12.55 | 13.56 |
+| hybrid, in-zone `[1,128)` uniform | 38.84 | 0.69 | 38.39 | 40.35 |
+| hybrid, cents in-zone | 39.96 | 0.56 | 39.65 | 49.65 |
+| hybrid, integers in-zone | 14.75 | 0.16 | 14.61 | 16.73 |
+| hull grid only, in-zone | 5.89 | 0.36 | 5.78 | 10.47 |
+| hybrid, out-of-zone | 12.65 | 0.11 | 12.59 | 13.94 |
+
+Medians move by up to ~0.2 ns between runs of the same binary; the CSV in `results/` is the record
+for a given commit, and a change smaller than the IQR is not a result.
 
 Two things this protocol already corrected:
 
-1. **`hybrid in-zone` and `cents in-zone` differ by 1.4 ns**, which is outside both IQRs and is a
+1. **`hybrid in-zone` and `cents in-zone` differ by ~1.1-1.4 ns**, which is outside both IQRs and is a
    real difference between two in-zone distributions. We do not have an explanation: cutting the
    refinement window from +-2 to +-1, which is where cents lands more often, did not move it.
    Recorded as unexplained rather than smoothed over.

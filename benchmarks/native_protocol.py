@@ -25,6 +25,19 @@ BIN = ROOT / "csrc" / "profile_encode"
 RESULTS = ROOT / "results"
 
 
+def dirty_paths() -> list[str]:
+    """Paths with uncommitted changes. Parsed on whitespace because `git status --porcelain -z`
+    pads the status field, and a leading space is exactly what a naive slice loses."""
+    out = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain=v1", "-z"],
+                         capture_output=True, text=True, check=False).stdout
+    paths = []
+    for entry in out.split("\0"):
+        fields = entry.split(maxsplit=1)
+        if len(fields) == 2:
+            paths.append(fields[1])
+    return paths
+
+
 def environment() -> dict:
     def sh(*cmd: str) -> str:
         try:
@@ -51,8 +64,7 @@ def environment() -> dict:
         "commit": sh("git", "-C", str(ROOT), "rev-parse", "HEAD"),
         # the run writes into results/, so the tree is dirty by its own output; list the paths so a
         # reader can see that nothing outside results/ differs
-        "dirty_paths": [line[3:] for line in
-                        sh("git", "-C", str(ROOT), "status", "--porcelain").splitlines()],
+        "dirty_paths": dirty_paths(),
     }
 
 
