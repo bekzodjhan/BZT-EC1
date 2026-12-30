@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.11.0 - 2026-12-31
+
+Roadmap Phase 3: the C++ decoder the roadmap asks for ("Kotlin or C++"), and differential tests
+across three implementations.
+
+### What already existed
+
+The repository already had a spec-written Python decoder (`modules/numeric/independent.py`, checked
+by `tests/test_independent_decoder.py` against 20,000 random codes and the boundary set) and a
+spec-only encoder check (`modules/numeric/independent_encode.py`, bisection on the exact decode,
+`tests/test_independent_encoder.py`). Phase 3's remaining item was a decoder in a *different
+runtime*, which is what this release adds.
+
+### `tools/refdec/refdec.cpp` — third decoder, second language
+
+Written from `spec/a21h14.json`, with a third implementation strategy:
+
+- **integer only.** Every finite value is `sig * 2^exp` with `sig < 2^51` and `-148 <= exp <= 106`,
+  so the decoder never uses a floating-point type. A double-based decoder cannot tell a correct
+  answer from a value that merely rounds to it.
+- **the geometry is recomputed** from the level index (`g = 31 - (j >> 16)`,
+  `d = (2^16 + m) * 2^-(g+18)`) rather than looked up.
+
+It prints `<sig> <exp>` per code, so the comparison against the engine is exact rational equality,
+not a tolerance.
+
+### Differential tests (`tests/test_refdec_cpp.py`)
+
+| test | codes | mismatches |
+|---|---|---|
+| golden vectors from `spec/golden_vectors.csv` | 16 | 0 |
+| structured sweep: every class, both grids, both sides, level boundaries | 146 | 0 |
+| the first 65,536 codes (a whole level-31 half-cell) | 65,536 | 0 |
+| random codes, fixed seed | 50,000 | 0 |
+| one code per hull level and side | 1,024 | 0 |
+| every sampled code decodes (no crash, no skip) | 5,000 | 0 |
+
+The test builds the binary into `tools/refdec/refdec` (gitignored) with `-Wall -Wextra -Werror`,
+and skips if `g++` is absent; CI has it.
+
+### A correction worth recording
+
+The first draft of this release overwrote `tests/test_independent_decoder.py` instead of adding a
+new module, and claimed the repository had no independent decoder. It had one. The file was
+restored from git and the new tests live in their own module; the claim in this entry is the
+corrected one. Test collection went 272 -> 278, not 266.
+
+Tests: 278 passed, 1 skipped.
+
 ## 0.10.0 - 2026-12-31
 
 Execution roadmap Phase 0 (audit) and Phase 1 (single source of truth). No format behaviour
