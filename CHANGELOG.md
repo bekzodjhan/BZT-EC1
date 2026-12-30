@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.5.0 - 2026-12-29
+
+The last design question in the brief is answered: does the second class bit pay for itself?
+
+### Added
+
+- **`a21h1h` and `a21h1u`** (`modules/numeric/a21h1.py`): one class bit, 22-bit significand, and
+  one ring grid each (hull / uniform). Correctly rounded (worst 0.5000 ULP, 0 of 6000 samples
+  above half), specials, signed zero, subnormals, dyadic so `ExactSum` works.
+- **`benchmarks/class_bits.py`** → `results/class_bits.csv`, six datasets x four formats.
+- Verdict: the 1-bit uniform variant is 2x more accurate than `a21h14` on five of six datasets and
+  exact on the adversarial set, but each 1-bit variant has a 4-8x failure mode, while `a21h14` is
+  never worse than 4x the best. **The second class bit buys worst-case robustness** — kept, with
+  numbers this time.
+- 15 new tests (173 total).
+
+### Fixed
+
+- The 1-bit encoder's BODY significand rounding (the implicit leading bit was not removed) and the
+  per-variant `ulp()` (a hull-only variant must not report the uniform grid's step).
+
 ## 0.4.0 - 2026-12-29
 
 The state-of-the-art baseline release: the biggest hole in the evidence is closed.

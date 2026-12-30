@@ -6,6 +6,7 @@ from anywhere after `import modules.numeric`.
 from core import register
 
 from .a21h import A21H, A21H_N9, ZONE_VARIANTS, A21H14, A21H14N9
+from .a21h1 import A21H1_HULL, A21H1_UNIFORM
 from .p24 import P24_FORMAT
 from .posit32 import POSIT32
 from .q1616 import Q1616_FORMAT
@@ -14,10 +15,12 @@ for _fmt in (A21H, A21H_N9, P24_FORMAT, Q1616_FORMAT, POSIT32):
     register(_fmt)
 for _fmt in ZONE_VARIANTS.values():
     register(_fmt)
+for _fmt in (A21H1_HULL, A21H1_UNIFORM):
+    register(_fmt)
 
 ACCEPTED = ("a21h14",)
 BASELINES = ("p24", "q1616", "posit32")
-EXPERIMENTAL = ("a21h14_n9",) + tuple(f"a21h_n{n}" for n in ZONE_VARIANTS)
+EXPERIMENTAL = ("a21h14_n9", "a21h1h", "a21h1u") + tuple(f"a21h_n{n}" for n in ZONE_VARIANTS)
 
 __all__ = ["A21H", "A21H_N9", "A21H14", "A21H14N9", "P24_FORMAT", "Q1616_FORMAT", "POSIT32",
            "ACCEPTED", "BASELINES", "EXPERIMENTAL", "ZONE_VARIANTS"]
