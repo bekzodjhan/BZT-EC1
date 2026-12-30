@@ -98,3 +98,42 @@ bzt-ec1 experiment verify     # records complete, from a clean tree
 | fp16/bf16/tf32 baselines for the ML question | fp16/bf16/fp8/fp4 done; tf32 **not done** |
 | tuning budget documented in advance | done: zero for all |
 | final-test holdout separate from tuning | **not done** — no parameter was tuned, so there is nothing to hold out |
+
+## 8. Native encoder: 30-repetition protocol (the one to quote)
+
+`results/native_bench.csv` is a single timed loop per operation, and a single loop cannot separate
+a 0.1 ns change from the noise of a shared runner — we published a "9% faster" claim on such a row
+before switching to this protocol. Anything quoted from now on comes from the repetition harness:
+
+```bash
+make -C csrc profile
+python3 -m benchmarks.native_protocol --reps 30
+```
+
+It runs 2^20 values per repetition, keeps every sample in `results/native_protocol_raw.csv`, and
+writes `results/native_protocol_summary.csv` (median, IQR, min, max, mean, sd) plus
+`results/native_protocol_env.json` (CPU, cores, kernel, compiler and flags, Python, commit, and
+whether the tree was dirty).
+
+Run of 2026-12-31 on AMD EPYC 9B14, 4 cores, gcc 14.2.0 `-O2`, commit `2edb7fe`:
+
+| path | median ns | IQR | min | max |
+|---|---|---|---|---|
+| hybrid, in-zone `[1,128)` uniform | 38.84 | 0.69 | 38.39 | 40.35 |
+| hybrid, cents in-zone | 39.96 | 0.56 | 39.65 | 49.65 |
+| hybrid, integers in-zone | 14.75 | 0.16 | 14.61 | 16.73 |
+| hull grid only, in-zone | 5.89 | 0.36 | 5.78 | 10.47 |
+| hybrid, out-of-zone | 12.65 | 0.11 | 12.59 | 13.94 |
+
+Medians move by up to ~0.2 ns between runs of the same binary; the CSV in `results/` is the record
+for a given commit, and a change smaller than the IQR is not a result.
+
+Two things this protocol already corrected:
+
+1. **`hybrid in-zone` and `cents in-zone` differ by ~1.1-1.4 ns**, which is outside both IQRs and is a
+   real difference between two in-zone distributions. We do not have an explanation: cutting the
+   refinement window from +-2 to +-1, which is where cents lands more often, did not move it.
+   Recorded as unexplained rather than smoothed over.
+2. **The earlier `bench_v14` row for `a21h14,encode` (38.9 -> 38.6 ns) looked like a 1% gain while
+   the profiler said 9%.** With IQRs of ~0.7 ns both readings are within noise of each other on
+   that row; the profiler rows isolate the input region and are the ones quoted.

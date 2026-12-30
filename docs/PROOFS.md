@@ -47,6 +47,17 @@ Overflow threshold: `2^128 - 2^103`, where round-to-nearest sends the value to i
 Measured: relative error ≤ `2^-23` on 600 values; every decoded code re-encodes to a value with
 the same or smaller error.
 
+### P4. Nearest-code lemma (structural part)
+
+`proofs/nearest_code.md` states the ring grid's two structural lemmas — adjacent levels are
+adjacent codes (proved: `j_first(g) - j_last(g+1) = 1`), and the spacing halves at every level
+boundary (proved) — and the global statement that the nearest ring code lies within one code of
+the encoder's seed. The global statement is **verified exhaustively** over every Voronoi cell
+interior (8,388,608 codes per grid, 0 violations) and against the reference encoder, but it is
+**not proved analytically**: the missing step is that the seed's level is never two away from the
+nearest level. Status: verified, not formally proven.
+`tests/test_proof_lemmas.py` checks the two lemmas exhaustively over all 31 level boundaries.
+
 ## Measured but not proved
 
 ### M1. `sort_key` is exact value order

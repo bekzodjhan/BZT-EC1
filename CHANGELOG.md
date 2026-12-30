@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.9.5 - 2026-12-31
+
+The master plan (30 Dec 2026) arrives: a proof note, a measurement protocol, and a gap report.
+
+### Added
+
+- `proofs/nearest_code.md` — the F-A20 note. Lemma 1 (adjacent levels are adjacent codes:
+  `j_first(g) - j_last(g+1) = 1`) and Lemma 2 (the spacing halves at every boundary) are **proved**;
+  the global nearest-code statement is **verified** over every Voronoi cell interior (8,388,608
+  codes per grid, 0 violations) and explicitly **not** claimed as proved — the missing step is
+  that the seed's level is never two away from the nearest level.
+- `tests/test_proof_lemmas.py` — the executable half of that note: both lemmas checked over all 31
+  level boundaries, plus the side-mirror identity and its centre-clamp exception.
+- `benchmarks/native_protocol.py` + `profile_encode --reps/--raw` — the benchmark protocol the plan
+  asks for: >= 30 repetitions, every sample kept, median/IQR/min/max/sd, and an environment
+  manifest (CPU, cores, kernel, compiler, flags, commit, dirty flag). `docs/BENCHMARK_PROTOCOL.md`
+  §8 records the run.
+- `docs/MASTER_PLAN_GAP.md` — every P0/P1 item of the plan mapped to evidence in this repository
+  with an honest status, plus the three next actions.
+- `README_UZ.md` — the bilingual requirement, with the same claims and the same limitations table.
+
+### Changed
+
+- The fast path's refinement window is +-1, matching `bzt.c` (the reference) and the lemma. **No
+  speed claim**: the protocol medians do not move (38.76 vs 38.64 ns, IQR 0.69).
+- README test count corrected from a stale 142 to the measured 257.
+
+### Measured (30 reps, AMD EPYC 9B14, gcc 14.2.0 -O2)
+
+| path | median ns | IQR |
+|---|---|---|
+| hybrid in-zone | 38.84 | 0.69 |
+| cents in-zone | 39.96 | 0.56 |
+| integers in-zone | 14.75 | 0.16 |
+| hull only in-zone | 5.89 | 0.36 |
+| out-of-zone | 12.65 | 0.11 |
+
+The ~1.1 ns gap between the two in-zone distributions is outside both IQRs and is **not
+explained**; the +-2 -> +-1 refine cut did not close it. Recorded as open, not smoothed over.
+
 ## 0.9.4 - 2026-12-31
 
 Tie hunting: the seam values that random tests structurally cannot reach.

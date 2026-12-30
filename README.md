@@ -4,7 +4,7 @@ A verified numeric ecosystem: one interface, one registry, one selector, one ben
 one audit trail — and no claim that is not backed by a number in `results/` and a record in
 `experiments/`.
 
-**Research preview (v0.9.4).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
+**Research preview (v0.9.5).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
 why.
 
 The flagship format is **BZT-A21H v1.4**: a 32-bit adaptive format that spends two class bits to
@@ -17,7 +17,7 @@ the zone it is 4x worse in relative error than binary32 — and every table says
 
 | engine | item | status | evidence |
 |---|---|---|---|
-| representation | `a21h14` (BZT-A21H v1.4) | **ACCEPT** | `results/accuracy.csv`, 142 tests |
+| representation | `a21h14` (BZT-A21H v1.4) | **ACCEPT** | `results/accuracy.csv`, 257 tests |
 | representation | `a21h14_n9` | EXPERIMENTAL | registered and tested, not benchmarked |
 | representation | `p24`, `q1616`, `posit32` | baselines | exact implementations |
 | representation | native C path (`csrc/`) | **ACCEPT** | 40,000-case bit-parity test, 38.6 ns encode |
@@ -44,7 +44,7 @@ bzt-ec1 list-modules
 bzt-ec1 self-test                        # formats + native parity
 bzt-ec1 select --dataset market_cents --max-abs 1e-6
 bzt-ec1 encode a21h14 1.0000001          # -> 0x0049AD7F
-bzt-ec1 test --all                       # 142 tests
+bzt-ec1 test --all                       # 257 tests
 bzt-ec1 benchmark --suite all            # writes results/*.csv + experiment records
 bzt-ec1 benchmark --suite ring-window    # ±2 seed window vs. the true nearest ring index
 bzt-ec1 benchmark --suite indep-encode   # spec-only encoder vs. the engine, per dataset
