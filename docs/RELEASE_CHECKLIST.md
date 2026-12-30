@@ -29,7 +29,7 @@ command in this repository proves it; `[ ]` means it is not done and the reason 
 
 ## Tests and CI
 
-- [x] unit, property, exhaustive-sample, fuzz, regression, parity tests (154 tests)
+- [x] unit, property, exhaustive-sample, fuzz, regression, parity tests (173 tests)
 - [x] **full 2^32 exhaustive sweep in-repo** for six formats (`bzt-ec1 exhaustive`,
       `results/exhaustive.csv`, `value_lost = 0`)
 - [x] Python/C parity over 40,000 cases, skipped with a stated reason when the library is absent
