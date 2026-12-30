@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.9.4 - 2026-12-31
+
+Tie hunting: the seam values that random tests structurally cannot reach.
+
+### Added
+
+- `benchmarks/tie_hunt.py` — builds the exact midpoint between a code and its neighbour on five
+  seams (inside each ring grid, hull vs uniform, each ring grid vs BODY) and checks that the C and
+  Python encoders agree and that the emitted code is canonical (minimum of error, class rank,
+  payload parity, code) against a per-value rival set. `results/tie_hunt.csv`.
+- `tests/test_tie_hunt.py` — the same generator on a small grid, for CI.
+
+### Result
+
+2 005 tie-seeking values: **0 cross-implementation differences, 0 non-canonical choices**. The
+F-S8/F-S9 fixes hold across the general case, not just the two values that exposed them.
+
+### Tried and rejected
+
+- A branch-free level index (unconditional exponent extraction + clamps): correct, but 38.54 vs
+  38.44 ns in-zone with ~4% run-to-run variance. Reverted; recorded in
+  `docs/KNOWN_LIMITATIONS.md` §7 with the other negative results.
+
 ## 0.9.3 - 2026-12-31
 
 The fused candidate pass — and the two encoder defects that only exact arithmetic exposes.

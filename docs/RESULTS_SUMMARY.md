@@ -346,6 +346,28 @@ The `bench_v14` row for `a21h14,encode` (a cents distribution) moved only 38.9 -
 the same change. That harness measures a different loop shape and we have not explained the gap;
 the profile numbers above are the ones to trust because they isolate the region.
 
+## 12e-ter. Tie hunting: the values random tests cannot reach
+
+A tie between two candidate codes is a single point in a continuum, so 20 000 random values
+never land on one and the tie-break rules (class rank, then payload parity, then code) go
+untested by them. `benchmarks/tie_hunt.py` builds the values instead — the exact midpoint
+between a code and its neighbour on each seam:
+
+| seam | values | C vs Python | canonical |
+|---|---|---|---|
+| inside the hull grid (parity ties) | 401 | 0 differ | 401/401 |
+| inside the uniform grid | 401 | 0 differ | 401/401 |
+| hull vs uniform | 401 | 0 differ | 401/401 |
+| hull vs BODY | 401 | 0 differ | 401/401 |
+| uniform vs BODY | 401 | 0 differ | 401/401 |
+
+"Canonical" is checked against a rival set built per value (the seeds the encoder itself would
+use, plus their neighbours, plus the nearest BODY code of the same binade): the emitted code must
+be the minimum of `(error, class rank, payload parity, code)`. Both implementations pass on all
+2 005 values, which is the evidence that the F-S8/F-S9 fixes cover the general case and not just
+the two values that exposed them. `tests/test_tie_hunt.py` runs the same generator on a small
+grid so CI keeps the coverage.
+
 ## 12e. Native speed, in C (`results/native_bench.csv`)
 
 2^20 values, 7 repeats, `-O2`, AMD EPYC 9B14 (nanoseconds per operation):
