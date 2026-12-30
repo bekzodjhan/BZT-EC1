@@ -4,7 +4,7 @@ A verified numeric ecosystem: one interface, one registry, one selector, one ben
 one audit trail — and no claim that is not backed by a number in `results/` and a record in
 `experiments/`.
 
-**Research preview (v0.9.2).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
+**Research preview (v0.9.3).** Not production-ready, and `docs/RELEASE_CHECKLIST.md` lists exactly
 why.
 
 The flagship format is **BZT-A21H v1.4**: a 32-bit adaptive format that spends two class bits to
