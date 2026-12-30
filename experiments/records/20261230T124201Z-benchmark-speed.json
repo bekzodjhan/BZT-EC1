@@ -1,0 +1,58 @@
+{
+  "experiment_id": "20261230T124201Z-benchmark-speed",
+  "timestamp_utc": "2026-12-30T12:42:01+00:00",
+  "agent": "openhands",
+  "git_commit": "c90894c17108e97a67082c4a844dc4a0cc53e3ad",
+  "dirty_tree": false,
+  "dirty_paths": [],
+  "hypothesis": "The native C path is at least 10x faster than the Python reference for A21H encode.",
+  "method": "bzt-ec1 benchmark --suite speed",
+  "dataset_id": "",
+  "dataset_checksum": "",
+  "environment": {
+    "cpu": "AMD EPYC 9B14",
+    "cores": 4,
+    "os": "Linux 6.8.0-1055-gke",
+    "arch": "x86_64",
+    "python": "3.13.15",
+    "executable": "/usr/local/bin/python3"
+  },
+  "parameters": {},
+  "command": "python3 -m core.cli benchmark --suite speed",
+  "metrics": {
+    "rows": 5,
+    "summary": {
+      "p24/python": {
+        "encode_ns": 7731.299992883578,
+        "decode_ns": 3849.9333216653517,
+        "dot_ns": 10181.209996517282
+      },
+      "a21h14/python": {
+        "encode_ns": 151066.10003082702,
+        "decode_ns": 4378.6000363373505,
+        "dot_ns": 13453.860003210139
+      },
+      "q1616/python": {
+        "encode_ns": 1750.1000062717746,
+        "decode_ns": 643.466628389433,
+        "dot_ns": 3155.4500019410625
+      },
+      "posit32/python": {
+        "encode_ns": 12613.633346821493,
+        "decode_ns": 7485.933359324311,
+        "dot_ns": 17701.61999593256
+      },
+      "a21h14/native": {
+        "encode_ns": 751.8333344099423,
+        "decode_ns": 706.9666753523052,
+        "dot_ns": NaN
+      }
+    }
+  },
+  "result_status": "reproduced",
+  "limitations": "single machine, Python reference implementation unless a native row is present; see docs/BENCHMARK_PROTOCOL.md",
+  "decision": "see docs/RESULTS_SUMMARY.md",
+  "artifacts": [
+    "results/speed.csv"
+  ]
+}
