@@ -104,3 +104,16 @@ The window cut (+-2 -> +-1) changed nothing measurable; do not re-run that exper
 The remaining in-zone cost is the ring level computation itself (`floor`, exponent extraction,
 two `rint`s, the `g` clamp chain) plus two candidate evaluations. A further gain needs a
 branch-free formulation of the level index — a research task, not a cleanup.
+
+## 7. Tried and rejected (so it is not retried)
+
+- **Branch-free level index.** Replacing the `d >= 0.5` special case with an unconditional
+  exponent extraction and two clamps (the `d >= 0.5` case yields a negative index that the clamp
+  turns into level 0) is correct — parity and tie-hunt pass — but the profile does not move:
+  in-zone 38.54 vs 38.44 ns, and run-to-run variance is ~4%. Reverted; the branch stays because
+  it documents the case it handles.
+- **±2 → ±1 window** (v0.9.2): no native change at all, 2% on the Python reference.
+- **Closed-form ring inverse** (`r_nearest`): 38% of values disagreed with brute force because
+  the inverse was built in the `j` space and missed the other half of the cell at `u = 0.5`.
+  The window already is the closed form here — value adjacency equals code adjacency inside a
+  side, so a correct seed still needs its neighbours.
