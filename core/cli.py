@@ -172,12 +172,12 @@ def cmd_test(args) -> int:
 
 # ---- benchmarks ----------------------------------------------------------
 SUITES = ("accuracy", "speed", "quant", "compression", "fields", "ml", "nearest",
-          "indep-encode", "ring-window", "pareto", "all")
+          "indep-encode", "ring-window", "zone-split", "pareto", "all")
 
 
 def cmd_benchmark(args) -> int:
     from benchmarks import (accuracy, compression, fields, indep_encode, ml_task, nearest, pareto,
-                            quant, ring_window, speed)
+                            quant, ring_window, speed, zone_split)
 
     out = Path(args.out) if args.out else ROOT / "results"
     out.mkdir(parents=True, exist_ok=True)
@@ -225,6 +225,10 @@ def cmd_benchmark(args) -> int:
         worst = max(int(r["worst_offset"]) for r in rows)
         print(f"ring-window: worst |r*-r0| = {worst} -> {path}")
         _record("ring-window", rows)
+    if args.suite in ("zone-split", "all"):
+        rows = zone_split.run(out)
+        print(f"zone-split:  {len(rows)} rows -> {out / 'zone_split.csv'}")
+        _record("zone-split", rows)
     if args.suite in ("pareto", "all"):
         rows = pareto.run(out)
         print(f"pareto:      {len(rows)} rows -> {out / 'pareto.csv'}")
@@ -247,6 +251,9 @@ HYPOTHESES = {
                     "dataset.",
     "ring-window": "The ±2 seed window contains the nearest ring index everywhere, measured over "
                    "every Voronoi cell interior of one representative cell per grid.",
+    "zone-split": "A22/A23 trade zone width for ring resolution: inside their narrower zone they "
+                  "beat a21h14, outside it their BODY loses to binary32, and over a dataset "
+                  "spanning [1,128) a21h14 wins.",
     "ml": "Training a tiny MLP with weights rounded through A21H after every step does not change "
           "its test loss, while bf16 does — the format is not an ML accuracy lever at 32 bits.",
 }
@@ -289,6 +296,13 @@ def _record(suite: str, rows: list[dict]) -> None:
         status = "reproduced" if all(int(r["differ"]) == 0 for r in rows) else "not_reproduced"
     elif suite == "ring-window":
         status = ("reproduced" if all(int(r["worst_offset"]) <= 2 for r in rows)
+                  else "not_reproduced")
+    elif suite == "zone-split":
+        by = {(r["dataset"], r["format"]): r for r in rows}
+        d = "near_integer"
+        status = ("reproduced"
+                  if float(by[(d, "a22")]["max_abs_in"]) < float(by[(d, "a21h14")]["max_abs_in"])
+                  and float(by[(d, "a22")]["max_abs_out"]) > float(by[(d, "p24")]["max_abs_in"])
                   else "not_reproduced")
     elif suite in ("accuracy", "quant", "compression"):
         status = "reproduced"

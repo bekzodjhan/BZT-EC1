@@ -16,7 +16,7 @@ from core import BztError, get, summarize
 from core.format import to_fraction
 from core.metrics import bound_violations, norm_error, ulp_error
 
-FORMATS = ("p24", "a21h14", "q1616", "posit32")
+FORMATS = ("p24", "a21h14", "a22", "a23", "q1616", "posit32")
 BOUND = to_fraction(1) / (1 << 20)          # the promise we check: 2^-20 absolute
 LATENCY_SAMPLE = 120
 

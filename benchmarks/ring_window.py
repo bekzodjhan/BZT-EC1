@@ -142,7 +142,7 @@ def scan(U, r_of_u, top: int):
 DEFAULT_FORMATS = ("a21h14", "a21h14_n9", "a21h1h", "a21h1u")
 
 
-def run(formats=DEFAULT_FORMATS, limit=None) -> Path:
+def run(formats=DEFAULT_FORMATS, limit=None, out: Path | None = None) -> Path:
     rows = []
     rng = random.Random("window")
     for name in formats:
@@ -171,12 +171,13 @@ def run(formats=DEFAULT_FORMATS, limit=None) -> Path:
             })
             print(f"{name}/{grid_name}: {top} codes, worst |r*-r0| = {worst}, "
                   f"violations = {len(violations)}", flush=True)
-    OUT.parent.mkdir(exist_ok=True)
-    with OUT.open("w", newline="") as fh:
+    path = Path(out) if out is not None else OUT
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    return OUT
+    return path
 
 
 if __name__ == "__main__":

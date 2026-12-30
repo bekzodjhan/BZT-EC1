@@ -284,6 +284,38 @@ Payload is 29 bits, so `N + F = 29`: one more zone bit is one less ring fraction
 | 8 | 21 | 2.38e-07 | 2.96e-08 | 400 / 400 |
 | 9 | 20 | 4.73e-07 | 5.96e-08 | 400 / 400 |
 
+## 12d-bis. A22 / A23 — what a wider significand costs (`results/zone_split.csv`)
+
+The brief's A22 (2 class + 7 exponent + 22 significand) and A23 (2 class + 6 + 23) are the same
+2-class-bit family with the 29 payload bits split differently: a wider significand is bought with a
+narrower zone.
+
+| format | E | M | N | zone | ring fraction F |
+|---|---|---|---|---|---|
+| `a21h14` | 8 | 21 | 7 | [1,128) | 22 |
+| `a22` | 7 | 22 | 6 | [1,64) | 23 |
+| `a23` | 6 | 23 | 5 | [1,32) | 24 |
+
+Measured on `near_integer` (400 values in [1,128)), split by whether the value is inside the format's
+own zone:
+
+| format | values in zone | max abs in zone | max abs outside |
+|---|---|---|---|
+| `p24` (binary32) | — | — | 3.81e-06 (whole range) |
+| `a21h14` | 400 | 1.48e-08 | — |
+| `a22` | 199 | **7.44e-09** | 7.62e-06 |
+| `a23` | 99 | **3.63e-09** | 3.81e-06 |
+
+Both halves of the trade-off are real: inside its zone `a22` is 2x more accurate than `a21h14` and
+`a23` 4x, but outside it `a22` is 2x worse than binary32 (22-bit BODY against 24) and `a23` merely
+ties it. On a dataset that spans [1,128) the whole-range max is what matters, so `a21h14` wins
+(1.48e-08 vs 7.62e-06 / 3.81e-06). A22/A23 are `legacy` (v1.3 ring grid), kept as the ablation that
+prices the zone width; they are not recommended formats.
+
+P24's identity claim is now tested against the hardware itself: `tests/test_p24_ieee.py` compares
+`encode` with `struct.pack("<f", x)` on 20,000 random doubles and 20,000 random codes — bit-for-bit,
+including subnormals, ±0, ±inf and canonical NaN. P24 is a baseline, never a novelty claim.
+
 ## 12e. Native speed, in C (`results/native_bench.csv`)
 
 2^20 values, 7 repeats, `-O2`, AMD EPYC 9B14 (nanoseconds per operation):
