@@ -3,6 +3,43 @@
 All notable changes. Versions follow the format `semantic_version` in `spec/a21h14.json` for the
 format and an ordinary package version for the code.
 
+## 0.18.0 - 2026-12-31
+
+The brief's rule — never delete an older generation, keep each one separately — was the last
+unchecked item on the audit list. `archive/` was empty; it is not any more.
+
+### What was added
+
+| directory | source | commit | size |
+|---|---|---|---|
+| `archive/theory/bztp` | `bekzodjhan/Bekzodjon-Teoriyasi` | `33be259` | 6 modules (11 files) |
+| `archive/theory/bztx` | `bekzodjhan/Bekzodjon-Teoriyasi` | `33be259` | 30 modules (60 files, 27 result JSONs) |
+| `archive/qdi/bztqdi` | `bekzodjhan/Bekzodjon-BZT-X-QDI` | `dcba259` | 13 modules + 3 reports |
+
+`archive/README.md` records provenance, what each generation actually claimed (in its own words,
+including the limits its own docstrings admit), and where the A21H / CE32 line lives — that line
+never left this repository, so it is preserved in place and the map points at the files.
+
+### Why compile-only
+
+The archived code is not inert: `bztx/realdat.py`, `omni_long.py` and `orbital.py` download from
+NASA SPDF, JPL Horizons and SatNOGS; `bztx/native.py` and `run_all.py` shell out to a compiler and
+a module runner; `bztqdi/*` imports numpy at module level. `tests/test_archive.py` therefore runs
+`py_compile` over all 49 files — proof they are intact Python — and asserts nothing in `modules/`
+imports the archive. Executing it would mean network calls and subprocesses in the test suite for
+no benefit.
+
+### What the reading changed
+
+* `BZT-R32` is the direct ancestor of the Z zone: hull side bit + binary32 of `d = min(x, 1-x)`,
+  domain `[0, 1]`, and bit-identical to binary32 below 0.5. Its docstring says so; the archive now
+  says it in one place instead of leaving it to be rediscovered.
+* `bzt_float.py`'s lossy mode is a *residual* codec with a per-block bound `(hi-lo)·2^-25`, not a
+  32-bit value format. Nothing in this repository supersedes it or is superseded by it: different
+  object.
+* `BZTD_ARITHMETIC.md` already had the distance-only KL identity and the one-log logit; that is a
+  separate line from the number formats and is kept as a report, not promoted to a claim here.
+
 ## 0.17.0 - 2026-12-31
 
 The brief asks whether BZT helps a model's inner loops. This release answers with measurements of

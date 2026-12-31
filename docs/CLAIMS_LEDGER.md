@@ -118,3 +118,9 @@ python3 -c "import csv;print(list(csv.DictReader(open('results/accuracy.csv')))[
 | C75 | per-step rounding is measurably worse than exact accumulation in the same format | n = 256: 5.5e-08 (per-step) against 9.7e-09 (exact) | a per-step result closer to exact than the exact one |
 | C76 | the softmax max-subtraction matters for overflow, not for accuracy | logit scale 100: 12 non-finite outputs without it, 0 with it; at scale 1 and 10 both forms agree to 1.4e-08 | a scale where the unsubtracted form is finite *and* more accurate |
 | C77 | exact accumulation keeps the increment a sequential float32 loses | 10,000 x 1e-3 onto 1e3: 0.29% lost against 7.5% (f32) and 4.4% (per-step z128) | an increment share below the final rounding |
+
+## v0.18.0 rows
+
+| id | claim | evidence | bound / rejection |
+|---|---|---|---|
+| C78 | every earlier generation is preserved with provenance | `archive/README.md` (three directories, two repositories, two commit hashes), `tests/test_archive.py` (49 modules compile, nothing is imported) | an archived module that no longer compiles, or a generation the README does not name |

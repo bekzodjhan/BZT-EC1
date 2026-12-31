@@ -126,6 +126,17 @@ Z arithmetic is exact-then-round: `add`, `sub`, `mul`, `div` are correctly round
 length of the sum. `docs/FORMAT_SPEC.md` states the rules; `tests/test_z_arithmetic.py` measures
 them.
 
+## Archive
+
+`archive/` keeps the earlier generations unchanged, with provenance (repository, commit, path):
+BZT-P (a time-series codec), BZT-2L / BZT-Float (a telemetry codec built on BZT-R32) and
+`bztqdi` (BZT-R32 plus the posit and bfloat16 references that questioned it). The A21H / "CE32"
+line never left this repository, so it is preserved in place — one module per generation — and the
+map is in `archive/README.md`.
+
+The archived modules are compiled by `tests/test_archive.py` and never imported: several of them
+download data and shell out to a compiler.
+
 ## The result that matters
 
 Same 32 bits, same inputs, exact rational reference:

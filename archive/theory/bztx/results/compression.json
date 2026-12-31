@@ -1,0 +1,324 @@
+{
+  "telemetry": {
+    "bzt_fy_lossy": {
+      "bytes": 401597,
+      "ratio": 1.9920467533373007,
+      "max_abs_err": 9.507675713393837e-08,
+      "bound": 1.9023642286179385e-07,
+      "bound_holds": true,
+      "enc_mb_s": 775.8252842127284,
+      "exact": false
+    },
+    "zfp_lossy_same_err": {
+      "bytes": 384856,
+      "ratio": 2.0786995655517906,
+      "max_abs_err": 2.92484401143156e-08,
+      "exact": false
+    },
+    "zfp_lossless": {
+      "bytes": 672368,
+      "ratio": 1.189824619851034,
+      "exact": true
+    },
+    "bzt_fl_lossless": {
+      "bytes": 570736,
+      "ratio": 1.4016988590171287,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 5.800976501547547,
+      "dec_mb_s": 7.283263042386662
+    },
+    "lzma_raw": {
+      "bytes": 485908,
+      "ratio": 1.6464021995933387,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 4.2538924205721695,
+      "dec_mb_s": 55.65840765667051
+    },
+    "zlib_raw": {
+      "bytes": 588832,
+      "ratio": 1.358621814031846,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 18.752214079922705,
+      "dec_mb_s": 298.94919362454993
+    }
+  },
+  "orbit": {
+    "bzt_fy_lossy": {
+      "bytes": 1204717,
+      "ratio": 1.9921691152361924,
+      "max_abs_err": 3.137511498607637e-06,
+      "bound": 0.0002086162567138672,
+      "bound_holds": true,
+      "enc_mb_s": 1244.2453649422907,
+      "exact": false
+    },
+    "zfp_lossy_same_err": {
+      "bytes": 1412512,
+      "ratio": 1.699100609410752,
+      "max_abs_err": 1.140771018981468e-06,
+      "exact": false
+    },
+    "zfp_lossless": {
+      "bytes": 2462520,
+      "ratio": 0.9746113737147313,
+      "exact": false
+    },
+    "bzt_fl_lossless": {
+      "bytes": 2399977,
+      "ratio": 1.0000095834251745,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 5.836991250082493,
+      "dec_mb_s": 7.301628867754726
+    },
+    "lzma_raw": {
+      "bytes": 1519796,
+      "ratio": 1.5791593082229458,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 3.8646647106584804,
+      "dec_mb_s": 53.78204409804793
+    },
+    "zlib_raw": {
+      "bytes": 1814204,
+      "ratio": 1.3228942279920008,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 23.328104630361274,
+      "dec_mb_s": 292.4949453230742
+    }
+  },
+  "random": {
+    "bzt_fy_lossy": {
+      "bytes": 401597,
+      "ratio": 1.9920467533373007,
+      "max_abs_err": 1.1842776548309786e-07,
+      "bound": 2.370290188935063e-07,
+      "bound_holds": true,
+      "enc_mb_s": 882.5346389058466,
+      "exact": false
+    },
+    "zfp_lossy_same_err": {
+      "bytes": 384328,
+      "ratio": 2.081555338148665,
+      "max_abs_err": 3.566663031584483e-08,
+      "exact": false
+    },
+    "zfp_lossless": {
+      "bytes": 822688,
+      "ratio": 0.97242210898907,
+      "exact": false
+    },
+    "bzt_fl_lossless": {
+      "bytes": 853448,
+      "ratio": 0.9373740403633262,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 5.844208906911789,
+      "dec_mb_s": 7.236439423552701
+    },
+    "lzma_raw": {
+      "bytes": 756272,
+      "ratio": 1.0578204667103899,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 4.259184018599335,
+      "dec_mb_s": 41.75117147250095
+    },
+    "zlib_raw": {
+      "bytes": 768599,
+      "ratio": 1.0408548540916656,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 33.988432036955714,
+      "dec_mb_s": 269.11290297416394
+    }
+  },
+  "weights": {
+    "bzt_fy_lossy": {
+      "bytes": 401597,
+      "ratio": 1.9920467533373007,
+      "max_abs_err": 2.524256713376527e-09,
+      "bound": 5.069375038146973e-09,
+      "bound_holds": true,
+      "enc_mb_s": 884.4274444847742,
+      "exact": false
+    },
+    "zfp_lossy_same_err": {
+      "bytes": 376328,
+      "ratio": 2.12580514870007,
+      "max_abs_err": 1.096911728115657e-09,
+      "exact": false
+    },
+    "zfp_lossless": {
+      "bytes": 822656,
+      "ratio": 0.9724599346506924,
+      "exact": false
+    },
+    "bzt_fl_lossless": {
+      "bytes": 843495,
+      "ratio": 0.9484347862168715,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 5.7851193352645565,
+      "dec_mb_s": 7.33634963066564
+    },
+    "lzma_raw": {
+      "bytes": 147184,
+      "ratio": 5.435373410153278,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 3.4942645556432437,
+      "dec_mb_s": 164.26531312802805
+    },
+    "zlib_raw": {
+      "bytes": 199921,
+      "ratio": 4.001580624346617,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 23.322711490689308,
+      "dec_mb_s": 560.5538270729423
+    }
+  },
+  "sparse": {
+    "bzt_fy_lossy": {
+      "bytes": 401597,
+      "ratio": 1.9920467533373007,
+      "max_abs_err": 1.0041917689052049e-07,
+      "bound": 2.0142068306808734e-07,
+      "bound_holds": true,
+      "enc_mb_s": 1197.8755678415218,
+      "exact": false
+    },
+    "zfp_lossy_same_err": {
+      "bytes": 127680,
+      "ratio": 6.265664160401003,
+      "max_abs_err": 3.3527612686157227e-08,
+      "exact": false
+    },
+    "zfp_lossless": {
+      "bytes": 283152,
+      "ratio": 2.825337627846528,
+      "exact": false
+    },
+    "bzt_fl_lossless": {
+      "bytes": 251720,
+      "ratio": 3.178134435086604,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 9.137147522082385,
+      "dec_mb_s": 23.660281653864583
+    },
+    "lzma_raw": {
+      "bytes": 88540,
+      "ratio": 9.03546419697312,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 5.876689454579731,
+      "dec_mb_s": 308.653883255201
+    },
+    "zlib_raw": {
+      "bytes": 97121,
+      "ratio": 8.23714747582912,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 143.22697537805522,
+      "dec_mb_s": 733.6555299439326
+    }
+  },
+  "gps": {
+    "bzt_fy_lossy": {
+      "bytes": 803165,
+      "ratio": 1.992118680470389,
+      "max_abs_err": 4.0758152408670867e-10,
+      "bound": 8.357807551028487e-07,
+      "bound_holds": true,
+      "enc_mb_s": 1356.6105085555362,
+      "exact": false
+    },
+    "zfp_lossy_same_err": {
+      "bytes": 1112512,
+      "ratio": 1.438186734165564,
+      "max_abs_err": 1.4057377484277822e-10,
+      "exact": false
+    },
+    "zfp_lossless": {
+      "bytes": 1637520,
+      "ratio": 0.9770873027505007,
+      "exact": true
+    },
+    "bzt_fl_lossless": {
+      "bytes": 1599199,
+      "ratio": 1.0005008757509228,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 5.778108388304573,
+      "dec_mb_s": 7.3149353474120264
+    },
+    "lzma_raw": {
+      "bytes": 1003664,
+      "ratio": 1.5941590014188014,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 3.433000519093576,
+      "dec_mb_s": 53.309452475679805
+    },
+    "zlib_raw": {
+      "bytes": 1158415,
+      "ratio": 1.3811975846307238,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 14.03504499859097,
+      "dec_mb_s": 299.12133108859206
+    }
+  },
+  "counter": {
+    "bzt_fy_lossy": {
+      "bytes": 401597,
+      "ratio": 1.9920467533373007,
+      "max_abs_err": 0.00015228986740112305,
+      "bound": 0.00030490756034851074,
+      "bound_holds": true,
+      "enc_mb_s": 1308.1514184613513,
+      "exact": false
+    },
+    "zfp_lossy_same_err": {
+      "bytes": 325808,
+      "ratio": 2.455433875165742,
+      "max_abs_err": 0.0,
+      "exact": false
+    },
+    "zfp_lossless": {
+      "bytes": 588768,
+      "ratio": 1.3587694983423013,
+      "exact": true
+    },
+    "bzt_fl_lossless": {
+      "bytes": 221146,
+      "ratio": 3.6175196476535865,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 4.545357310960926,
+      "dec_mb_s": 7.382345915159429
+    },
+    "lzma_raw": {
+      "bytes": 26252,
+      "ratio": 30.473868657626085,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 3.6529172793400346,
+      "dec_mb_s": 196.94586206088104
+    },
+    "zlib_raw": {
+      "bytes": 148554,
+      "ratio": 5.385247115527013,
+      "exact": true,
+      "max_abs_err": 0.0,
+      "enc_mb_s": 19.596191568281274,
+      "dec_mb_s": 588.6508121855477
+    }
+  }
+}
