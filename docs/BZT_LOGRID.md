@@ -81,6 +81,12 @@ Two results worth stating plainly:
 2. Where bfp can serve the bound, the log grid is **2–11× smaller** at the same *measured* error
    (0.13 vs 1.44 B/value on smooth data at 2⁻⁴).
 
+### Fixed overhead (audit note A-6)
+
+The container costs a **24-byte header** plus lzma framing (≈ 60 bytes total for small inputs), so
+`bytes_per_value` on a handful of values is dominated by the header (2 values at `eps = 1/2` report
+42 B/value). Compare arms only at `count >= 1000`, which is what every table in this document does.
+
 ## 5. Limitations
 
 - **Not compared against ZFP / SZ3 / SPERR / MGARD.** `compression/__init__.py` requires that
