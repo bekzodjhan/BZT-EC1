@@ -7,7 +7,8 @@ claim > broken gate > undocumented limitation > cosmetic**.
 
 ## P0-1 · exact accumulation silently misreads A21H codes — `F-A16`
 
-**Repo** `BZT-CE32-bit21-bit24` @ `4c8f8d4` · **Severity** critical · **Status** open upstream, **fixed in BZT-EC1**
+**Repo** `BZT-CE32-bit21-bit24` @ `4c8f8d4` · **Severity** critical · **Status** ✅ **closed** — fixed in
+CE32 by `319c27ec` (PR bekzodjhan/BZT-CE32-bit21-bit24#2) and already fixed here
 **Owner phase** 1 (correctness freeze)
 
 ```python
@@ -40,7 +41,9 @@ is invisible to any test that only checks "no exception".
 
 ## P0-2 · the ring encoder raises on NaN and infinity — check `M6`
 
-**Repo** `Bekzodjon-Teoriyasi` @ `5e75ae9` · **Severity** high · **Status** open (own check FAILs)
+**Repo** `Bekzodjon-Teoriyasi` @ `5e75ae9` · **Severity** high · **Status** ✅ **closed** by `093a1d2a`
+(PR bekzodjhan/Bekzodjon-Teoriyasi#4): typed `bzt3.ring.CodecError`; M6 verdict logic corrected
+(it scored *any* `*Error` as FAIL, contradicting its own `fix` column)
 **Owner phase** 1
 
 `bztx/mathcheck.py` M6: `ring.encode(nan)`, `ring.encode(inf)` leak `ValueError`/`OverflowError`.
@@ -54,7 +57,9 @@ not left as an exception type. Then M6 must pass, and `test_ring_specials.py` mu
 
 ## P0-3 · CI cannot fail on its own verification output
 
-**Repo** `Bekzodjon-Teoriyasi` · **Severity** high · **Status** open
+**Repo** `Bekzodjon-Teoriyasi` · **Severity** high · **Status** ✅ **closed** by `093a1d2a`:
+`mathcheck.exit_status()` returns 1 on any FAIL, `run_all` propagates it, CI calls only
+`run_all --quick`; `tests/test_verdict_gate.py` locks all four behaviours
 **Owner phase** 1 (one-line fix, highest value per line in the whole audit)
 
 `.github/workflows/ci.yml` runs `bztx.run_all --quick` and then prints the FAIL ids with `python3 -c`.
