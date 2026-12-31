@@ -25,6 +25,8 @@ uint32_t z_add(const zfmt *f, uint32_t a, uint32_t b);
 uint32_t z_sub(const zfmt *f, uint32_t a, uint32_t b);
 uint32_t z_mul(const zfmt *f, uint32_t a, uint32_t b);
 uint32_t z_div(const zfmt *f, uint32_t a, uint32_t b);
+/* a*b + c with one rounding: 0.5 ulp, for loops that cannot afford the exact accumulator */
+uint32_t z_fma(const zfmt *f, uint32_t a, uint32_t b, uint32_t c);
 
 uint32_t z_sum(const zfmt *f, const uint32_t *codes, size_t n);
 uint32_t z_dot(const zfmt *f, const uint32_t *x, const uint32_t *y, size_t n);

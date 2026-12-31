@@ -300,6 +300,23 @@ fixes the frontier of Theorem 2.
   `2^-147`; no near-integer refinement beyond the zone grid. Theorem 3 explains why these cannot
   all be improved at once.
 
+### Z arithmetic — fused multiply-add
+
+`fma(a, b, c)` is defined as the exact value `a·b + c` rounded once by the rule above: **≤ 0.5 ulp**
+of the result, and it is the only scalar op that can return a value that both `mul` and `add` would
+miss. Special cases follow the arithmetic table (`inf·0` is NaN even though `c` is finite; an
+infinite product plus an opposite infinity is NaN; a NaN operand wins), and the sign of a zero
+result is `sign(a·b) & sign(c)`, the same rule `add` uses — so `fma(-0, 1, -0) = -0` while
+`fma(-0, 1, +0) = +0`.
+
+**It is not the accumulation path.** Measured over 2,000 steps onto a lead value, per-step `fma` and
+per-step `mul`+`add` produce the *same* total to the last bit, because both round the accumulator on
+every step and that is what a long sum loses (C81). What fixes accumulation is not rounding the
+accumulator at all: `sum`/`dot`, which is 63× closer to the exact total on the same loop. `fma` is
+worth having for scalar cancellation — where an exact accumulator is not affordable and the product
+must be rounded anyway — and `tests/test_fma.py` measures 1,999–2,000 of 2,000 cancelling triples
+where it beats mul-then-add.
+
 ### Z arithmetic — the C implementation
 
 `csrc/zarith.c` implements the ops above on fixed-size bignums instead of `Fraction`, and must agree

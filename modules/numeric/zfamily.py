@@ -282,6 +282,32 @@ class ZFormat(Format):
             return self._nan() if va == 0 else self._inf(sign)
         return self._round_or_inf(Fraction(va, vb), sign)
 
+    def fma(self, a: int, b: int, c: int) -> int:
+        """a*b + c with a single rounding: one exact product, one exact add, one round.
+
+        `dot` already rounds once over the whole sum, which is stronger. This exists for the case
+        where the 768-bit exact accumulator is not affordable and the loop has to round per step:
+        `fma` halves that per-step error (<= 0.5 ulp instead of <= 1 ulp for mul-then-add).
+        """
+        ka, sa, va = self._split(a)
+        kb, sb, vb = self._split(b)
+        kc, sc, vc = self._split(c)
+        if ka == "nan" or kb == "nan" or kc == "nan":
+            return self._nan()
+        ps = sa ^ sb
+        if ka == "inf" or kb == "inf":
+            if ka == "inf" and kb == "num" and vb == 0:
+                return self._nan()
+            if kb == "inf" and ka == "num" and va == 0:
+                return self._nan()
+            if kc == "inf" and sc != ps:
+                return self._nan()
+            return self._inf(ps)
+        if kc == "inf":
+            return self._inf(sc)
+        total = va * vb + vc
+        return self._round_or_inf(total, ps & sc if total == 0 else 0)
+
     def sum(self, codes) -> int:
         """Exact sum, one rounding at the end."""
         total = Fraction(0)

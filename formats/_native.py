@@ -49,6 +49,8 @@ def _load():
             fn = getattr(lib, symbol)
             fn.restype = ctypes.c_uint32
             fn.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32]
+        lib.z_fma.restype = ctypes.c_uint32
+        lib.z_fma.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32]
         lib.z_neg.restype = ctypes.c_uint32
         lib.z_neg.argtypes = [ctypes.c_uint32]
         lib.z_sum.restype = ctypes.c_uint32
@@ -121,6 +123,11 @@ def _codes(values) -> "ctypes.Array":
 def z_arithmetic(name: str, op: str, a: int, b: int) -> int:
     """op in {"add", "sub", "mul", "div"}"""
     return int(getattr(_load(), f"z_{op}")(_z_fmt(name), int(a) & 0xFFFFFFFF, int(b) & 0xFFFFFFFF))
+
+
+def z_fma(name: str, a: int, b: int, c: int) -> int:
+    return int(_load().z_fma(_z_fmt(name), int(a) & 0xFFFFFFFF, int(b) & 0xFFFFFFFF,
+                             int(c) & 0xFFFFFFFF))
 
 
 def z_sum(name: str, codes) -> int:

@@ -3,6 +3,47 @@
 All notable changes. Versions follow the format `semantic_version` in `spec/a21h14.json` for the
 format and an ordinary package version for the code.
 
+## 0.20.0 - 2026-12-31
+
+The last open item on the audit list was that **fused multiply-add was undefined**: the spec said
+nothing about it, and `dot` rounding once over the whole sum made it easy to assume fma was either
+unnecessary or a drop-in improvement. Both assumptions are now measured, and the answer is
+"define it, but do not sell it as accumulation".
+
+### What was added
+
+- `ZFormat.fma(a, b, c)` — exact product, exact add, one round: **≤ 0.5 ulp**. Special cases follow
+  the arithmetic table (`inf·0` → NaN even with a finite `c`, opposite infinities → NaN), and a zero
+  result takes `sign(a·b) & sign(c)`, so `fma(-0, 1, -0) = -0`.
+- `z_fma` in `csrc/zarith.c`, bit-identical to the Python version (600 random triples per member
+  plus the full 6³ special matrix per member).
+- `tests/test_fma.py`, 24 tests: the 0.5-ulp bound on 2,000 triples per member, the specials, the
+  C parity, and two comparison tests that carry the numbers below.
+- A `fma` experiment in `bzt-ec1 benchmark --suite ml-ops`.
+
+### What the measurement says (2,000 steps onto a lead value, all four members)
+
+| path | relative error |
+|---|---|
+| `add(mul(g, h), acc)` per step | 9.92e-04 |
+| `fma(g, h, acc)` per step | 9.92e-04 — **identical to the last bit** |
+| `sum` of the products, one rounding at the end | 1.56e-05 — **63× closer** |
+
+fma removes the *product* rounding. In a long sum the error is the *accumulator* rounding, which fma
+still performs. So the honest conclusion is the opposite of the tempting one: fma is not the
+accumulation path, `sum`/`dot` is, and the spec now says so instead of leaving a gap.
+
+Where fma does pay is scalar cancellation: with `c ≈ -a·b`, mul-then-add is worse on 1,999–2,000 of
+2,000 triples (never better), which is exactly the case where two roundings compound.
+
+### Also
+
+- `docs/FORMAT_SPEC.md` gained the normative `fma` subsection (bound, specials, zero-sign rule, and
+  the measurement that rules it out as an accumulation strategy).
+- `docs/KNOWN_LIMITATIONS.md` item 28 now states the measured conclusion instead of "undefined".
+- The `accumulate` experiment also reports `per-step fma` with a multiplier of 1: the same total as
+  per-step rounding, which is the same finding from the other direction (no product to round).
+
 ## 0.19.0 - 2026-12-31
 
 The audit list had one item left that mattered: **the arithmetic existed only in Python.** Every
