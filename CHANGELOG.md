@@ -3,6 +3,60 @@
 All notable changes. Versions follow the format `semantic_version` in `spec/a21h14.json` for the
 format and an ordinary package version for the code.
 
+## 0.21.0 - 2026-12-31
+
+Phase 0 of the master specification: the baseline audit of the three named repositories. This
+release adds no numeric code; it adds the evidence that says which code to trust.
+
+### What was added
+
+- `docs/baseline/BASELINE_AUDIT.md` — scope, environment, ranked findings, per-repo state, and the
+  structural recommendation. It reports the fact that changes the plan: **this repository is the
+  port of `BZT-CE32-bit21-bit24` v1.4.0**, so "three repositories" are two code bases plus two
+  research programmes.
+- `docs/baseline/REPOSITORY_INVENTORY.csv` — branches, tags, file counts, licence, CI shape and
+  measured test totals per repository.
+- `docs/baseline/CLAIMS_REGISTER.md` — every audited claim with an id, a class (THEOREM / EMPIRICAL /
+  HYPOTHESIS / ANALOGY) and a status (`verified-here`, `verified-upstream`, `domain-limited`,
+  `withdrawn`, `unsupported`, `open`).
+- `docs/baseline/CRITICAL_ISSUES.md` — P0–P2 with reproducer, impact, what closes it and owner phase.
+- `docs/baseline/TEST_BASELINE.md` — the exact commands, the environment, the raw totals, and every
+  delta from a repository's own documented number.
+- `docs/baseline/PRIOR_ART_PLAN.md` — the eight-source search that must precede any novelty word.
+- `docs/baseline/EXECUTION_BACKLOG.md` — B-01…B-28, phase-ordered, with acceptance criteria.
+- `docs/adr/0001-one-source-of-truth.md` — this repository is normative for the A21H family; CE32
+  becomes an artifact repository; no file is deleted; the monorepo decision waits for the spec.
+
+### Findings that were fixed in the source repositories
+
+- **F-A16 (`BZT-CE32-bit21-bit24`)** — exact accumulation read A21H codes at IEEE binary32 offsets:
+  `dot([1.5],[1.5])` returned `1.906e-19` instead of `2.25`, silently. Fixed there (format is now
+  mandatory; a bare code raises `TypeError`), regression tests replace the two `xfail`s.
+- **F-A15 (`BZT-CE32-bit21-bit24`)** — CI built `selftest_v14` and never ran it, and the pytest
+  parity test used `PATH`'s `python3` (measured: it *failed* in a clean venv, not skipped). Fixed;
+  the C job now runs the 263,886-vector parity check.
+- **M6 / P0-3 (`Bekzodjon-Teoriyasi`)** — the ring encoder leaked `ValueError`/`OverflowError` for
+  NaN/∞, and CI *printed* its own FAIL ids with a `python3 -c` one-liner that always exits 0.
+  Fixed: typed `CodecError`, `mathcheck` exits 1 on FAIL, CI gates on `run_all`.
+- **P1-2 (`Bekzodjon-BZT-X-QDI`)** — the 5.25-bit claim was withdrawn at `README.md:39` and still
+  sold at `README.md:59`. Stripped in place with claim ids, plus `CLAIMS.md` and a
+  `scripts/check_retired_claims.py` gate in CI.
+
+### Measured baselines (this audit, fresh venvs)
+
+| repository | command | result |
+|---|---|---|
+| `Bekzodjon-Teoriyasi` | `pytest glyph bztp/tests bztx/tests bench codecs -q` | 160 passed; `run_all --quick` all rc=0 **with `M6 FAIL` inside** |
+| `Bekzodjon-BZT-X-QDI` | `pytest experiments -q` | 312 passed, 12 skipped; `proofs/round_bound.py` → `PROOF OK` |
+| `BZT-CE32-bit21-bit24` | `pytest tests -q` | **366 passed, 1 failed**, 2 xfailed (documented: "367 passed") |
+| this repository | `pytest tests -q` | 507 passed, 1 skipped (`zfpy` absent) |
+
+### What this release does not do
+
+No benchmark number was verified: every CSV in `results/` stays unverified until Phase 5
+regenerates it in a pinned environment (B-19, B-20). No prior-art search was performed, so no
+novelty claim is made or implied.
+
 ## 0.20.0 - 2026-12-31
 
 The last open item on the audit list was that **fused multiply-add was undefined**: the spec said
