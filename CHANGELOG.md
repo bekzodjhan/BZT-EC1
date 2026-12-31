@@ -3,6 +3,65 @@
 All notable changes. Versions follow the format `semantic_version` in `spec/a21h14.json` for the
 format and an ordinary package version for the code.
 
+## 0.17.0 - 2026-12-31
+
+The brief asks whether BZT helps a model's inner loops. This release answers with measurements of
+the four operations a network is made of, against an exact rational reference, and with no
+heavier dependency than `struct` for the binary32 control.
+
+`bzt-ec1 benchmark --suite ml-ops` writes `results/ml_ops.csv` (36 rows, ~2 s).
+
+### Dot product, length 16 .. 4096
+
+| n | z128, exact accumulation | z128, per-step rounding | p24 sequential f32 | fp16 sequential |
+|---|---|---|---|---|
+| 64 | 1.4e-10 | 1.1e-08 | 1.4e-07 | 1.2e-03 |
+| 256 | 9.7e-09 | 5.5e-08 | 7.6e-07 | 2.3e-03 |
+| 1024 | 5.6e-10 | — | 2.9e-08 | 4.7e-04 |
+| 4096 | 1.6e-09 | — | 2.7e-07 | 3.2e-04 |
+
+The exact column is the final rounding of the exact sum (z128's grid is 2^-22 relative, so it
+cannot do better and does not do worse). The per-step column is the same format with a rounding
+after every product and every partial sum — 5x worse at n = 256. fp16 is three to four orders of
+magnitude away from either.
+
+### Matmul 32x32
+
+`max_abs_error` against the exact rational product: z128 1.09e-07, float64 1.01e-07, p24
+(sequential f32) 1.01e-07. Relative error is where they separate: 2.25e-07 for z128 against
+1.7e-04 for float64 and 1.1e-04 for p24 — the cancellation cases that a relative metric exposes.
+At 32 terms the absolute error is dominated by the format's grid (2^-23 of ~1), which is why the
+absolute column looks equal: this size cannot separate them, and the report says so.
+
+### Softmax: the max-subtraction is about overflow, not accuracy
+
+At logit scale 1 and 10 the stable and unstable forms give the *same* answer (max |error| 6.7e-09
+and 1.4e-08), because z128's exact sum removes the accuracy argument for subtracting the max. At
+scale 100 the unsubtracted form produces 12 non-finite outputs (`exp(v)` overflows to `inf`, then
+`0 / inf` and `inf / inf`) while the subtracted form stays at 8.8e-08. So: keep the max
+subtraction; it is not optional.
+
+### Accumulation: 10,000 increments of 1e-3 onto 1e3
+
+| form | error vs total | share of the increment lost |
+|---|---|---|
+| float64 sequential | 1.7e-15 | 1.1e-10 |
+| p24 sequential f32 | 1.2e-06 | **7.5%** |
+| z128 per-step | 6.9e-07 | 4.4% |
+| z128 exact | 4.5e-08 | **0.29%** |
+
+This is the column that matters and the one a total-relative-error report hides: float32 loses a
+fourteenth of every small gradient added to a large running sum, exact accumulation loses 0.3%,
+which is the final rounding and nothing else.
+
+### Also
+
+* `speed.py` and `quant.py` now carry the same four Z members as `accuracy.py`; a reader no longer
+  has to guess which members are "supported".
+* `examples/price_ledger.py` runs the book through `z4` and `z128` as well: on four-figure
+  notionals z128 lands next to a21h14 (6.45e-05 against 7.00e-05 absolute notional error) while
+  z4 trails (9.62e-04), which is exactly the zone-width trade the family exists to expose.
+
 ## 0.16.0 - 2026-12-31
 
 The Z family reaches the product path: the selector can see it, it has arithmetic, and it is

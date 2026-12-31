@@ -109,3 +109,12 @@ python3 -c "import csv;print(list(csv.DictReader(open('results/accuracy.csv')))[
 | C71 | Z `dot`/`sum` error does not grow with n | `tests/test_z_arithmetic.py::test_dot_error_does_not_grow_with_length` at n = 1, 10, 100, 1000 | any n where the error exceeds 0.5 ulp |
 | C72 | every Z code is ordered by value and keeps its value | `bzt-ec1 exhaustive --z` (4 x 2^32 codes, `results/exhaustive_z.csv`): 0 order violations, 0 canonical mismatches, 0 values lost | a single counterexample |
 | C73 | Z arithmetic costs no accuracy against the format grid | `dot` (one rounding) vs `dot_naive` (per-step) on n=256: the naive path is never better | a naive result closer to the exact value than the exact-accumulated one |
+
+## v0.17.0 rows
+
+| id | claim | evidence | bound / rejection |
+|---|---|---|---|
+| C74 | Z dot product keeps its error at the final rounding for any length | `results/ml_ops.csv`, `dot` rows n = 16 .. 4096: 1.4e-10 .. 9.7e-09 relative, against 2.9e-08 .. 7.6e-07 for sequential float32 | any n whose error exceeds the format grid (2^-22 relative) |
+| C75 | per-step rounding is measurably worse than exact accumulation in the same format | n = 256: 5.5e-08 (per-step) against 9.7e-09 (exact) | a per-step result closer to exact than the exact one |
+| C76 | the softmax max-subtraction matters for overflow, not for accuracy | logit scale 100: 12 non-finite outputs without it, 0 with it; at scale 1 and 10 both forms agree to 1.4e-08 | a scale where the unsubtracted form is finite *and* more accurate |
+| C77 | exact accumulation keeps the increment a sequential float32 loses | 10,000 x 1e-3 onto 1e3: 0.29% lost against 7.5% (f32) and 4.4% (per-step z128) | an increment share below the final rounding |
