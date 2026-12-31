@@ -129,13 +129,17 @@ them.
 
 ## C arithmetic
 
-`csrc/zarith.c` implements `add`, `sub`, `mul`, `div`, `sum` and `dot` on exact dyadics with a
+`csrc/zarith.c` implements `add`, `sub`, `mul`, `div`, `fma`, `sum` and `dot` on exact dyadics with a
 768-bit fixed-point accumulator, rounding once through the same nearest-even rule as the encoder.
 `tests/test_c_zarith.py` proves it agrees with the Python reference bit for bit; `bzt-ec1 benchmark
 --suite c-arith` reports the cost (z128: add 47 ns, mul 13 ns, div 29 ns, exact dot 13.2 ns/element).
 
 The trade is explicit: exact accumulation is ~15× slower than a vectorised float32 dot and keeps the
 error at the final rounding instead of letting it grow with the length of the sum.
+
+`fma` is defined and correctly rounded (≤ 0.5 ulp), and the measurement says what it is for: it
+removes the product rounding, so it wins a scalar cancellation, but in a running sum it produces the
+same total as `mul`+`add` — `sum`/`dot` is 63× closer to the exact value on the same loop.
 
 ## Archive
 

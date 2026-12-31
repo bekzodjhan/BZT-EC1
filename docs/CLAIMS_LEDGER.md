@@ -131,3 +131,11 @@ python3 -c "import csv;print(list(csv.DictReader(open('results/accuracy.csv')))[
 |---|---|---|---|
 | C79 | the C arithmetic reproduces the Python reference bit for bit | `tests/test_c_zarith.py`: 4 members × 4 ops × 1,200 random pairs, the special matrix, the non-canonical corners, an exponent sweep, `sum`/`dot` at n ∈ {0,1,2,7,33,257,1000}; 68 tests | a single disagreeing code, in any test |
 | C80 | the C path is 130-1,300× faster than the `Fraction` reference, and exact accumulation costs ~15× against a vectorised float32 dot | `results/c_arith.csv` (`bzt-ec1 benchmark --suite c-arith`): add 47 ns, mul 13 ns, div 29 ns, dot 13.2 ns/element; float32 dot 0.87 ns/element | the benchmark is one machine, scalar C; the Python rows are interpreter-bound and are not a claim about the format |
+
+## v0.20.0 rows
+
+| id | claim | evidence | bound / rejection |
+|---|---|---|---|
+| C81 | `fma` is correctly rounded (≤ 0.5 ulp) and bit-identical between the Python and C implementations | `tests/test_fma.py`: 2,000 triples per member against an exact `Fraction`, 600 random triples plus a 6³ special matrix per member for C-vs-Python | any triple above 0.5 ulp, or one disagreeing code |
+| C82 | `fma` does **not** improve accumulation; `sum`/`dot` does | `tests/test_fma.py::test_fma_does_not_fix_accumulation_which_is_the_point`: per-step fma and per-step mul+add give the same total to the last bit, and one-rounding-at-the-end is 63× closer (9.92e-04 → 1.56e-05 at 2,000 steps) | if fma ever diverges from mul-then-add here, or if the ratio falls below 20× |
+| C83 | `fma` wins on scalar cancellation | `tests/test_fma.py::test_fma_wins_when_the_sum_cancels`: mul-then-add worse on 1,999–2,000 of 2,000 triples, never better | the two-step path beating fma on a single triple |

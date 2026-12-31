@@ -95,9 +95,10 @@ todo — the todos live in `docs/ROADMAP.md`.
     as agreement, not as a test failure. Only the *codec* has an independent decoder written from
     the spec (`docs/PAPER.md` §8). Read `test_c_zarith.py` as evidence that the two agree, not that
     either is right.
-28. **Fused multiply-add is not defined.** `docs/FORMAT_SPEC.md` leaves it open. `z_dot` rounds once
-    at the end of the whole sum, which is stronger than one FMA per term, but there is no
-    single-rounding `fma(a, b, c)` for the scalar case.
+28. **Fused multiply-add is defined (v0.20.0) and measured to be the wrong tool for accumulation.**
+    `fma` is correctly rounded (≤ 0.5 ulp, C and Python, `tests/test_fma.py`), but in a 2,000-step
+    loop it produces exactly the same total as `mul`+`add`; `sum`/`dot` is 63× closer to the exact
+    value on the same loop. Use `fma` for a scalar cancellation, not for a running sum.
 
 ## Safety
 

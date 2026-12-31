@@ -321,6 +321,40 @@ uint32_t z_div(const zfmt *f, uint32_t a, uint32_t b) {
     return encode_dyadic(f, R, sa - sb - t, sign, rem != 0);
 }
 
+/* ---------------------------------------------------------------- fused multiply-add */
+
+uint32_t z_fma(const zfmt *f, uint32_t a, uint32_t b, uint32_t c) {
+    uint64_t ma = 0, mb = 0, mc = 0;
+    int sa = 0, sb = 0, sc = 0;
+    int ka = split_code(f, a, &ma, &sa);
+    int kb = split_code(f, b, &mb, &sb);
+    int kc = split_code(f, c, &mc, &sc);
+    if (ka == ZK_NAN || kb == ZK_NAN || kc == ZK_NAN) return Z_NAN_CODE;
+    int ps = (int)((a ^ b) >> 31);
+    const uint32_t sign = (uint32_t)ps ? Z_SIGN : 0u;
+    const uint32_t inf_code = (2u << PAYLOAD) | ((uint32_t)(128 - f->m) << LARGE_M) | sign;
+    if (ka == ZK_INF || kb == ZK_INF) {
+        if (ka == ZK_INF && kb == ZK_FINITE && mb == 0) return Z_NAN_CODE;   /* inf * 0 */
+        if (kb == ZK_INF && ka == ZK_FINITE && ma == 0) return Z_NAN_CODE;
+        if (kc == ZK_INF && (int)(c >> 31) != ps) return Z_NAN_CODE;        /* inf - inf */
+        return inf_code;
+    }
+    if (kc == ZK_INF) {
+        return (2u << PAYLOAD) | ((uint32_t)(128 - f->m) << LARGE_M) | (c & Z_SIGN);
+    }
+    if ((ma == 0 || mb == 0) && mc == 0) {
+        /* both contributions are zero, so the exact result is a zero and its sign is the one rule
+         * the accumulator (which ignores zero terms) cannot see */
+        int zero_sign = ps & (int)(c >> 31);
+        return zero_sign ? Z_SIGN : 0u;
+    }
+    zacc acc;
+    zacc_init(&acc, f);
+    zacc_add_product(&acc, a, b);
+    zacc_add(&acc, c);
+    return zacc_finish(&acc);
+}
+
 /* ---------------------------------------------------------------- accumulation */
 
 /* The accumulator is fixed point at 2^-294: the smallest product of two Z values is 2^-294 and the

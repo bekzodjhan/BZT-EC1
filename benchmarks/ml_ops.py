@@ -226,13 +226,65 @@ def accumulate() -> list[dict]:
         naive = z.add(naive, c)
     report(Z, "per-step rounding", z.to_float(naive))
     report(Z, "exact accumulation", z.to_float(z.sum(codes)))
+
+    # the same loop written as acc = fma(step, 1, acc): one rounding per step instead of two
+    fused = codes[0]
+    one = z.encode(1.0)
+    for c in codes[1:]:
+        fused = z.fma(c, one, fused)
+    report(Z, "per-step fma", z.to_float(fused))
+    return rows
+
+
+def fma_loop() -> list[dict]:
+    """Does fma fix error accumulation? Measured against the exact total of the same products.
+
+    Three ways to run the same 10,000-term inner loop onto a lead value:
+
+        add(mul(g, h), acc)   -- two roundings per step
+        fma(g, h, acc)        -- one rounding per step
+        sum of the products   -- one rounding at the very end
+
+    The result is the honest answer to "is fma the lever for accumulation": it is not. The first two
+    produce the same total to the last bit, because what a 10,000-step loop loses is the *accumulator*
+    rounding, which fma still does; only not rounding the accumulator at all (the third row) moves
+    the error. fma is worth defining for scalar cancellation (`tests/test_fma.py` measures 1999-2000
+    of 2000 triples where it beats mul-then-add), not for accumulation.
+    """
+    rows = []
+    z = get(Z)
+    rng = random.Random(77)
+    products = [(rng.gauss(0, 1), rng.gauss(0, 0.02)) for _ in range(ACCUM_STEPS)]
+    exact = Fraction(ACCUM_LEAD)
+    codes: list[tuple[int, int]] = []
+    for g, h in products:
+        ca, cb = z.encode(g), z.encode(h)
+        codes.append((ca, cb))
+        exact += Fraction(z.decode(ca)) * Fraction(z.decode(cb))
+
+    def report(variant, value):
+        rows.append({"experiment": "fma", "format": Z, "n": ACCUM_STEPS, "variant": variant,
+                     "rel_error": _rel(Fraction(value) - exact, exact)})
+
+    acc = z.encode(ACCUM_LEAD)
+    for ca, cb in codes:
+        acc = z.add(z.mul(ca, cb), acc)
+    report("add(mul(g,h),acc) per step", z.to_float(acc))
+
+    acc = z.encode(ACCUM_LEAD)
+    for ca, cb in codes:
+        acc = z.fma(ca, cb, acc)
+    report("fma(g,h,acc) per step", z.to_float(acc))
+
+    head = [z.encode(ACCUM_LEAD)] + [z.mul(ca, cb) for ca, cb in codes]
+    report("one rounding at the end", z.to_float(z.sum(head)))
     return rows
 
 
 def run(out: Path) -> list[dict]:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    rows = dot_sweep() + matmul() + softmax() + accumulate()
+    rows = dot_sweep() + matmul() + softmax() + accumulate() + fma_loop()
     keys = ["experiment", "format", "n", "variant", "rel_error", "max_abs_error",
             "max_rel_error", "overflow", "nonfinite", "lost_increment"]
     with (out / "ml_ops.csv").open("w", newline="") as fh:
