@@ -39,3 +39,22 @@ implementation here is a second implementation of the *encoder*, not an independ
 written from the spec.
 | AUD-009 | **High** | The selector could not see the Z family. `selector/policy.py` shipped `DEFAULT_CANDIDATES = (a21h14, p24, q1616, posit32)`, so the product decision path never evaluated the fastest format in the repository: `bzt-ec1 select --max-abs 1.2e-7 --max-rel 1.2e-7` returned a21h14 and its violation list did not mention z128, although z128 meets both bounds. | `python3 -m core.cli select --max-abs 1.2e-7 --max-rel 1.2e-7` before/after; `tests/test_selector.py::test_z_family_is_a_candidate` | **fixed in v0.16.0**: the eight formats are candidates, `--candidates` exposes the set, and a 10% tie-break prefers the smaller relative error inside the timing noise floor |
 | AUD-010 | Medium | The selector's timing column was biased against the Z family: `_measure` took the native path only `if fmt.name == "a21h14"`, so a21h14 was timed in C (648 ns) while z128 was timed through Python (6438 ns) — an 8x artefact that decided the ranking. | `python3 -m core.cli select --max-abs 1.2e-7 --max-rel 1.2e-7` (the z128 row shows 952 ns after the fix, not 6438) | **fixed in v0.16.0**: `_native_encoder(fmt)` covers a21h14 and all four Z members; a missing library reports `python` instead of mixing columns |
+
+## v0.19.0 — bugs the C port of the arithmetic exposed
+
+Writing a second implementation of `add/sub/mul/div/dot/sum` found five defects, all before the
+branch was pushed. `tests/test_c_zarith.py` reports each one with a reproducing code pair, so they
+are listed here with the case that caught them rather than as a story.
+
+| id | severity | defect | how it was caught | fix |
+|---|---|---|---|---|
+| AUD-011 | High | `inf * inf` and an infinite term in `dot` returned NaN. The guard tested `ma == 0 \|\| mb == 0` ("the other operand is zero") but an infinite code carries no significand, so `ma` was 0 and the guard fired on infinity itself. | `test_dot_of_infinities_and_nans_matches_python`, `dot([inf, inf], [inf, inf])` | the guard now tests the operand *kind*, not its significand |
+| AUD-012 | High | Every add/mul/div result that landed in the zone came out exactly 1.0 too large. The zone payload stores `(value - 1)·2^k`; the C encoder wrote `value·2^k` and never took the implicit 1 back out. | `test_sum_and_dot_match_python`, `sum` of five zone codes: C 109.4027214050293 vs exact 108.4027214050293 | payload is `q - 2^k`; the overflow test is `q >= 2^m·2^k` |
+| AUD-013 | Medium | A non-canonical small-mode code (`E >= 127`) was pinned to `1 - 2^-21` instead of `1 - 2^-22`, the actual top of the mode. Python pins it in `decode`, so the two disagreed only for reserved codes. | `test_every_exponent_matches_python`, code `0x0FE00000` | significand `2^22 - 1` at scale `-22` |
+| AUD-014 | **High** | `dot`/`sum` returned the *positive half* of the accumulator and never subtracted the negative half. Only mixed-sign inputs with cancellation were wrong, which is precisely the case exact accumulation exists for; a same-sign test would have passed. | `test_dot_of_infinities_and_nans_matches_python`, five-term dot with a 2^10 result from 2^150 terms | `zacc_finish` builds `pos - neg` before rounding |
+| AUD-015 | Medium | Division chose its quotient width as `t = 64 + bl(b) - bl(a)`, which lets the quotient reach `2^65` and truncate in a `uint64_t`. Wrong in the last bit for some operand pairs. | `test_operation_matches_python[div-*]` | `t = 63 + ...`, quotient in `(2^62, 2^64)` |
+| AUD-016 | Medium | A dynamic-base accumulator shifted its own contents whenever a smaller-scale term arrived, and that shift was the only path that lost bits (a 450-bit-wide test case). Replaced rather than repaired: the accumulator is now fixed point at `2^-294`, so nothing already accumulated ever moves. | same five-term dot; the shift path is gone | `ZACC_BASE = -2·(bias + M - 1)` |
+
+The value of AUD-014 is the shape of it: the port was checked against the Python reference on
+19,200 random pairs per member-op combination *and* still shipped a bug that only a cancelling sum
+reveals. Uniform random operands are not a test of an exact accumulator.

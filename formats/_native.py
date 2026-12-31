@@ -44,6 +44,20 @@ def _load():
     lib.bf_decode_v14.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
     _fmt = ctypes.cast(ctypes.pointer(ctypes.c_void_p.in_dll(lib, "BZT_A21H")),
                        ctypes.c_void_p)
+    if hasattr(lib, "z_add"):
+        for symbol in ("z_add", "z_sub", "z_mul", "z_div"):
+            fn = getattr(lib, symbol)
+            fn.restype = ctypes.c_uint32
+            fn.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32]
+        lib.z_neg.restype = ctypes.c_uint32
+        lib.z_neg.argtypes = [ctypes.c_uint32]
+        lib.z_sum.restype = ctypes.c_uint32
+        lib.z_sum.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32), ctypes.c_size_t]
+        for symbol in ("z_dot", "z_dot_naive"):
+            fn = getattr(lib, symbol)
+            fn.restype = ctypes.c_uint32
+            fn.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32),
+                           ctypes.POINTER(ctypes.c_uint32), ctypes.c_size_t]
     if hasattr(lib, "z_encode"):
         lib.z_encode.restype = ctypes.c_uint32
         lib.z_encode.argtypes = [ctypes.c_void_p, ctypes.c_double]
@@ -95,3 +109,26 @@ def z_decode(name: str, code: int) -> float:
 
 def z_is_canonical(name: str, code: int) -> bool:
     return bool(_load().z_is_canonical(_z_fmt(name), int(code) & 0xFFFFFFFF))
+
+
+U32 = ctypes.c_uint32
+
+
+def _codes(values) -> "ctypes.Array":
+    return (U32 * len(values))(*[int(v) & 0xFFFFFFFF for v in values])
+
+
+def z_arithmetic(name: str, op: str, a: int, b: int) -> int:
+    """op in {"add", "sub", "mul", "div"}"""
+    return int(getattr(_load(), f"z_{op}")(_z_fmt(name), int(a) & 0xFFFFFFFF, int(b) & 0xFFFFFFFF))
+
+
+def z_sum(name: str, codes) -> int:
+    arr = _codes(codes)
+    return int(_load().z_sum(_z_fmt(name), arr, len(codes)))
+
+
+def z_dot(name: str, xs, ys, naive: bool = False) -> int:
+    ax, ay = _codes(xs), _codes(ys)
+    fn = _load().z_dot_naive if naive else _load().z_dot
+    return int(fn(_z_fmt(name), ax, ay, len(xs)))

@@ -300,6 +300,22 @@ fixes the frontier of Theorem 2.
   `2^-147`; no near-integer refinement beyond the zone grid. Theorem 3 explains why these cannot
   all be improved at once.
 
+### Z arithmetic — the C implementation
+
+`csrc/zarith.c` implements the ops above on fixed-size bignums instead of `Fraction`, and must agree
+with this document bit for bit (`tests/test_c_zarith.py`). Two details are normative for any other
+implementation:
+
+- **Operands are split exactly.** A code decodes to `(sign, m, e)` with `x = sign · m · 2^e`, where
+  `m` is 21–23 bits in the small and large modes and up to 29 bits plus `2^k` in the zone. No
+  double, no rounding happens on the way in.
+- **Rounding happens once**, on the exact result, by nearest-even. For division the remainder is kept
+  as a sticky bit so a tie is still a tie; for `dot`/`sum` the accumulation is fixed point at `2^-294`
+  (the smallest product of two Z values), and one rounding happens at the end.
+
+A reserved (non-canonical) code is read the way `decode` reads it — pinned to the top of its mode —
+before the operation, so `add(0x0FE00000, 0)` returns the canonical code for `1 - 2^-22`.
+
 ### Z arithmetic (v0.16.0, normative)
 
 Every operation is **exact-then-round**: the operands are decoded to exact dyadic rationals, the

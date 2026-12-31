@@ -77,6 +77,7 @@ bzt-ec1 select --max-abs 1e-8 --candidates z4,z128   # restrict the candidate se
 bzt-ec1 encode a21h14 1.0000001          # -> 0x0049AD7F
 bzt-ec1 test --all                       # 257 tests
 bzt-ec1 benchmark --suite all            # writes results/*.csv + experiment records
+bzt-ec1 benchmark --suite c-arith   # C vs the Fraction reference, ns/op -> results/c_arith.csv
 bzt-ec1 benchmark --suite ml-ops         # dot, matmul, softmax, accumulation (36 rows, ~2 s)
 bzt-ec1 benchmark --suite ring-window    # ±2 seed window vs. the true nearest ring index
 bzt-ec1 benchmark --suite indep-encode   # spec-only encoder vs. the engine, per dataset
@@ -125,6 +126,16 @@ Z arithmetic is exact-then-round: `add`, `sub`, `mul`, `div` are correctly round
 (`|err| <= 0.5 ulp`), and `dot`/`sum` round once at the end, so their error does not grow with the
 length of the sum. `docs/FORMAT_SPEC.md` states the rules; `tests/test_z_arithmetic.py` measures
 them.
+
+## C arithmetic
+
+`csrc/zarith.c` implements `add`, `sub`, `mul`, `div`, `sum` and `dot` on exact dyadics with a
+768-bit fixed-point accumulator, rounding once through the same nearest-even rule as the encoder.
+`tests/test_c_zarith.py` proves it agrees with the Python reference bit for bit; `bzt-ec1 benchmark
+--suite c-arith` reports the cost (z128: add 47 ns, mul 13 ns, div 29 ns, exact dot 13.2 ns/element).
+
+The trade is explicit: exact accumulation is ~15× slower than a vectorised float32 dot and keeps the
+error at the final rounding instead of letting it grow with the length of the sum.
 
 ## Archive
 
