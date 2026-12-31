@@ -124,3 +124,10 @@ python3 -c "import csv;print(list(csv.DictReader(open('results/accuracy.csv')))[
 | id | claim | evidence | bound / rejection |
 |---|---|---|---|
 | C78 | every earlier generation is preserved with provenance | `archive/README.md` (three directories, two repositories, two commit hashes), `tests/test_archive.py` (49 modules compile, nothing is imported) | an archived module that no longer compiles, or a generation the README does not name |
+
+## v0.19.0 rows
+
+| id | claim | evidence | bound / rejection |
+|---|---|---|---|
+| C79 | the C arithmetic reproduces the Python reference bit for bit | `tests/test_c_zarith.py`: 4 members × 4 ops × 1,200 random pairs, the special matrix, the non-canonical corners, an exponent sweep, `sum`/`dot` at n ∈ {0,1,2,7,33,257,1000}; 68 tests | a single disagreeing code, in any test |
+| C80 | the C path is 130-1,300× faster than the `Fraction` reference, and exact accumulation costs ~15× against a vectorised float32 dot | `results/c_arith.csv` (`bzt-ec1 benchmark --suite c-arith`): add 47 ns, mul 13 ns, div 29 ns, dot 13.2 ns/element; float32 dot 0.87 ns/element | the benchmark is one machine, scalar C; the Python rows are interpreter-bound and are not a claim about the format |

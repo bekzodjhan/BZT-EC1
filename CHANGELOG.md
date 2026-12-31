@@ -3,6 +3,58 @@
 All notable changes. Versions follow the format `semantic_version` in `spec/a21h14.json` for the
 format and an ordinary package version for the code.
 
+## 0.19.0 - 2026-12-31
+
+The audit list had one item left that mattered: **the arithmetic existed only in Python.** Every
+error bound in `docs/FORMAT_SPEC.md` (add/sub/mul/div, `dot`, `sum`) was backed by a `Fraction`
+reference and by nothing else, so "the format is fast" and "the format is exact" were claims about
+two different artifacts. This closes that gap and reports what the port found.
+
+### What was added
+
+| file | what it is |
+|---|---|
+| `csrc/zarith.c` + `.h` | `add`, `sub`, `mul`, `div`, `sum`, `dot`, `dot_naive` on exact dyadics with 768-bit bignums; a fixed-point accumulator at `2^-294`; round-half-even identical to the encoder |
+| `csrc/bench_zarith.c` | encode, decode, the four scalar ops, exact dot, per-step dot, plus float32 and float64 dot over the same vector |
+| `benchmarks/c_arith.py` | `bzt-ec1 benchmark --suite c-arith` → `results/c_arith.csv`, with the machine, compiler and Python version in every row |
+| `tests/test_c_zarith.py` | parity with the Python reference: 19,200 random pairs per member/op, the special matrix, the non-canonical corners, an exponent sweep, and `sum`/`dot` at seven lengths |
+
+### What it cost, measured (`results/c_arith.csv`, z128, 65,536 elements)
+
+| op | C | Python reference | ratio |
+|---|---|---|---|
+| add | 47 ns | 17.6 µs | 370× |
+| mul | 13 ns | 17.8 µs | 1300× |
+| div | 29 ns | 18.8 µs | 640× |
+| dot (exact) | 13.2 ns/element | 11.5 µs/element | 870× |
+| dot (per-step rounding) | 72 ns/element | — | exact is 5.5× faster |
+| dot, float32, same vector | 0.87 ns/element | — | exact is 15× slower |
+
+The Python column measures an interpreter plus `Fraction`; it is not a claim about the format. The
+last two rows are the honest trade: exact accumulation costs 15× against a vectorised float32 dot,
+and buys the error staying at the final rounding instead of growing with the length (`ml-ops`,
+C74–C77).
+
+### Bugs the port found
+
+Five, all before the branch was pushed, all now covered by a reproducing case in
+`reports/audit/ISSUE_REGISTER.md` (AUD-011 … AUD-016). The one worth naming: the accumulator
+returned the positive half of the sum and never subtracted the negative half (AUD-014). It passed
+19,200 random pairs per member/op and failed only on a five-term dot whose terms were ~2^150 and
+whose result was ~2^10 — cancellation, the exact case the feature exists for. Uniform random
+operands are not a test of an exact accumulator; that is now a rule in this repository.
+
+### Also
+
+- `docs/FORMAT_SPEC.md` gained an implementation-note subsection: exact split, one rounding, sticky
+  bit for division, fixed-point accumulation, and how reserved codes are read.
+- `docs/KNOWN_LIMITATIONS.md` items 27–28: the C arithmetic is a *re-implementation*, not an
+  independent one (a shared misreading would look like agreement), and FMA remains undefined.
+- `csrc/libbzt.so` is no longer tracked. It was committed before `.gitignore` listed it, so the
+  repository carried a stale binary next to the sources; CI builds it in both jobs, and a missing
+  library already fails loudly under `BZT_REQUIRE_NATIVE=1`.
+- `src` untouched; the Python reference stays the definition.
+
 ## 0.18.0 - 2026-12-31
 
 The brief's rule — never delete an older generation, keep each one separately — was the last

@@ -175,12 +175,13 @@ def cmd_test(args) -> int:
 
 
 # ---- benchmarks ----------------------------------------------------------
-SUITES = ("accuracy", "speed", "quant", "compression", "fields", "ml", "ml-ops", "nearest",
+SUITES = ("accuracy", "speed", "quant", "compression", "fields", "ml", "ml-ops", "c-arith", "nearest",
           "indep-encode", "ring-window", "zone-split", "pareto", "all")
 
 
 def cmd_benchmark(args) -> int:
-    from benchmarks import (accuracy, compression, fields, indep_encode, ml_ops, ml_task, nearest,
+    from benchmarks import (accuracy, c_arith, compression, fields, indep_encode, ml_ops, ml_task,
+                        nearest,
                             pareto, quant, ring_window, speed, zone_split)
 
     out = Path(args.out) if args.out else ROOT / "results"
@@ -213,6 +214,11 @@ def cmd_benchmark(args) -> int:
             _record("ml", rows)
         except ImportError:
             print("ml:          skipped (numpy is not installed)")
+    if args.suite in ("c-arith", "all"):
+        rows = c_arith.run(out)
+        print(f"c-arith:     {len(rows)} rows -> {out / 'c_arith.csv'}")
+        _record("c-arith", rows)
+
     if args.suite in ("ml-ops", "all"):
         rows = ml_ops.run(out)
         print(f"ml-ops:      {len(rows)} rows -> {out / 'ml_ops.csv'}")

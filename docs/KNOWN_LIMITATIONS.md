@@ -73,7 +73,9 @@ todo — the todos live in `docs/ROADMAP.md`.
 16. **One machine.** All timings come from one CPU (AMD EPYC 9B14, 4 cores) and one CPython
     (3.13.15). No cross-machine, cross-compiler or CI-variance data.
 17. **No energy measurement.** No joules/op is claimed anywhere.
-18. **No GPU, no SIMD.** The native path is scalar C.
+18. **No GPU, no SIMD.** The native path is scalar C. The Z arithmetic in `csrc/zarith.c` is a
+    12-limb (768-bit) fixed-point accumulator with a branch per product; a production format would
+    fuse the split into the loop and keep the accumulator in registers.
 19. **No real-world dataset.** The three `domain_*` sets are generated shapes, not measured data.
 20. **Python timings include interpreter overhead**; the ctypes native row includes a ~600 ns
     call overhead, so 642 ns is *not* the encoder's cost (38.6 ns is, measured in C).
@@ -88,12 +90,20 @@ todo — the todos live in `docs/ROADMAP.md`.
 24. **The hull error bound is implemented and measured, not derived** (`docs/PROOFS.md` M3).
 25. **No formal verification** (no Coq/Lean/F* model of the encoder).
 26. **No independent external review** of any claim in this repository.
+27. **The C arithmetic is a re-implementation, not an independent one.** `csrc/zarith.c` was written
+    from `modules/numeric/zfamily.py`, so a shared misreading of `docs/FORMAT_SPEC.md` would show up
+    as agreement, not as a test failure. Only the *codec* has an independent decoder written from
+    the spec (`docs/PAPER.md` §8). Read `test_c_zarith.py` as evidence that the two agree, not that
+    either is right.
+28. **Fused multiply-add is not defined.** `docs/FORMAT_SPEC.md` leaves it open. `z_dot` rounds once
+    at the end of the whole sum, which is stronger than one FMA per term, but there is no
+    single-rounding `fma(a, b, c)` for the scalar case.
 
 ## Safety
 
-27. **Do not use a lossy codec or a quantizer in a safety-critical decision** without domain
+29. **Do not use a lossy codec or a quantizer in a safety-critical decision** without domain
     validation; the error bound is a number, not a guarantee about your downstream task.
-28. **Do not treat the MIT licence as an endorsement** by MIT or anyone else.
+30. **Do not treat the MIT licence as an endorsement** by MIT or anyone else.
 
 ## 6. Encoder speed: what is left
 

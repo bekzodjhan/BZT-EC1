@@ -1,0 +1,36 @@
+implementation,op,format,n,ns_per_op,note,cpu,system,cc,python
+c,encode,z4,65536,31.3,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,decode,z4,65536,10.43,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,add,z4,65536,48.16,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,mul,z4,65536,13.42,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,div,z4,65536,29.01,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,dot_exact,z4,65536,13.52,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,dot_perstep,z4,65536,72.29,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,encode,z16,65536,30.79,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,decode,z16,65536,11.62,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,add,z16,65536,49.99,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,mul,z16,65536,13.39,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,div,z16,65536,31.57,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,dot_exact,z16,65536,14.57,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,dot_perstep,z16,65536,74.27,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,encode,z64,65536,20.86,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,decode,z64,65536,9.79,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,add,z64,65536,47.25,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,mul,z64,65536,13.38,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,div,z64,65536,29.62,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,dot_exact,z64,65536,13.75,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,dot_perstep,z64,65536,77.58,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,encode,z128,65536,21.09,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,decode,z128,65536,9.39,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,add,z128,65536,53.18,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,mul,z128,65536,13.65,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,div,z128,65536,29.93,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,dot_exact,z128,65536,13.18,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,dot_perstep,z128,65536,72.1,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,dot_exact,float32,65536,0.87,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+c,dot_exact,float64,65536,0.87,,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+python,add,z128,2000,17566.89449393889,Fraction reference,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+python,mul,z128,2000,17802.22399975173,Fraction reference,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+python,div,z128,2000,18787.289001920726,Fraction reference,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+python,dot_exact,z128,512,11523.337889229879,Fraction reference,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15
+ctypes,dot_exact,z128,2000,393.1149985874072,C through ctypes,x86_64,Linux 6.8.0-1055-gke,cc (Debian 14.2.0-19) 14.2.0,3.13.15

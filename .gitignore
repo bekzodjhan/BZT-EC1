@@ -20,4 +20,5 @@ tools/refdec/refdec
 
 # native benchmark driver (built by `make -C csrc bench_z`)
 csrc/bench_z
+csrc/bench_zarith
 csrc/exhaustive_z

@@ -7,8 +7,12 @@ LDLIBS ?= -lm
 
 all: libbzt.so selftest
 
-libbzt.so: bzt.c bzt_fast.c zfamily.c bzt.h bzt_fast.h
-	$(CC) $(CFLAGS) -shared -o $@ bzt.c bzt_fast.c zfamily.c $(LDLIBS)
+libbzt.so: bzt.c bzt_fast.c zfamily.c zarith.c bzt.h bzt_fast.h zarith.h
+	$(CC) $(CFLAGS) -shared -o $@ bzt.c bzt_fast.c zfamily.c zarith.c $(LDLIBS)
+
+# Arithmetic parity and speed: the C ops against the Python reference, then the timing.
+bench_zarith: bench_zarith.c zarith.c bzt.c bzt_fast.c zfamily.c zarith.h
+	$(CC) $(CFLAGS) -o $@ bench_zarith.c zarith.c bzt.c bzt_fast.c zfamily.c $(LDLIBS)
 
 selftest: selftest_fast.c bzt.c bzt_fast.c zfamily.c
 	$(CC) $(CFLAGS) -o $@ selftest_fast.c bzt.c bzt_fast.c zfamily.c $(LDLIBS)
@@ -33,11 +37,11 @@ check: selftest
 # name so the ordinary library stays optimised, then runs the fuzz driver over random codes.
 ASAN ?= -fsanitize=address,undefined -fno-omit-frame-pointer -g
 
-libbzt_asan.so: bzt.c bzt_fast.c zfamily.c bzt.h bzt_fast.h
-	$(CC) -O1 $(ASAN) -fPIC -shared -o $@ bzt.c bzt_fast.c zfamily.c $(LDLIBS)
+libbzt_asan.so: bzt.c bzt_fast.c zfamily.c zarith.c bzt.h bzt_fast.h zarith.h
+	$(CC) -O1 $(ASAN) -fPIC -shared -o $@ bzt.c bzt_fast.c zfamily.c zarith.c $(LDLIBS)
 
-fuzz_asan: fuzz_decode.c bzt.c bzt_fast.c zfamily.c
-	$(CC) -O1 $(ASAN) -o $@ fuzz_decode.c bzt.c bzt_fast.c zfamily.c $(LDLIBS)
+fuzz_asan: fuzz_decode.c bzt.c bzt_fast.c zfamily.c zarith.c zarith.h
+	$(CC) -O1 $(ASAN) -o $@ fuzz_decode.c bzt.c bzt_fast.c zfamily.c zarith.c $(LDLIBS)
 
 sanitize: libbzt_asan.so fuzz_asan
 	./fuzz_asan 200000
