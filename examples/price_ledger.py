@@ -1,4 +1,4 @@
-"""End-to-end example: a price ledger in three formats.
+"""End-to-end example: a price ledger in five formats.
 
 Run:  python3 examples/price_ledger.py
 
@@ -29,7 +29,7 @@ def main() -> None:
     print(f"{'format':<10}{'notional (decoded sum)':>26}{'error vs exact':>18}{'rel':>12}")
     print("-" * 66)
 
-    for name in ("a21h14", "p24", "q1616"):
+    for name in ("a21h14", "p24", "q1616", "z4", "z128"):
         fmt = get(name)
         acc = ExactSum()
         ok = 0
@@ -52,6 +52,10 @@ def main() -> None:
     f_err = abs(f_total - float(exact_total))
     print(f"{'float64':<10}{f_total:>26.10f}{f_err:>18.3e}{f_err / float(exact_total):>12.3e}")
 
+    print()
+    print("The two Z members differ in where their zone ends: z4 is fixed point on [1,4) and")
+    print("float-like above it, z128 is fixed point on [1,128). A book of four-figure notionals")
+    print("spends most of its values above 4, which is why z128 lands near a21h14 and z4 does not.")
     print()
     a21h = get("a21h14")
     print("A21H keeps the cent exact and the tail separately:")

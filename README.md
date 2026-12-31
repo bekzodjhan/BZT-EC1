@@ -77,6 +77,7 @@ bzt-ec1 select --max-abs 1e-8 --candidates z4,z128   # restrict the candidate se
 bzt-ec1 encode a21h14 1.0000001          # -> 0x0049AD7F
 bzt-ec1 test --all                       # 257 tests
 bzt-ec1 benchmark --suite all            # writes results/*.csv + experiment records
+bzt-ec1 benchmark --suite ml-ops         # dot, matmul, softmax, accumulation (36 rows, ~2 s)
 bzt-ec1 benchmark --suite ring-window    # ±2 seed window vs. the true nearest ring index
 bzt-ec1 benchmark --suite indep-encode   # spec-only encoder vs. the engine, per dataset
 make -C csrc sanitize                    # ASan+UBSan fuzz: adaptive layouts + all 4 Z members
@@ -114,6 +115,11 @@ format      : z4        max abs 3.70e-09   (a21h14 rejects at 1.19e-07)
 $ bzt-ec1 select --max-abs 1e-7 --values near_integer.txt  # integers + 1e-9 near 100
 format      : a21h14   max abs 4.44e-13   (every Z member is on its 2^-22/2^-23 grid)
 ```
+
+Inside a model's loops the same property shows up as numbers (`results/ml_ops.csv`): a dot
+product of length 4096 in z128 is 1.6e-09 against exact, sequential float32 2.7e-07 and fp16
+3.2e-04; 10,000 gradients of 1e-3 summed onto 1e3 lose 0.29% of the increment with exact
+accumulation against 7.5% in float32.
 
 Z arithmetic is exact-then-round: `add`, `sub`, `mul`, `div` are correctly rounded
 (`|err| <= 0.5 ulp`), and `dot`/`sum` round once at the end, so their error does not grow with the

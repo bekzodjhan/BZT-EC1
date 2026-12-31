@@ -15,7 +15,7 @@ from ai_precision import QUANTIZERS, get_quantizer
 from benchmarks import datasets, protocol
 from core import BztError, get
 
-FORMATS = ("p24", "a21h14", "z4", "z128", "q1616", "posit32")
+FORMATS = ("p24", "a21h14", "z4", "z16", "z64", "z128", "q1616", "posit32")
 QUANTS = ("int8", "int4", "int8_block32", "int4_block32", "fp16", "bf16", "fp8_e4m3", "fp4_e2m1")
 
 
