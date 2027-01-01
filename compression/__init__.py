@@ -10,7 +10,7 @@ Nothing in this module claims a compression win for BZT. The measurements in
 """
 from core import declare_unavailable
 
-from . import bfp, gorilla
+from . import bfp, gorilla, loggrid
 
 MODULE = "compression"
 
@@ -20,4 +20,4 @@ for _name, _reason in (
 ):
     declare_unavailable(_name, MODULE, _reason)
 
-__all__ = ["MODULE", "bfp", "gorilla"]
+__all__ = ["MODULE", "bfp", "gorilla", "loggrid"]
