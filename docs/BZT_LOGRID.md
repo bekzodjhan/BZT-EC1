@@ -87,13 +87,47 @@ The container costs a **24-byte header** plus lzma framing (≈ 60 bytes total f
 `bytes_per_value` on a handful of values is dominated by the header (2 values at `eps = 1/2` report
 42 B/value). Compare arms only at `count >= 1000`, which is what every table in this document does.
 
-## 5. Limitations
+## 5. ZFP comparison — the repository gate, now measured
 
-- **Not compared against ZFP / SZ3 / SPERR / MGARD.** `compression/__init__.py` requires that
-  comparison before any ratio claim against the literature; this module is therefore **not**
-  registered as a BZT compression win, only as a measured codec with a guarantee.
+`python3 tools/loggrid_vs_zfp.py` (needs `zfpy` + `numpy<2`; seed 20261231, N = 20 000). ZFP 1.x
+fixed-accuracy mode takes an **absolute** tolerance, so for a *relative* target it is given its best
+possible setting, `tol = eps*max|x|`.
+
+**A) target relative bound `eps` — ZFP cannot serve it:**
+
+| class | eps | log-grid B/value | log-grid violations | ZFP B/value | ZFP max rel. error | ZFP violations |
+|---|---|---|---|---|---|---|
+| log-uniform | 2⁻⁴ | 1.1616 | **0** | 0.5980 | 1.73e+10 | **17 767 (89 %)** |
+| log-uniform | 2⁻⁸ | 1.6430 | **0** | 0.9940 | 7.93e+08 | **17 767 (89 %)** |
+| log-uniform | 2⁻¹² | 2.4142 | **0** | 1.4388 | 5.83e+07 | **17 783 (89 %)** |
+| smooth | 2⁻⁸ | 0.6098 | **0** | 1.4120 | 3.27e+00 | 1 130 (5.7 %) |
+| near-int | 2⁻⁸ | 1.1240 | **0** | 1.8328 | 7.04e+00 | 1 428 (7.1 %) |
+
+ZFP is **smaller** in every row, and **wrong in every row** for a relative guarantee: an absolute
+tolerance of `eps*max|x|` destroys the small values, and the relative error reaches 10¹⁰. The
+comparison is therefore not a size contest — only one of the two codecs delivers what is asked.
+
+**B) target absolute bound `delta` on data in [0,1] — ZFP and bfp win, log-grid does not apply:**
+
+| delta | log-grid B/value (violations) | ZFP B/value | ZFP violations | bfp B/value | bfp violations |
+|---|---|---|---|---|---|
+| 1e−02 | 1.1214 (0) | 1.5892 | **0** | **0.8125** | **0** |
+| 1e−03 | 1.1214 (8 000) | 1.9640 | **0** | **1.1875** | **0** |
+| 1e−04 | 1.1214 (17 614) | 2.4640 | **0** | **1.6875** | **0** |
+| 1e−05 | 1.1214 (19 623) | 2.8392 | **0** | **2.0625** | **0** |
+
+On absolute bounds the repository's own block floating point is the cheapest of the three, ZFP is a
+close second, and the log grid is simply the wrong tool. **Each codec wins in its own regime.**
+
+This closes the gate in `compression/__init__.py`: the log grid is registered as a *relative-bound*
+codec with a measured comparison, not as a general compression win. SZ3 / SPERR / MGARD are still
+unmeasured and remain listed as a limitation.
+
+## 6. Limitations
+
 - Lossy by construction; `eps` must be `2^-k` so the header stores it exactly.
-- Relative error only. Absolute-error workloads (where bfp is designed to be good) are out of scope.
+- Relative error only, by design (see §5B: absolute workloads belong to bfp/ZFP).
+- **SZ3, SPERR, MGARD not measured.** Only ZFP was available in this environment.
 - The 0.5288-bit advantage does not appear at power-of-two `eps` in a *fixed-width* packing; this
   container uses varint + lzma, which is where the measured 2–11× comes from.
 
@@ -101,7 +135,8 @@ The container costs a **24-byte header** plus lzma framing (≈ 60 bytes total f
 
 ```bash
 python3 -m pytest tests/test_loggrid.py -q     # 11 tests: bound, signs, zeros, hatch, determinism
-python3 tools/loggrid_audit.py                 # the table in §4
+python3 tools/loggrid_audit.py                 # the bfp table in §4
+/workspace/project/.venv-zfp/bin/python tools/loggrid_vs_zfp.py   # the ZFP tables in §5
 ```
 
 ## 7. Claims register
@@ -112,7 +147,9 @@ python3 tools/loggrid_audit.py                 # the table in §4
 | L-02 | escape hatch makes the guarantee total | **TESTED** (values below the codebook base) |
 | L-03 | log grid is 2–11× smaller than bfp at the same measured relative bound | **MEASURED** |
 | L-04 | bfp cannot serve a relative bound on wide-range data | **MEASURED** (31 mantissa bits insufficient) |
-| L-05 | the codec beats ZFP/SZ3/SPERR/MGARD | **NOT CLAIMED** — that comparison has not been run |
+| L-05 | the codec beats ZFP on a *relative* bound | **MEASURED** — ZFP violates it on 89 % of wide-range values; ZFP is smaller but does not deliver the guarantee (§5A) |
+| L-07 | the codec is competitive on *absolute* bounds | **REFUTED** — bfp 0.81–2.06 B/value and ZFP 1.59–2.84 beat it; it is the wrong tool there (§5B) |
+| L-08 | SZ3 / SPERR / MGARD compared | **NOT CLAIMED** — unavailable here |
 | L-06 | encoding is deterministic (byte-identical re-encode) | **TESTED** |
 
 **Signed:** Bekzodjhon · 2026-12-31
