@@ -1,0 +1,100 @@
+{
+  "_comment": "Every headline number in README.md, and where in results/ it comes from. check_claims.py recomputes each value from the source file and fails when the README and the record disagree. Add a row here before adding a number to the README.",
+  "doc": "README.md",
+  "region": {
+    "start": "The flagship format is",
+    "end": "every table says so."
+  },
+  "claims": [
+    {
+      "text": "32x",
+      "why": "absolute error, in-zone, a21h14 against binary32 (p24)",
+      "source": "results/class_bits.csv",
+      "op": "ratio",
+      "dataset": "synthetic_uniform_pm128",
+      "numerator": "p24",
+      "denominator": "a21h14",
+      "field": "max_abs",
+      "decimals": 0,
+      "suffix": "x"
+    },
+    {
+      "text": "258x",
+      "why": "absolute error near an integer, a21h14 against binary32 (p24)",
+      "source": "results/class_bits.csv",
+      "op": "ratio",
+      "dataset": "near_integer",
+      "numerator": "p24",
+      "denominator": "a21h14",
+      "field": "max_abs",
+      "decimals": 0,
+      "suffix": "x"
+    },
+    {
+      "text": "197",
+      "why": "binary32 (p24) values that break the 2^-20 absolute bound",
+      "source": "results/class_bits.csv",
+      "op": "field",
+      "dataset": "synthetic_uniform_pm128",
+      "format": "p24",
+      "field": "violations_2^-20",
+      "decimals": 0
+    },
+    {
+      "text": "400",
+      "why": "the sample size that 197 is out of",
+      "source": "results/accuracy.csv",
+      "op": "field",
+      "dataset": "synthetic_uniform_pm128",
+      "format": "p24",
+      "field": "n",
+      "decimals": 0
+    },
+    {
+      "text": "39.5",
+      "why": "native encoder median, hybrid in-zone",
+      "source": "results/native_protocol_summary.csv",
+      "op": "field",
+      "dataset": "hybrid in-zone",
+      "field": "median_ns",
+      "decimals": 1
+    },
+    {
+      "text": "1.3",
+      "why": "interquartile range of the same measurement",
+      "source": "results/native_protocol_summary.csv",
+      "op": "field",
+      "dataset": "hybrid in-zone",
+      "field": "iqr_ns",
+      "decimals": 1
+    },
+    {
+      "text": "30",
+      "why": "repetitions behind the median",
+      "source": "results/native_protocol_summary.csv",
+      "op": "field",
+      "dataset": "hybrid in-zone",
+      "field": "n",
+      "decimals": 0
+    },
+    {
+      "text": "4x",
+      "why": "relative error outside the zone, binary32 (p24) against a21h14, synthetic_log_normal",
+      "source": "results/accuracy.csv",
+      "op": "ratio",
+      "dataset": "synthetic_log_normal",
+      "numerator": "a21h14",
+      "denominator": "p24",
+      "field": "max_rel",
+      "decimals": 0,
+      "suffix": "x"
+    }
+  ],
+  "allow": [
+    "1",
+    "128",
+    "21",
+    "1.4"
+  ],
+  "_allow_note": "literals that are notation, a format name (BZT-A21H v1.4) or an interval bound ([1,128)), not measurements"
+}
