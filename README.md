@@ -4,18 +4,32 @@ A verified numeric ecosystem: one interface, one registry, one selector, one ben
 one audit trail — and no claim that is not backed by a number in `results/` and a record in
 `experiments/`.
 
-**Research preview (v0.11.0).** Not production-ready, and `spec/                # normative JSON + generated constants + golden vectors
-tools/               # spec validator/generator, layout inventory
-generated/           # do not edit: emitted from spec/
-reports/audit/       # issue register and layout inventory
-docs/RELEASE_CHECKLIST.md` lists exactly
-why.
+**Research preview (v0.21.0).** Not production-ready;
+[docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) lists exactly why.
 
 The flagship format is **BZT-A21H v1.4**: a 32-bit adaptive format that spends two class bits to
 keep the integer part of a value exact inside `[1,128)`. Inside that zone its absolute error is
 32x lower than IEEE binary32 and 257x lower near an integer, it never violates a `2^-20` absolute
-bound where binary32 violates 197 of 400 values, and its native encoder runs in 38.6 ns. Outside
-the zone it is 4x worse in relative error than binary32 — and every table says so.
+bound where binary32 violates 197 of 400 values, and its native encoder runs in 39.5 ns
+(median, IQR 1.3, n=30). Outside the zone it is 4x worse in relative error than binary32 — and
+every table says so.
+
+## Repository layout
+
+```text
+spec/                # normative JSON + generated constants + golden vectors
+tools/               # spec validator/generator, layout inventory
+generated/           # do not edit: emitted from spec/
+reports/audit/       # issue register and layout inventory
+core/                # Python reference: codec, arithmetic, selector, CLI
+csrc/                # C implementation, byte-parity selftests, benchmarks
+formats/ selector/   # format registry and selector policy
+proofs/              # written error, limit and nearest-code arguments
+results/             # every number quoted in this file
+experiments/         # run records behind results/
+docs/                # protocol, release checklist, design notes
+tests/               # pytest suites
+```
 
 ## The family, and why there is more than one format
 

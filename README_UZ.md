@@ -4,14 +4,14 @@ Tekshirilgan sonli ekotizim: bitta interfeys, bitta registr, bitta selektor, bit
 protokoli, bitta audit izi — va `results/` dagi raqam hamda `experiments/` dagi yozuv bilan
 tasdiqlanmagan hech qanday da’vo yo‘q.
 
-**Tadqiqot ko‘rinishi (v0.9.5).** Ishlab chiqarishga tayyor emas; sabablari
+**Tadqiqot ko‘rinishi (v0.21.0).** Ishlab chiqarishga tayyor emas; sabablari
 `docs/RELEASE_CHECKLIST.md` da sanab o‘tilgan.
 
 Asosiy format — **BZT-A21H v1.4**: 32 bitli adaptiv format bo‘lib, ikki class bitini qiymatning
 butun qismini `[1,128)` oralig‘ida aniq saqlashga sarflaydi. Shu zonada uning mutlaq xatosi IEEE
 binary32 dan 32 baravar, butun songa yaqin joyda 257 baravar kichik; binary32 400 qiymatdan
-197 tasida buzadigan `2^-20` mutlaq chegarani u hech qachon buzmaydi; native encoder 38.8 ns da
-ishlaydi (median, 30 takror, `docs/BENCHMARK_PROTOCOL.md` §8). Zonadan tashqarida esa nisbiy
+197 tasida buzadigan `2^-20` mutlaq chegarani u hech qachon buzmaydi; native encoder 39.5 ns da
+ishlaydi (median, IQR 1.3, n=30; `docs/BENCHMARK_PROTOCOL.md` §8). Zonadan tashqarida esa nisbiy
 xatolik binary32 dan 4 baravar yomon — va buni har bir jadval ochiq aytadi.
 
 ## Holat
