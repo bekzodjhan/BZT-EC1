@@ -9,7 +9,7 @@ one audit trail — and no claim that is not backed by a number in `results/` an
 
 The flagship format is **BZT-A21H v1.4**: a 32-bit adaptive format that spends two class bits to
 keep the integer part of a value exact inside `[1,128)`. Inside that zone its absolute error is
-32x lower than IEEE binary32 and 257x lower near an integer, it never violates a `2^-20` absolute
+32x lower than IEEE binary32 and 258x lower near an integer, it never violates a `2^-20` absolute
 bound where binary32 violates 197 of 400 values, and its native encoder runs in 39.5 ns
 (median, IQR 1.3, n=30). Outside the zone it is 4x worse in relative error than binary32 — and
 every table says so.
