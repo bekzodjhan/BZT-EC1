@@ -127,6 +127,24 @@ a property of the C API, not of the format, and it is now written down in `KNOWN
 Decode is ~9× hardware float32; encode and arithmetic are ~50–75×. The arithmetic rows are the
 honest "software format" cost: decode both operands, operate in binary64, encode the result.
 
+> **Drift note (2027-01-01).** This table is a snapshot of the P1 run (`-O2`, 2^20 values, 7 repeats)
+> and is kept as written. Five of its cells no longer agree with the current
+> `results/native_bench.csv`, which has been regenerated since:
+>
+> | format | op | this table | current CSV |
+> |---|---|---|---|
+> | float32 | div | 0.96 ns | 1.102 ns |
+> | a21h14_n9 | add | 64.9 ns | 64.657 ns |
+> | a21h14_n9 | div | 62.4 ns | 62.725 ns |
+> | a21h14_n9 | dot | 31.4 ns | 30.417 ns |
+> | a21h14_n9 | accumulate | 24.4 ns | 24.700 ns |
+>
+> The other 16 cells match to the displayed precision. I have not rewritten the numbers: this
+> document is the record of one run, and editing it would destroy that record. What is missing is a
+> statement of *which* build produced `native_bench.csv` -- see C84 in `CLAIMS_LEDGER.md`, which
+> records the same unresolved question for the encode row. Until a run is pinned to a build, no
+> single table should be quoted as the current cost.
+
 ## 7. Zone-width sweep N = 5..9 (the O1 trade-off)
 
 `results/zone_width.csv`, same datasets, `a21h_nN` (payload 29 bits, so `N + F = 29`):
