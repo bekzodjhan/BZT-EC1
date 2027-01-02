@@ -82,7 +82,21 @@ def run(out: Path, n: int = 400) -> list[dict]:
         writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
+    write_summary(summary(rows), out / "zone_width_summary.csv")
     return rows
+
+
+def write_summary(rows: list[dict], path: Path) -> None:
+    """The README's ablation table is this, not the per-row file.
+
+    It was computed by `summary()` and then dropped, so the table could not be
+    re-checked from the repository. Persisting it is the whole fix.
+    """
+    path = Path(path)
+    with path.open("w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def summary(rows: list[dict]) -> list[dict]:

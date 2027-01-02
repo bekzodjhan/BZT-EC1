@@ -19,7 +19,8 @@ from benchmarks import datasets
 from compression import bfp, gorilla, split, zfp
 from core import get
 
-SERIES = ("domain_telemetry", "domain_simulation", "domain_activations", "market_cents")
+SERIES = ("domain_telemetry", "domain_simulation", "domain_activations", "market_cents",
+          "near_integer", "synthetic_heavy_tail")
 CODECS = ("raw", "gorilla", "zlib", "split")
 
 
