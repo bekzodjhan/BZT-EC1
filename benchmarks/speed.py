@@ -3,6 +3,17 @@
 The native numbers come from `csrc/libbzt.so` (ported from BZT-CE32 v1.4.0). They are reported
 only when the library exists *and* the parity test passes; otherwise the row says `absent`
 instead of guessing.
+
+Column units, so nobody divides twice:
+
+  `values`      sample size, NOT a remaining divisor
+  `encode_ns`   nanoseconds **per value**, already divided by `values`
+  `decode_ns`   nanoseconds **per value**, already divided by `values`
+
+`protocol.ns_per_op(elapsed, n)` performs that division. The path measured here is
+`python_ctypes_loop`: one `_native.encode` call per value, so the number includes ~590 ns of
+ctypes overhead per call. Compare it with `results/native_bench.csv` (`c_tight_loop`, 45.217
+ns/value) only if you mean to compare the two paths; they are not the same quantity.
 """
 from __future__ import annotations
 
