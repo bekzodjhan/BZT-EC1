@@ -1094,6 +1094,21 @@
       "decimals": 1,
       "style": "fixed",
       "suffix": "x"
+    },
+    {
+      "id": "F-fma-ratio",
+      "text": "63\u00d7",
+      "why": "README:188 'sum/dot is 63x closer to the exact value on the same loop' -- z128, 2000 steps, seed 77. The four members measure 63.4..63.6x",
+      "doc": "README.md",
+      "op": "field",
+      "source": "results/fma_accumulation.csv",
+      "where": {
+        "format": "z128"
+      },
+      "field": "ratio",
+      "decimals": 0,
+      "style": "floor",
+      "suffix": "\u00d7"
     }
   ],
   "allow": [
@@ -1179,15 +1194,11 @@
     },
     {
       "value": "15x",
-      "reason": "README.md:69 and :76, 'a 15x faster encoder' / 'the 15x Python gap'. Line 76 gives 31.5 ns for A21H and 33.5 ns for Z, which cannot be a 15x gap. Either the 15x refers to a different pair or one of the two sentences is stale. UNRESOLVED -- this is the one of the six I would not defend."
+      "reason": "README:69 'a 15x faster encoder' is CORRECT: 98.9 us / 6.5 us = 15.2 on the Python reference encode column of the design-space table. README:76 already explains that the C cost is 31.5 vs 33.5 ns (results/native_z.csv), so the 15x is the candidate search, not the arithmetic -- the two statements do not conflict; I misread them as conflicting. NOT YET CLAIMED because the two Python timings are printed by tools/design_space.py and never persisted, so no results file holds the pair. Persisting them re-runs a benchmark and would move published numbers; left as a deliberate follow-up rather than a silent 'verified'."
     },
     {
       "value": "15\u00d7",
-      "reason": "README.md:183 'exact accumulation is ~15x slower than a vectorised float32 dot'. Plausible against c_arith.csv (dot_exact vs dot_perstep), but the doc quotes a rounded ratio with no stated pair of rows."
-    },
-    {
-      "value": "63\u00d7",
-      "reason": "README.md:188 \"sum/dot is 63x closer to the exact value\". ml_ops.csv has dot/fp16 vs dot/z128 errors (9.07e-04 vs 1.33e-07 = 6800x) which does not give 63x. The 63x must come from a different pair; needs the row pair named."
+      "reason": "README:183 'exact accumulation is ~15x slower than a vectorised float32 dot'. c_arith.csv has the timings (z128 exact dot 13.2 ns/element; a float32 dot is about 1 ns) but the document quotes a rounded ratio without naming its two rows, so it cannot be recomputed as written."
     },
     {
       "value": "2x",
