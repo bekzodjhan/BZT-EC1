@@ -14,6 +14,27 @@ bound where binary32 violates 197 of 400 values, and its native encoder runs in 
 (median, IQR 1.3, n=30). Outside the zone it is 4x worse in relative error than binary32 — and
 every table says so.
 
+## Measured advantages
+
+Every advantage this repository claims is measured, with the formula and the source file, in
+[`docs/ADVANTAGES.en.md`](docs/ADVANTAGES.en.md) ([o'zbekcha](docs/ADVANTAGES.uz.md)). That file
+lists the directions where we **win**, the directions where the baseline wins, and how to read each
+ratio.
+
+Headline, against binary32 (`p24`):
+
+| direction | ours | baseline | ratio | verdict |
+|---|---|---|---|---|
+| max abs error, `[1,128)` | `1.189e-07` | `3.812e-06` | **32.05x** | win |
+| max abs error, near integers | `1.479e-08` | `3.809e-06` | **257.56x** | win |
+| max abs error, `[-1,1)` | `1.190e-07` | `2.963e-08` | 0.25x | **we lose 4x** |
+| exact accumulation | `1.562e-07` | `1.155e-06` | **7.4x** | win |
+| encode speed, C | `45.2 ns` | `0.894 ns` | 0.02x | **we lose 50x** |
+
+The losing rows are in the table on purpose: a report that lists only wins cannot be used to decide
+anything. The advantage is real inside `[1,128)` and on currency-sized values, and it is paid for in
+encode cost.
+
 ## Repository layout
 
 ```text

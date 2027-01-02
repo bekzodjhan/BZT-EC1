@@ -1,0 +1,2 @@
+path,format,op,n_values,repeats,ns_per_value,iqr_ns,note,cpu,system,python
+ctypes, a21h14,encode,300,30,643.5,,one _native.encode call per value; reproduces results/speed.csv (635.1). The ~590 ns gap against the tight C loop in native_bench.csv (45.217) is FFI overhead,x86_64,Linux,3.13.15

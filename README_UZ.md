@@ -14,6 +14,27 @@ binary32 dan 32 baravar, butun songa yaqin joyda 257 baravar kichik; binary32 40
 ishlaydi (median, IQR 1.3, n=30; `docs/BENCHMARK_PROTOCOL.md` §8). Zonadan tashqarida esa nisbiy
 xatolik binary32 dan 4 baravar yomon — va buni har bir jadval ochiq aytadi.
 
+## O'lchangan ustunliklar
+
+Bu repozitoriya da'vo qiladigan har bir ustunlik o'lchangan — formula va manba fayli bilan
+[`docs/ADVANTAGES.uz.md`](docs/ADVANTAGES.uz.md) da ([english](docs/ADVANTAGES.en.md)). U faylda
+biz **yutadigan** yo'nalishlar, baza yutadigan yo'nalishlar va har bir nisbatni qanday o'qish
+kerakligi yozilgan.
+
+Binary32 (`p24`) ga nisbatan asosiy raqamlar:
+
+| yo'nalish | bizniki | baza | nisbat | xulosa |
+|---|---|---|---|---|
+| maks. abs xato, `[1,128)` | `1.189e-07` | `3.812e-06` | **32.05x** | yutuq |
+| maks. abs xato, butunga yaqin | `1.479e-08` | `3.809e-06` | **257.56x** | yutuq |
+| maks. abs xato, `[-1,1)` | `1.190e-07` | `2.963e-08` | 0.25x | **4x yutqazamiz** |
+| aniq yig'indi | `1.562e-07` | `1.155e-06` | **7.4x** | yutuq |
+| kodlash tezligi, C | `45.2 ns` | `0.894 ns` | 0.02x | **50x yutqazamiz** |
+
+Yutqazish qatorlari ataylab jadvalda: faqat yutuqlarni sanaydigan hisobot bilan qaror qabul qilib
+bo'lmaydi. Ustunlik `[1,128)` va pul o'lchamidagi qiymatlarda haqiqiy, va uning narxi — kodlash
+vaqti.
+
 ## Holat
 
 | dvigatel | element | holat | dalil |
