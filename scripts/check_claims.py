@@ -39,6 +39,14 @@ def _rows(path: pathlib.Path) -> list[dict[str, str]]:
 
 
 def _pick(rows: list[dict[str, str]], claim: dict) -> dict[str, str]:
+    where = claim.get("where")
+    if where:
+        for r in rows:
+            if all(r.get(k) == v for k, v in where.items()):
+                return r
+        raise LookupError(
+            f"no row matching {where} in {claim['source']}"
+        )
     want_format = claim.get("format")
     key = claim["dataset"]
     for r in rows:
@@ -56,7 +64,7 @@ def _pick(rows: list[dict[str, str]], claim: dict) -> dict[str, str]:
 def _value(claim: dict) -> float:
     rows = _rows(ROOT / claim["source"])
     if claim["op"] == "field":
-        return float(_pick(rows, claim)[claim["field"]])
+        return float(_pick(rows, claim)[claim.get("column") or claim["field"]])
     if claim["op"] == "ratio":
         num = float(_pick(rows, {**claim, "format": claim["numerator"]})[claim["field"]])
         den = float(_pick(rows, {**claim, "format": claim["denominator"]})[claim["field"]])
@@ -90,6 +98,10 @@ def main() -> int:
     expected: set[str] = set()
 
     for claim in spec["claims"]:
+        if claim.get("skip"):
+            # measured in a sibling repository; the manifest records it, this
+            # script cannot reach the file, so the claim is not checked here
+            continue
         try:
             value = _value(claim)
         except (LookupError, ZeroDivisionError, KeyError) as exc:
@@ -100,10 +112,13 @@ def main() -> int:
         want = rendered + claim.get("suffix", "")
         expected.add(rendered)
 
-        if want not in region:
+        target_doc = claim.get("doc")
+        body = (ROOT / target_doc).read_text(encoding="utf-8") if target_doc else region
+        if want not in body:
+            where = target_doc or spec["doc"]
             problems.append(
                 f"{claim['text']!r}: {claim['source']} gives {want}, "
-                f"but the {spec['doc']} headline says otherwise ({claim['why']})"
+                f"but {where} does not state it ({claim['why']})"
             )
         elif args.verbose:
             print(f"  ok  {want:<8} <- {claim['source']}  ({claim['why']})")
