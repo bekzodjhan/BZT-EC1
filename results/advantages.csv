@@ -1,0 +1,9 @@
+metric,direction,numerator,denominator,ratio,formula
+max_abs__synthetic_uniform_pm128,greater means a21h14 is more accurate,3.811523437e-06,1.189117432e-07,32.053381,p24.max_abs / a21h14.max_abs
+max_abs__market_cents,greater means a21h14 is more accurate,3.801484375e-06,1.189526367e-07,31.957966,p24.max_abs / a21h14.max_abs
+max_abs__near_integer,greater means a21h14 is more accurate,3.80859375e-06,1.478729248e-08,257.558559,p24.max_abs / a21h14.max_abs
+max_abs__synthetic_uniform_pm1,greater means a21h14 is more accurate,2.963485718e-08,1.189788818e-07,0.249077,p24.max_abs / a21h14.max_abs
+max_abs__synthetic_normal,greater means a21h14 is more accurate,1.063293458e-07,1.178254394e-07,0.902431,p24.max_abs / a21h14.max_abs
+mean_abs__market_cents,greater means a21h14 is more accurate,1.305554272e-06,6.065002441e-08,21.526030,p24.mean_abs / a21h14.mean_abs
+mean_abs__synthetic_uniform_pm128,greater means a21h14 is more accurate,1.24777863e-06,5.828512907e-08,21.408182,p24.mean_abs / a21h14.mean_abs
+compression__market_cents,less than 1 means a21h14 spends more bits,26.48,31.24,0.847631,p24.bits_per_value / a21h14.bits_per_value

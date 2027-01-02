@@ -16,7 +16,7 @@ Quyidagi har bir raqam shu faylda keltirilgan buyruq bilan, manba ustunida ko'rs
 | O'rtacha xato, sentlar / Mean error, cents | `6.065e-08` | `1.306e-06 (p24)` | 21.53x | **yutuq** | `results/accuracy.csv`, `market_cents` |
 | Aniqlik, `[-1,1)` / Accuracy on `[-1,1)` | `1.190e-07` | `2.963e-08 (p24)` | 0.25x | **yutqazish** | `results/accuracy.csv`, `synthetic_uniform_pm1` |
 | Aniqlik, N(0,1) / Accuracy on N(0,1) | `1.178e-07` | `1.063e-07 (p24)` | 0.90x | **yutqazish** | `results/accuracy.csv`, `synthetic_normal` |
-| Aniq yig'indi / Exact accumulation | `1.562e-07` | `1.155e-06 (naive)` | 7.4x | **yutuq** | `results/exact_accum_parity.txt`, n=64, 200 trials |
+| Aniq yig'indi / Exact accumulation | `1.562e-07` | `1.155e-06 (naive)` | 7.4x | **yutuq** | `results/exact_accum_parity.txt`, n=64, trials=200 |
 | Yo'qotishsiz aylanish / Lossless round-trip | `0` | `0` | tie | **durang** | `results/exhaustive.csv`, all 2^32 codes |
 | Mustaqil kodlash mosligi / Independent encode agreement | `1.000000` | `-` | - | **yutuq** | `results/independent_encode.csv` |
 | Siqish, sentlar / Compression, cents | `31.24 b/pv` | `26.48 b/pv (p24)` | 0.85x | **yutqazish** | `results/compression.csv`, codec `split` |

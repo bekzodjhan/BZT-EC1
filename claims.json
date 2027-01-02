@@ -38,7 +38,8 @@
       "dataset": "synthetic_uniform_pm128",
       "format": "p24",
       "field": "violations_2^-20",
-      "decimals": 0
+      "decimals": 0,
+      "suffix": ""
     },
     {
       "text": "400",
@@ -48,7 +49,8 @@
       "dataset": "synthetic_uniform_pm128",
       "format": "p24",
       "field": "n",
-      "decimals": 0
+      "decimals": 0,
+      "suffix": ""
     },
     {
       "text": "39.5",
@@ -57,7 +59,8 @@
       "op": "field",
       "dataset": "hybrid in-zone",
       "field": "median_ns",
-      "decimals": 1
+      "decimals": 1,
+      "suffix": ""
     },
     {
       "text": "1.3",
@@ -66,7 +69,8 @@
       "op": "field",
       "dataset": "hybrid in-zone",
       "field": "iqr_ns",
-      "decimals": 1
+      "decimals": 1,
+      "suffix": ""
     },
     {
       "text": "30",
@@ -75,7 +79,8 @@
       "op": "field",
       "dataset": "hybrid in-zone",
       "field": "n",
-      "decimals": 0
+      "decimals": 0,
+      "suffix": ""
     },
     {
       "text": "4x",
@@ -88,6 +93,122 @@
       "field": "max_rel",
       "decimals": 0,
       "suffix": "x"
+    },
+    {
+      "id": "A-max_abs__synthetic_uniform_pm128",
+      "text": "32.05x",
+      "why": "absolute error, in-zone, a21h14 against binary32",
+      "source": "results/advantages.csv",
+      "op": "field",
+      "where": {
+        "metric": "max_abs__synthetic_uniform_pm128"
+      },
+      "field": "ratio",
+      "decimals": 2,
+      "suffix": "x",
+      "doc": "docs/ADVANTAGES.en.md"
+    },
+    {
+      "id": "A-max_abs__market_cents",
+      "text": "31.96x",
+      "why": "absolute error on market cents",
+      "source": "results/advantages.csv",
+      "op": "field",
+      "where": {
+        "metric": "max_abs__market_cents"
+      },
+      "field": "ratio",
+      "decimals": 2,
+      "suffix": "x",
+      "doc": "docs/ADVANTAGES.en.md"
+    },
+    {
+      "id": "A-max_abs__near_integer",
+      "text": "257.56x",
+      "why": "absolute error near integers",
+      "source": "results/advantages.csv",
+      "op": "field",
+      "where": {
+        "metric": "max_abs__near_integer"
+      },
+      "field": "ratio",
+      "decimals": 2,
+      "suffix": "x",
+      "doc": "docs/ADVANTAGES.en.md"
+    },
+    {
+      "id": "A-max_abs__synthetic_uniform_pm1",
+      "text": "0.25x",
+      "why": "absolute error on [-1,1) -- a21h14 is worse here",
+      "source": "results/advantages.csv",
+      "op": "field",
+      "where": {
+        "metric": "max_abs__synthetic_uniform_pm1"
+      },
+      "field": "ratio",
+      "decimals": 2,
+      "suffix": "x",
+      "doc": "docs/ADVANTAGES.en.md"
+    },
+    {
+      "id": "A-mean_abs__market_cents",
+      "text": "21.53x",
+      "why": "mean absolute error on market cents",
+      "source": "results/advantages.csv",
+      "op": "field",
+      "where": {
+        "metric": "mean_abs__market_cents"
+      },
+      "field": "ratio",
+      "decimals": 2,
+      "suffix": "x",
+      "doc": "docs/ADVANTAGES.en.md"
+    },
+    {
+      "id": "A-compression__market_cents",
+      "text": "0.85x",
+      "why": "compression on market cents -- a21h14 spends more bits",
+      "source": "results/advantages.csv",
+      "op": "field",
+      "where": {
+        "metric": "compression__market_cents"
+      },
+      "field": "ratio",
+      "decimals": 2,
+      "suffix": "x",
+      "doc": "docs/ADVANTAGES.en.md"
+    },
+    {
+      "id": "A-cross-7.4",
+      "text": "7.4x",
+      "why": "exact accumulation, measured in BZT-CE32-bit21-bit24",
+      "skip": true,
+      "source": "BZT-CE32-bit21-bit24/results/",
+      "doc": "docs/ADVANTAGES.en.md",
+      "suffix": "x"
+    },
+    {
+      "id": "A-cross-0.02",
+      "text": "0.02x",
+      "why": "encode speed against float32, measured in BZT-CE32-bit21-bit24",
+      "skip": true,
+      "source": "BZT-CE32-bit21-bit24/results/",
+      "doc": "docs/ADVANTAGES.en.md",
+      "suffix": "x"
+    },
+    {
+      "id": "A-max_abs__synthetic_normal",
+      "text": "0.90x",
+      "why": "absolute error on N(0,1) -- a21h14 is slightly worse",
+      "source": "results/advantages.csv",
+      "op": "field",
+      "where": {
+        "metric": "max_abs__synthetic_normal"
+      },
+      "field": "ratio",
+      "decimals": 2,
+      "suffix": "x",
+      "doc": "docs/ADVANTAGES.en.md"
     }
   ],
   "allow": [
@@ -96,5 +217,50 @@
     "21",
     "1.4"
   ],
-  "_allow_note": "literals that are notation, a format name (BZT-A21H v1.4) or an interval bound ([1,128)), not measurements"
+  "_allow_note": "literals that are notation, a format name (BZT-A21H v1.4) or an interval bound ([1,128)), not measurements",
+  "exempt": {
+    "_why": "historical records and archival snapshots. They stay as written; the manifest governs claims the repository makes today, not what it said in 2025.",
+    "docs": [
+      "CHANGELOG.md",
+      "archive/",
+      "docs/BZT_LOGRID.md",
+      "docs/RESULTS_SUMMARY.md",
+      "docs/RESULTS.md",
+      "docs/AUDIT_P1.md",
+      "docs/AUDIT_P0.md",
+      "docs/AUDIT.md",
+      "docs/AUDIT_2027-01-01.md",
+      "docs/CLAIMS_LEDGER.md",
+      "docs/PAPER.md",
+      "docs/BENCHMARK_PROTOCOL.md",
+      "docs/baseline/",
+      "docs/adr/",
+      "proofs/",
+      "reports/",
+      "datasets/",
+      "results/REPORT.md"
+    ]
+  },
+  "pending_coverage": {
+    "_why": "Reverse coverage is opt-in: a document is scanned once every number in it has been mapped to a manifest row. ADVANTAGES.* is complete. The documents below still carry numbers from the first audit with no manifest row; FIX-07 closes them one row at a time. Listed here so the gap is counted, not hidden.",
+    "docs": [
+      "README.md",
+      "README_UZ.md",
+      "docs/CLAIMS_LEDGER.md",
+      "docs/PAPER.md",
+      "docs/RESULTS_SUMMARY.md",
+      "docs/RESULTS.md",
+      "docs/BENCHMARK_PROTOCOL.md",
+      "docs/BZT_LOGRID.md",
+      "docs/GLOBAL_COMPUTING_SYSTEMS_AUDIT.md",
+      "docs/RELEASE_CHECKLIST.md",
+      "docs/KNOWN_LIMITATIONS.md",
+      "docs/FORMAT_SPEC.md",
+      "docs/baseline/"
+    ]
+  },
+  "scan": [
+    "docs/ADVANTAGES.en.md",
+    "docs/ADVANTAGES.uz.md"
+  ]
 }
