@@ -96,6 +96,20 @@ def cmd_select(args) -> int:
     if args.candidates:
         candidates = tuple(n.strip() for n in args.candidates.split(",") if n.strip())
     decision = choose(values, req, candidates) if candidates else choose(values, req)
+    if args.csv:
+        import csv as _csv
+        decision_dict = decision.as_dict()
+        measured = decision_dict.get("measured") or {}
+        columns = ["format", "max_rel", "max_abs", "median_abs", "encode_ns", "path", "bits"]
+        out = Path(args.csv)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with out.open("w", newline="") as fh:
+            w = _csv.DictWriter(fh, fieldnames=columns, extrasaction="ignore")
+            w.writeheader()
+            for name, m in measured.items():
+                w.writerow({"format": name, **{k: m.get(k) for k in columns[1:]}})
+        print(f"wrote {out} ({len(measured)} formats)")
+
     if args.json:
         print(json.dumps({"workload": label, **decision.as_dict()}, indent=2, default=str))
     else:
@@ -494,6 +508,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--candidates",
                    help="comma-separated format names (default: the shipped candidate set)")
     s.add_argument("--json", action="store_true")
+    s.add_argument("--csv", metavar="PATH",
+                   help="write the measured table here so the numbers can be re-checked")
     s.set_defaults(func=cmd_select)
 
     s = sub.add_parser("self-test", help="smoke test every available format and the native path")

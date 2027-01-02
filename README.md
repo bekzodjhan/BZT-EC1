@@ -130,13 +130,24 @@ The selector explains itself:
 $ bzt-ec1 select --dataset market_cents --max-abs 1e-6
 format      : a21h14
 reason      : a21h14 is the fastest candidate that meets every requirement: max relative error
-              3.773e-08, max absolute error 1.175e-07, 970 ns/value measured on 200 values.
-              posit32 was rejected by the ranking (slower: 12611 ns/value) ...
-trade-offs  : vs p24: 8.12x encode speed; vs q1616: relative error 84.40x ...
-measured    :  format         max rel     max abs  median abs   ns/value  path
-               a21h14       3.773e-08   1.175e-07   5.990e-08        970  native
-               p24          5.225e-08   3.801e-06   1.043e-06       7878  python
+              3.773e-08, max absolute error 1.175e-07, <timing> measured on 200 values.
+              z128 was rejected by the ranking (slower: <timing>) even though its max relative
+              error is 1.014e-07.
+trade-offs  : vs p24: encode speed <timing>; vs q1616: relative error 84.40x (worse for a21h14)
+              ... 7 more lines, one per rejected format
+measured    :
+  format         max rel     max abs  median abs   ns/value  path
+  a21h14       3.773e-08   1.175e-07   5.990e-08   <timing>  native
+  p24          5.225e-08   3.801e-06   1.043e-06   <timing>  python
 ```
+
+The accuracy columns are reproduced exactly by
+`python3 -c "from core.cli import main; main()" select --dataset market_cents --max-abs 1e-6
+--csv results/selector_market_cents.csv`, and `claims.json` re-checks them from that file.
+`<timing>` is left blank on purpose: ns/value moves by tens of percent between runs on the same
+machine, so quoting a digit here would be quoting noise. An earlier version of this block named
+`posit32` as the rejected candidate and printed concrete timings; the ranking has since moved to
+`z128`, which is why the block is regenerated rather than hand-maintained.
 
 When no candidate can meet a requirement it falls back to binary32 and lists the violations — it
 never silently returns a format that breaks a promise.

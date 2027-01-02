@@ -184,8 +184,15 @@ def matches_at_precision(token: str, known: set[float], unit: str = "") -> bool:
     return False
 
 
-def render(value: float, decimals: int) -> str:
-    """Exactly the declared number of decimal places -- no silent stripping."""
+def render(value: float, decimals: int, style: str = "fixed") -> str:
+    """Format a value the way the document writes it.
+
+    `fixed` gives exactly the declared decimal places. `sci` gives that many
+    significant digits in scientific notation, which is how these documents write
+    errors and ratios.
+    """
+    if style == "sci":
+        return f"{value:.{max(decimals - 1, 0)}e}"
     return f"{value:.{decimals}f}"
 
 
@@ -199,13 +206,14 @@ def forward(root: pathlib.Path, claims: list[dict], cache: dict) -> list[str]:
         except Exception as exc:  # noqa: BLE001 - a broken source is a failure, not a crash
             bad.append(f"{c.get('id') or c.get('text')}: cannot recompute from {c.get('source')}: {exc}")
             continue
-        want = render(value, c.get("decimals", 4))
+        want = render(value, c.get("decimals", 4), c.get("style", "fixed"))
         suffix = c.get("suffix")
         if suffix is None and c.get("text"):
             m2 = re.search(r"[^\d.]+$", c["text"])
             suffix = m2.group(0) if m2 else ""
         suffix = (suffix or "").replace("\u00d7", "x")
-        stated = c["text"][: -len(suffix)] if suffix and c.get("text") else c.get("text")
+        stated = (c["text"][: -len(suffix)].strip() if suffix and c.get("text")
+                  else c.get("text"))
         if c.get("text") and stated != want:
             bad.append(
                 f"{c.get('id') or c.get('text')}: manifest text {c['text']!r} but {c['source']} gives {want!r}"
@@ -217,7 +225,15 @@ def forward(root: pathlib.Path, claims: list[dict], cache: dict) -> list[str]:
     return bad
 
 
-def reverse(root: pathlib.Path, manifest: dict, results: set[float], cache: dict) -> list[str]:
+def reverse(root: pathlib.Path, manifest: dict, results: set[float],
+            cache: dict) -> tuple[list[str], set[str]]:
+    """Return (failures, documents actually scanned).
+
+    The second value is the point. Reporting `len(scan)` counts a declaration, not
+    work: a document listed in `scan` but also in `pending_coverage` was counted as
+    verified while never being read. Only documents that reach the token loop belong
+    in this set.
+    """
     known = set(results)
     stated: set[tuple[float, str]] = set()
     for c in manifest.get("claims", []):
@@ -233,13 +249,16 @@ def reverse(root: pathlib.Path, manifest: dict, results: set[float], cache: dict
             continue
         known.add(round(val, 6))
         suffix = (c.get("suffix") or "").replace("×", "x")
-        rendered = render(val, c.get("decimals", 4))
+        rendered = render(val, c.get("decimals", 4), c.get("style", "fixed"))
         stated.add((float(rendered), suffix))
 
     stated_units = {u for _v, u in stated if u}
     exempt = (manifest.get("exempt") or {}).get("docs", [])
     pending = set((manifest.get("pending_coverage") or {}).get("docs", []))
     pending_hits: dict[str, int] = {}
+    unverified = {(str(u.get("value")), (u.get("reason") or "").strip())
+                  for u in (manifest.get("unverified") or [])}
+    unverified_values = {float(v) for v, _r in unverified if v}
     allow = manifest.get("allow", {})
     if isinstance(allow, list):
         allow_docs: set[str] = set()
@@ -250,7 +269,8 @@ def reverse(root: pathlib.Path, manifest: dict, results: set[float], cache: dict
         allow_values = {float(v) for v in allow.get("values", [])}
         max_int = allow.get("max_plain_integer", 1000)
 
-    bad = []
+    bad: list[str] = []
+    actually_scanned: set[str] = set()
     scan = set(manifest.get("scan") or [])
     for md in root.rglob("*.md"):
         rel = md.relative_to(root)
@@ -265,6 +285,7 @@ def reverse(root: pathlib.Path, manifest: dict, results: set[float], cache: dict
         if str(rel) in pending:
             pending_hits[str(rel)] = pending_hits.get(str(rel), 0)
             continue
+        actually_scanned.add(str(rel))
         text = md.read_text(errors="ignore")
         text = re.sub(r"```.*?```", "", text, flags=re.S)
         text = re.sub(r"`[^`\n]*`", "", text)
@@ -278,6 +299,8 @@ def reverse(root: pathlib.Path, manifest: dict, results: set[float], cache: dict
                 continue
             if v in allow_values:
                 continue
+            if v in unverified_values:
+                continue  # declared: printed by run(), never counted as verified
             if v == int(v) and abs(v) <= max_int:
                 continue  # counts, section numbers, years
             if v > 1900 and v < 2100 and v == int(v):
@@ -292,7 +315,7 @@ def reverse(root: pathlib.Path, manifest: dict, results: set[float], cache: dict
                            f" and no results value at that precision")
                 continue
             bad.append(f"{rel}: {m.group(0).strip()!r}")
-    return bad
+    return bad, actually_scanned
 
 
 def self_test_mutation(root: pathlib.Path) -> int:
@@ -337,7 +360,7 @@ def run(root: pathlib.Path, quiet: bool = False) -> int:
 
     results = numbers_in_results(root)
     bad_fwd = forward(root, claims, cache)
-    bad_rev = reverse(root, manifest, results, cache)
+    bad_rev, actually_scanned = reverse(root, manifest, results, cache)
 
     if not quiet:
         print(f"{root.name}: {len(claims)} claims, {len(results)} results numbers")
@@ -348,7 +371,7 @@ def run(root: pathlib.Path, quiet: bool = False) -> int:
         for line in bad_rev:
             print(f"  reverse  {line}")
         if not bad_fwd and not bad_rev:
-            scanned = len((manifest.get("scan") or []))
+            scanned = len(actually_scanned)
             if scanned == 0:
                 print(f"  OK: {len(claims)} claims verified; 0 documents scanned,"
                       f" so nothing is claimed about untraceable numbers")

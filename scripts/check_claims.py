@@ -66,8 +66,12 @@ def _value(claim: dict) -> float:
     if claim["op"] == "field":
         return float(_pick(rows, claim)[claim.get("column") or claim["field"]])
     if claim["op"] == "ratio":
-        num = float(_pick(rows, {**claim, "format": claim["numerator"]})[claim["field"]])
-        den = float(_pick(rows, {**claim, "format": claim["denominator"]})[claim["field"]])
+        where = claim.get("where") or ({"dataset": claim["dataset"]}
+                                        if "dataset" in claim else {})
+        num = float(_pick(rows, {"where": {**where, "format": claim["numerator"]},
+                                 "source": claim["source"]})[claim["field"]])
+        den = float(_pick(rows, {"where": {**where, "format": claim["denominator"]},
+                                 "source": claim["source"]})[claim["field"]])
         if den == 0:
             raise ZeroDivisionError(f"{claim['text']}: denominator is 0")
         return num / den
@@ -108,8 +112,12 @@ def main() -> int:
             problems.append(f"{claim['text']}: cannot read the source -- {exc}")
             continue
 
-        rendered = f"{value:.{claim['decimals']}f}"
-        want = rendered + claim.get("suffix", "")
+        if claim.get("style") == "sci":
+            rendered = f"{value:.{max(claim['decimals'] - 1, 0)}e}"
+        else:
+            rendered = f"{value:.{claim['decimals']}f}"
+        suffix = claim.get("suffix", "")
+        want = rendered + (" " if suffix in ("bits", "ns", "µs", "us", "ms") else "") + suffix
         expected.add(rendered)
 
         target_doc = claim.get("doc")

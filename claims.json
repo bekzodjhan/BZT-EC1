@@ -209,6 +209,661 @@
       "decimals": 2,
       "suffix": "x",
       "doc": "docs/ADVANTAGES.en.md"
+    },
+    {
+      "id": "S-a21-maxrel",
+      "text": "3.773e-08",
+      "why": "a21h14 max relative error on the 200-value selector workload",
+      "source": "results/selector_market_cents.csv",
+      "op": "field",
+      "where": {
+        "format": "a21h14"
+      },
+      "field": "max_rel",
+      "decimals": 4,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "S-a21-maxabs",
+      "text": "1.175e-07",
+      "why": "a21h14 max absolute error, same workload",
+      "source": "results/selector_market_cents.csv",
+      "op": "field",
+      "where": {
+        "format": "a21h14"
+      },
+      "field": "max_abs",
+      "decimals": 4,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "S-a21-median",
+      "text": "5.990e-08",
+      "why": "a21h14 median absolute error",
+      "source": "results/selector_market_cents.csv",
+      "op": "field",
+      "where": {
+        "format": "a21h14"
+      },
+      "field": "median_abs",
+      "decimals": 4,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "S-p24-maxrel",
+      "text": "5.225e-08",
+      "why": "p24 max relative error",
+      "source": "results/selector_market_cents.csv",
+      "op": "field",
+      "where": {
+        "format": "p24"
+      },
+      "field": "max_rel",
+      "decimals": 4,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "S-p24-maxabs",
+      "text": "3.801e-06",
+      "why": "p24 max absolute error",
+      "source": "results/selector_market_cents.csv",
+      "op": "field",
+      "where": {
+        "format": "p24"
+      },
+      "field": "max_abs",
+      "decimals": 4,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "S-p24-median",
+      "text": "1.043e-06",
+      "why": "p24 median absolute error",
+      "source": "results/selector_market_cents.csv",
+      "op": "field",
+      "where": {
+        "format": "p24"
+      },
+      "field": "median_abs",
+      "decimals": 4,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "S-z128-maxrel",
+      "text": "1.014e-07",
+      "why": "z128 max relative error -- why the ranking rejects it",
+      "source": "results/selector_market_cents.csv",
+      "op": "field",
+      "where": {
+        "format": "z128"
+      },
+      "field": "max_rel",
+      "decimals": 4,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "S-q1616-relx",
+      "text": "84.40x",
+      "why": "q1616 relative error is 84x the a21h14 figure",
+      "source": "results/selector_market_cents.csv",
+      "op": "ratio",
+      "numerator": "q1616",
+      "denominator": "a21h14",
+      "field": "max_rel",
+      "decimals": 2,
+      "style": "fixed",
+      "suffix": "x",
+      "doc": "README.md"
+    },
+    {
+      "id": "L-a21",
+      "text": "6.996e-05",
+      "why": "a21h14 notional error over a 10,000-trade ledger",
+      "source": "results/price_ledger.csv",
+      "op": "field",
+      "where": {
+        "format": "a21h14"
+      },
+      "field": "abs_error",
+      "decimals": 4,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "L-p24",
+      "text": "6.172e-04",
+      "why": "p24 notional error, same ledger",
+      "source": "results/price_ledger.csv",
+      "op": "field",
+      "where": {
+        "format": "p24"
+      },
+      "field": "abs_error",
+      "decimals": 4,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "L-q1616",
+      "text": "4.193e-04",
+      "why": "q1616 notional error, same ledger",
+      "source": "results/price_ledger.csv",
+      "op": "field",
+      "where": {
+        "format": "q1616"
+      },
+      "field": "abs_error",
+      "decimals": 4,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-market_cents-a21",
+      "text": "32.22",
+      "why": "market_cents: a21h14 + zlib bits/value",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "market_cents",
+        "format": "a21h14",
+        "codec": "zlib"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-market_cents-p24",
+      "text": "29.38",
+      "why": "market_cents: p24 + zlib bits/value",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "market_cents",
+        "format": "p24",
+        "codec": "zlib"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-market_cents-zfp",
+      "text": "33.12",
+      "why": "market_cents: ZFP 1.0.1 at 2^-20, the external baseline",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "market_cents",
+        "format": "zfp-accuracy"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-near_integer-a21",
+      "text": "30.92",
+      "why": "near_integer: a21h14 + zlib bits/value",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "near_integer",
+        "format": "a21h14",
+        "codec": "zlib"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-near_integer-p24",
+      "text": "25.60",
+      "why": "near_integer: p24 + zlib bits/value",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "near_integer",
+        "format": "p24",
+        "codec": "zlib"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-near_integer-zfp",
+      "text": "33.12",
+      "why": "near_integer: ZFP 1.0.1 at 2^-20, the external baseline",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "near_integer",
+        "format": "zfp-accuracy"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-domain_telemetry-a21",
+      "text": "28.56",
+      "why": "domain_telemetry: a21h14 + zlib bits/value",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "domain_telemetry",
+        "format": "a21h14",
+        "codec": "zlib"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-domain_telemetry-p24",
+      "text": "25.69 bits",
+      "why": "domain_telemetry: p24 + zlib bits/value",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "domain_telemetry",
+        "format": "p24",
+        "codec": "zlib"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md",
+      "suffix": "bits"
+    },
+    {
+      "id": "Z-domain_telemetry-zfp",
+      "text": "27.20",
+      "why": "domain_telemetry: ZFP 1.0.1 at 2^-20, the external baseline",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "domain_telemetry",
+        "format": "zfp-accuracy"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-domain_simulation-a21",
+      "text": "20.57",
+      "why": "domain_simulation: a21h14 + zlib bits/value",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "domain_simulation",
+        "format": "a21h14",
+        "codec": "zlib"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-domain_simulation-p24",
+      "text": "16.22",
+      "why": "domain_simulation: p24 + zlib bits/value",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "domain_simulation",
+        "format": "p24",
+        "codec": "zlib"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-domain_simulation-zfp",
+      "text": "29.11",
+      "why": "domain_simulation: ZFP 1.0.1 at 2^-20, the external baseline",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "domain_simulation",
+        "format": "zfp-accuracy"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-domain_activations-a21",
+      "text": "17.76",
+      "why": "domain_activations: a21h14 + zlib bits/value",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "domain_activations",
+        "format": "a21h14",
+        "codec": "zlib"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-domain_activations-p24",
+      "text": "18.48",
+      "why": "domain_activations: p24 + zlib bits/value",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "domain_activations",
+        "format": "p24",
+        "codec": "zlib"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-domain_activations-zfp",
+      "text": "23.25",
+      "why": "domain_activations: ZFP 1.0.1 at 2^-20, the external baseline",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "domain_activations",
+        "format": "zfp-accuracy"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-synthetic_heavy_tail-a21",
+      "text": "31.04",
+      "why": "synthetic_heavy_tail: a21h14 + zlib bits/value",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "synthetic_heavy_tail",
+        "format": "a21h14",
+        "codec": "zlib"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-synthetic_heavy_tail-p24",
+      "text": "30.38",
+      "why": "synthetic_heavy_tail: p24 + zlib bits/value",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "synthetic_heavy_tail",
+        "format": "p24",
+        "codec": "zlib"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "Z-synthetic_heavy_tail-zfp",
+      "text": "28.48",
+      "why": "synthetic_heavy_tail: ZFP 1.0.1 at 2^-20, the external baseline",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "synthetic_heavy_tail",
+        "format": "zfp-accuracy"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "N5-med",
+      "text": "1.32e-08",
+      "why": "zone width 5: median in-zone absolute error",
+      "source": "results/zone_width_summary.csv",
+      "op": "field",
+      "where": {
+        "zone_width": "5"
+      },
+      "field": "median_abs_zone",
+      "decimals": 3,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "N5-viol",
+      "text": "1186",
+      "why": "zone width 5: 2^-20 violations summed over all series",
+      "source": "results/zone_width_summary.csv",
+      "op": "field",
+      "where": {
+        "zone_width": "5"
+      },
+      "field": "total_violations_2^-20",
+      "decimals": 0,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "N5-share",
+      "text": "0.38",
+      "why": "zone width 5: share of values that land inside the zone",
+      "source": "results/zone_width_summary.csv",
+      "op": "field",
+      "where": {
+        "zone_width": "5"
+      },
+      "field": "in_zone_share",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "N6-med",
+      "text": "2.91e-08",
+      "why": "zone width 6: median in-zone absolute error",
+      "source": "results/zone_width_summary.csv",
+      "op": "field",
+      "where": {
+        "zone_width": "6"
+      },
+      "field": "median_abs_zone",
+      "decimals": 3,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "N6-viol",
+      "text": "780",
+      "why": "zone width 6: 2^-20 violations summed over all series",
+      "source": "results/zone_width_summary.csv",
+      "op": "field",
+      "where": {
+        "zone_width": "6"
+      },
+      "field": "total_violations_2^-20",
+      "decimals": 0,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "N6-share",
+      "text": "0.47",
+      "why": "zone width 6: share of values that land inside the zone",
+      "source": "results/zone_width_summary.csv",
+      "op": "field",
+      "where": {
+        "zone_width": "6"
+      },
+      "field": "in_zone_share",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "N7-med",
+      "text": "5.90e-08",
+      "why": "zone width 7: median in-zone absolute error",
+      "source": "results/zone_width_summary.csv",
+      "op": "field",
+      "where": {
+        "zone_width": "7"
+      },
+      "field": "median_abs_zone",
+      "decimals": 3,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "N7-viol",
+      "text": "4",
+      "why": "zone width 7: 2^-20 violations summed over all series",
+      "source": "results/zone_width_summary.csv",
+      "op": "field",
+      "where": {
+        "zone_width": "7"
+      },
+      "field": "total_violations_2^-20",
+      "decimals": 0,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "N7-share",
+      "text": "0.64",
+      "why": "zone width 7: share of values that land inside the zone",
+      "source": "results/zone_width_summary.csv",
+      "op": "field",
+      "where": {
+        "zone_width": "7"
+      },
+      "field": "in_zone_share",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "N8-med",
+      "text": "1.18e-07",
+      "why": "zone width 8: median in-zone absolute error",
+      "source": "results/zone_width_summary.csv",
+      "op": "field",
+      "where": {
+        "zone_width": "8"
+      },
+      "field": "median_abs_zone",
+      "decimals": 3,
+      "style": "sci",
+      "doc": "README.md"
+    },
+    {
+      "id": "N8-viol",
+      "text": "4",
+      "why": "zone width 8: 2^-20 violations summed over all series",
+      "source": "results/zone_width_summary.csv",
+      "op": "field",
+      "where": {
+        "zone_width": "8"
+      },
+      "field": "total_violations_2^-20",
+      "decimals": 0,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "N8-share",
+      "text": "0.64",
+      "why": "zone width 8: share of values that land inside the zone",
+      "source": "results/zone_width_summary.csv",
+      "op": "field",
+      "where": {
+        "zone_width": "8"
+      },
+      "field": "in_zone_share",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
+    },
+    {
+      "id": "SP-tel-a21",
+      "text": "23.93 bits",
+      "why": "field-split zlib on telemetry, a21h14",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "domain_telemetry",
+        "format": "a21h14",
+        "codec": "split"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md",
+      "suffix": "bits"
+    },
+    {
+      "id": "SP-act-p24",
+      "text": "19.96 bits",
+      "why": "field-split zlib on activations, p24 -- a21h14 wins here",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "domain_activations",
+        "format": "p24",
+        "codec": "split"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md",
+      "suffix": "bits"
+    },
+    {
+      "id": "SP-act-a21",
+      "text": "19.29",
+      "why": "field-split zlib on activations, a21h14",
+      "source": "results/compression.csv",
+      "op": "field",
+      "where": {
+        "series": "domain_activations",
+        "format": "a21h14",
+        "codec": "split"
+      },
+      "field": "bits_per_value",
+      "decimals": 2,
+      "style": "fixed",
+      "doc": "README.md"
     }
   ],
   "allow": [
@@ -244,7 +899,6 @@
   "pending_coverage": {
     "_why": "Reverse coverage is opt-in: a document is scanned once every number in it has been mapped to a manifest row. ADVANTAGES.* is complete. The documents below still carry numbers from the first audit with no manifest row; FIX-07 closes them one row at a time. Listed here so the gap is counted, not hidden.",
     "docs": [
-      "README.md",
       "README_UZ.md",
       "docs/CLAIMS_LEDGER.md",
       "docs/PAPER.md",
@@ -261,6 +915,37 @@
   },
   "scan": [
     "docs/ADVANTAGES.en.md",
-    "docs/ADVANTAGES.uz.md"
+    "docs/ADVANTAGES.uz.md",
+    "README.md"
+  ],
+  "unverified": [
+    {
+      "value": "99.2",
+      "reason": "design fact (share of code space in use), computed in tests/test_limits.py but never written to a results file"
+    },
+    {
+      "value": "98.9",
+      "reason": "speed.csv stores ns per value; the README states microseconds for this row and the scanner has no scale field yet"
+    },
+    {
+      "value": "40000",
+      "reason": "sample size of the native bit-parity test -- a test constant, not a measurement"
+    },
+    {
+      "value": "400000",
+      "reason": "sample size of a fuzz/exhaustive test -- a test constant"
+    },
+    {
+      "value": "80000",
+      "reason": "sample size of a fuzz test -- a test constant"
+    },
+    {
+      "value": "3.7",
+      "reason": "ratio of two accuracy.csv relative errors; also the row's two columns appear swapped (see docs/AUDIT_2027-01-01.md AUD-18)"
+    },
+    {
+      "value": "8.35e-07",
+      "reason": "adversarial series maximum; not present in any committed results file"
+    }
   ]
 }
