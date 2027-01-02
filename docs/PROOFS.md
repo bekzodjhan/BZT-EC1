@@ -37,7 +37,11 @@ Measured: `tests/test_compute_exact.py` compares against a `Fraction` sum for 3 
 `test_long_accumulation_is_exact` checks 10,000 terms; `test_accumulation_keeps_the_tiny_terms`
 shows `(1 + 2^-32) - 1 = 2^-32` exactly where binary32 returns 0.
 
-### P4. `p24` (binary32) encode is correctly rounded
+### B1. `p24` (binary32) encode is correctly rounded
+
+> Labelled `B1`, not `P4`: `P4` below is the nearest-code lemma, and `CHANGELOG.md` and
+> `CLAIMS_LEDGER.md` C61 both cite `P4` in that sense. This one was also `P4`, which made the
+> document ambiguous. It is a proof about the **baseline** format, not about A21H.
 
 The encoder computes `m = round_half_even(|x| · 2^(23-e))` from an exact rational and handles
 the carry `m = 2^24` by incrementing `e`. Round-half-to-even on the exact value is the
@@ -85,8 +89,9 @@ binary64 semantics.
 
 `d = min(u, 1-u)` is the distance to the nearer integer. The third row is the uncomfortable one:
 below the deepest hull band the accuracy degrades to `2^-34` because the nearest code is the exact
-integer. The clamp and the `r = 0` convention together cost `2^15` against the `2^-50` that the
-deepest grid step alone would give. `tests/test_error_bound.py` checks every row and every
+integer. The clamp and the `r = 0` convention together cost `2^16` against the `2^-50` that the
+deepest grid step alone would give (`2^-34 / 2^-50 = 2^16`; this sentence said `2^15`, which
+is the ratio against the `2^-49` row above, not against the grid step). `tests/test_error_bound.py` checks every row and every
 sharpness witness.
 
 ## Measured but not proved
