@@ -187,6 +187,8 @@ def test_fma_does_not_fix_accumulation_which_is_the_point(name):
     assert fused == two_step, f"{name}: fma and mul-then-add diverged in a plain accumulation"
     error_two = abs(Fraction(fmt.to_float(two_step)) - exact)
     error_once = abs(Fraction(fmt.to_float(once)) - exact)
-    # measured at 2,000 steps on all four members: identical totals for the first two, and the
-    # one-rounding-at-the-end path is 63x closer to the exact value
-    assert error_once < error_two / 20, (name, float(error_two), float(error_once))
+    # Measured at 2,000 steps on all four members and written to
+    # results/fma_accumulation.csv: 63.4x .. 63.6x. The bound used to be 20x, a third of
+    # what three documents claim, so a regression from 63x to 21x passed. Assert the
+    # measurement.
+    assert error_once < error_two / 50, (name, float(error_two), float(error_once))

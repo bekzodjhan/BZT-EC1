@@ -25,6 +25,9 @@ import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from tools.verify.scan_claims import render  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPEC = ROOT / "claims.json"
 
@@ -112,10 +115,7 @@ def main() -> int:
             problems.append(f"{claim['text']}: cannot read the source -- {exc}")
             continue
 
-        if claim.get("style") == "sci":
-            rendered = f"{value:.{max(claim['decimals'] - 1, 0)}e}"
-        else:
-            rendered = f"{value:.{claim['decimals']}f}"
+        rendered = render(value, claim["decimals"], claim.get("style", "fixed"))
         suffix = claim.get("suffix", "")
         want = rendered + (" " if suffix in ("bits", "ns", "µs", "us", "ms") else "") + suffix
         expected.add(rendered)

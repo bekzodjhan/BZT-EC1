@@ -28,6 +28,7 @@ import contextlib
 import csv
 import io
 import json
+import math
 import pathlib
 import re
 import shutil
@@ -189,8 +190,13 @@ def render(value: float, decimals: int, style: str = "fixed") -> str:
 
     `fixed` gives exactly the declared decimal places. `sci` gives that many
     significant digits in scientific notation, which is how these documents write
-    errors and ratios.
+    errors and ratios. `floor` truncates, for a document that quotes a conservative
+    lower bound: the four measures of the fma ratio are 63.4..63.6, so "63x" is true
+    of all of them while round-to-nearest would print 64 and not match any document.
     """
+    if style == "floor":
+        scale = 10 ** max(decimals, 0)
+        return f"{math.floor(value * scale) / scale:.{max(decimals, 0)}f}"
     if style == "sci":
         return f"{value:.{max(decimals - 1, 0)}e}"
     return f"{value:.{decimals}f}"
