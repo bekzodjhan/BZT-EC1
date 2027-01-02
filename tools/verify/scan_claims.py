@@ -225,6 +225,9 @@ def forward(root: pathlib.Path, claims: list[dict], cache: dict) -> list[str]:
     return bad
 
 
+WIDTH_BITS = {1, 2, 4, 8, 16, 19, 21, 24, 32, 64}
+
+
 def reverse(root: pathlib.Path, manifest: dict, results: set[float],
             cache: dict) -> tuple[list[str], set[str]]:
     """Return (failures, documents actually scanned).
@@ -258,7 +261,18 @@ def reverse(root: pathlib.Path, manifest: dict, results: set[float],
     pending_hits: dict[str, int] = {}
     unverified = {(str(u.get("value")), (u.get("reason") or "").strip())
                   for u in (manifest.get("unverified") or [])}
-    unverified_values = {float(v) for v, _r in unverified if v}
+    def _as_float(s):
+        try:
+            return float(s)
+        except (TypeError, ValueError):
+            return None
+
+    # A declared value may carry a unit ("50x"): ratios cannot be stored as bare
+    # floats, and dropping them would let exactly the fabricated ratios through.
+    unverified_values = {n for n in (_as_float(v) for v, _r in unverified) if n is not None}
+    unverified_tokens = {str(v).replace("\u00d7", "x").replace(" ", "").lower()
+                         for v, _r in unverified if _as_float(v) is None}
+
     allow = manifest.get("allow", {})
     if isinstance(allow, list):
         allow_docs: set[str] = set()
@@ -301,11 +315,23 @@ def reverse(root: pathlib.Path, manifest: dict, results: set[float],
                 continue
             if v in unverified_values:
                 continue  # declared: printed by run(), never counted as verified
-            if v == int(v) and abs(v) <= max_int:
-                continue  # counts, section numbers, years
-            if v > 1900 and v < 2100 and v == int(v):
-                continue  # dates
             unit = (m.group("unit") or "").replace("×", "x").strip()
+            # The integer exemptions are for counts, section numbers and years. A
+            # number carrying a unit is a measurement or a ratio, never a count:
+            # exempting '77x' as an integer is how a fabricated ratio slips through.
+            # '32 bits' names a storage width; '0.0442 bits' measures an error. Only the
+            # first is a specification constant. Matching the unit against the width set
+            # keeps them apart without an allowlist that would also excuse a ratio.
+            if unit in ("bit", "bits") and v == int(v) and int(abs(v)) in WIDTH_BITS:
+                continue
+            token = f"{int(v) if v == int(v) else v}{unit}".replace(" ", "").lower()
+            if token in unverified_tokens:
+                continue  # declared with a reason, never counted as verified
+            if not unit:
+                if v == int(v) and abs(v) <= max_int:
+                    continue  # counts, section numbers, years
+                if v > 1900 and v < 2100 and v == int(v):
+                    continue  # dates
             if unit and unit in stated_units and (v, unit) in stated:
                 continue
             if matches_at_precision(raw, known, (m.group("unit") or "").strip()):

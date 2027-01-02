@@ -864,6 +864,236 @@
       "decimals": 2,
       "style": "fixed",
       "doc": "README.md"
+    },
+    {
+      "id": "T-pm128-p24",
+      "text": "3.81e-06",
+      "why": "[-128,128] max abs, p24",
+      "doc": "README.md",
+      "decimals": 3,
+      "style": "sci",
+      "op": "field",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "synthetic_uniform_pm128",
+        "format": "p24"
+      },
+      "field": "max_abs"
+    },
+    {
+      "id": "T-pm128-a21",
+      "text": "1.19e-07",
+      "why": "[-128,128] max abs, a21h14",
+      "doc": "README.md",
+      "decimals": 3,
+      "style": "sci",
+      "op": "field",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "synthetic_uniform_pm128",
+        "format": "a21h14"
+      },
+      "field": "max_abs"
+    },
+    {
+      "id": "T-pm128-q16",
+      "text": "7.62e-06",
+      "why": "[-128,128] max abs, q1616 -- the source value is exactly 7.625e-06, a tie at the third digit; rendered the way the code renders it",
+      "doc": "README.md",
+      "decimals": 3,
+      "style": "sci",
+      "op": "field",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "synthetic_uniform_pm128",
+        "format": "q1616"
+      },
+      "field": "max_abs"
+    },
+    {
+      "id": "T-pm128-pos",
+      "text": "4.76e-07",
+      "why": "[-128,128] max abs, posit32",
+      "doc": "README.md",
+      "decimals": 3,
+      "style": "sci",
+      "op": "field",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "synthetic_uniform_pm128",
+        "format": "posit32"
+      },
+      "field": "max_abs"
+    },
+    {
+      "id": "T-near-p24",
+      "text": "9.92e-07",
+      "why": "near-integer median abs, p24",
+      "doc": "README.md",
+      "decimals": 3,
+      "style": "sci",
+      "op": "field",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "near_integer",
+        "format": "p24"
+      },
+      "field": "median_abs"
+    },
+    {
+      "id": "T-near-a21",
+      "text": "2.74e-09",
+      "why": "near-integer median abs, a21h14",
+      "doc": "README.md",
+      "decimals": 3,
+      "style": "sci",
+      "op": "field",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "near_integer",
+        "format": "a21h14"
+      },
+      "field": "median_abs"
+    },
+    {
+      "id": "T-near-q16",
+      "text": "4.00e-06",
+      "why": "near-integer median abs, q1616",
+      "doc": "README.md",
+      "decimals": 3,
+      "style": "sci",
+      "op": "field",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "near_integer",
+        "format": "q1616"
+      },
+      "field": "median_abs"
+    },
+    {
+      "id": "T-near-pos",
+      "text": "1.27e-07",
+      "why": "near-integer median abs, posit32",
+      "doc": "README.md",
+      "decimals": 3,
+      "style": "sci",
+      "op": "field",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "near_integer",
+        "format": "posit32"
+      },
+      "field": "median_abs"
+    },
+    {
+      "id": "T-pm1-p24",
+      "text": "5.48e-08",
+      "why": "[-1,1] max rel, p24",
+      "doc": "README.md",
+      "decimals": 3,
+      "style": "sci",
+      "op": "field",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "synthetic_uniform_pm1",
+        "format": "p24"
+      },
+      "field": "max_rel"
+    },
+    {
+      "id": "T-pm1-a21",
+      "text": "2.00e-07",
+      "why": "[-1,1] max rel, a21h14 -- A21H is worse here, and the table says so",
+      "doc": "README.md",
+      "decimals": 3,
+      "style": "sci",
+      "op": "field",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "synthetic_uniform_pm1",
+        "format": "a21h14"
+      },
+      "field": "max_rel"
+    },
+    {
+      "id": "T-pm1-q16",
+      "text": "7.5e-03",
+      "why": "[-1,1] max rel, q1616",
+      "doc": "README.md",
+      "decimals": 2,
+      "style": "sci",
+      "op": "field",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "synthetic_uniform_pm1",
+        "format": "q1616"
+      },
+      "field": "max_rel"
+    },
+    {
+      "id": "T-pm1-pos",
+      "text": "8.13e-09",
+      "why": "[-1,1] max rel, posit32",
+      "doc": "README.md",
+      "decimals": 3,
+      "style": "sci",
+      "op": "field",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "synthetic_uniform_pm1",
+        "format": "posit32"
+      },
+      "field": "max_rel"
+    },
+    {
+      "id": "T-pm128-ratio",
+      "text": "32x",
+      "why": "a21h14 divides the p24 max-abs error by 32 on [-128,128]",
+      "doc": "README.md",
+      "op": "ratio",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "synthetic_uniform_pm128"
+      },
+      "field": "max_abs",
+      "numerator": "p24",
+      "denominator": "a21h14",
+      "decimals": 0,
+      "style": "fixed"
+    },
+    {
+      "id": "T-near-ratio",
+      "text": "362x",
+      "why": "a21h14 divides the p24 median-abs error by 362 on near-integer",
+      "doc": "README.md",
+      "op": "ratio",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "near_integer"
+      },
+      "field": "median_abs",
+      "numerator": "p24",
+      "denominator": "a21h14",
+      "decimals": 0,
+      "style": "fixed",
+      "suffix": "x"
+    },
+    {
+      "id": "T-pm1-ratio",
+      "text": "3.7x",
+      "why": "A21H's relative error on [-1,1] is 3.7x the p24 one -- the row where A21H loses",
+      "doc": "README.md",
+      "op": "ratio",
+      "source": "results/accuracy.csv",
+      "where": {
+        "dataset": "synthetic_uniform_pm1"
+      },
+      "field": "max_rel",
+      "numerator": "a21h14",
+      "denominator": "p24",
+      "decimals": 1,
+      "style": "fixed",
+      "suffix": "x"
     }
   ],
   "allow": [
@@ -940,12 +1170,32 @@
       "reason": "sample size of a fuzz test -- a test constant"
     },
     {
-      "value": "3.7",
-      "reason": "ratio of two accuracy.csv relative errors; also the row's two columns appear swapped (see docs/AUDIT_2027-01-01.md AUD-18)"
-    },
-    {
       "value": "8.35e-07",
       "reason": "adversarial series maximum; not present in any committed results file"
+    },
+    {
+      "value": "50x",
+      "reason": "README.md:32 'we lose 50x' on encode speed -- 45.2 ns / 0.894 ns = 50.6, so the arithmetic holds, but the two timings come from different benchmark runs (ctypes_overhead.csv and accuracy.csv) and no single results file holds both. Needs one timing table."
+    },
+    {
+      "value": "15x",
+      "reason": "README.md:69 and :76, 'a 15x faster encoder' / 'the 15x Python gap'. Line 76 gives 31.5 ns for A21H and 33.5 ns for Z, which cannot be a 15x gap. Either the 15x refers to a different pair or one of the two sentences is stale. UNRESOLVED -- this is the one of the six I would not defend."
+    },
+    {
+      "value": "15\u00d7",
+      "reason": "README.md:183 'exact accumulation is ~15x slower than a vectorised float32 dot'. Plausible against c_arith.csv (dot_exact vs dot_perstep), but the doc quotes a rounded ratio with no stated pair of rows."
+    },
+    {
+      "value": "63\u00d7",
+      "reason": "README.md:188 \"sum/dot is 63x closer to the exact value\". ml_ops.csv has dot/fp16 vs dot/z128 errors (9.07e-04 vs 1.33e-07 = 6800x) which does not give 63x. The 63x must come from a different pair; needs the row pair named."
+    },
+    {
+      "value": "2x",
+      "reason": "README.md:260 'the one-bit uniform variant wins five of six datasets by 2x' and :278 'fp16 is about 2x more accurate'. Both are 'about' claims over a table; the ratio is not a single reproducible division."
+    },
+    {
+      "value": "8x",
+      "reason": "README.md:260 'each one-bit variant has a 4-8x' -- same sentence family as the 2x above, same reason."
     }
   ]
 }
