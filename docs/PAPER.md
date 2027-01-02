@@ -21,7 +21,7 @@ relative error is **3.7x worse**; every finite value is dyadic, so accumulation 
 `2^32` codes decode with no value loss (exhaustive C sweep, six formats). At the same absolute error
 bound (`2^-20`), the format plus a generic byte codec needs **fewer bits than ZFP 1.0.1 on four of
 six 1-D series and on all three 3-D fields** we tested (11.43 vs 24.20 bits/value on a smooth
-`48^3` field). Its native encoder runs in 39.5 ns, 43x slower than a hardware float cast.
+`48^3` field). Its native encoder runs in 45.2 ns, 50x slower than a hardware float cast.
 
 We also report what does *not* work: the format is not a general float32 replacement, it is worse
 per bit than fp16 on neural-network data, its codes compress worse than binary32 at equal raw bits,
@@ -259,7 +259,7 @@ scratch.
 
 | path | encode | decode |
 |---|---|---|
-| native C, `-O3` | **39.5 ns** | see C84 |
+| native C, `-O3` | **45.2 ns** | **8.0 ns** |
 | C via `ctypes` | 642 ns | 662 ns |
 | Python reference | 156,520 ns | 5,704 ns |
 | hardware float cast (reference) | 0.95 ns | — |
